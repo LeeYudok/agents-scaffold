@@ -30,7 +30,7 @@
   <rect class="box" x="290" y="34" width="290" height="252" rx="10"/>
   <text class="h" x="308" y="62">.claude/ you own</text>
   <text class="t" x="308" y="90"><tspan class="mono">agents/</tspan>   reviewer, auditor, SDLC trio</text>
-  <text class="t" x="308" y="112"><tspan class="mono">skills/</tspan>   review, grill-me, search-first</text>
+  <text class="t" x="308" y="112"><tspan class="mono">skills/</tspan>   dok3-review, dok3-grill-me, search-first</text>
   <text class="t" x="308" y="134"><tspan class="mono">commands/</tspan> /fix-issue, /sdlc-cycle</text>
   <text class="t" x="308" y="156"><tspan class="mono">rules/</tspan>    P0 / P1 / P2, paths-scoped</text>
   <text class="t" x="308" y="178"><tspan class="mono">hooks/</tspan>    composed pre-commit gate</text>

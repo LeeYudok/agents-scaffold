@@ -39,7 +39,7 @@ The generated `.claude/` tree and the design patterns behind it. Start at the [R
     status/                   multi-stack status check
     review/                   code-reviewer + security-audit wrapper
     dok3-memory-factcheck/         memory fact-check — verify claims against code/DB/issues, correct stale
-    security-precheck/        pre-audit security sweep → issues → parallel fixes
+    dok3-security-precheck/        pre-audit security sweep → issues → parallel fixes
     dok3-docs-sync/                doc currency — claim-by-claim verification + parallel-language sync
     dok3-handoff/                  session dok3-handoff — issue body when a tracker exists, HANDOFF.md otherwise
     yd-*/                     15 general skills — 13 moved from doksam-skills + dok3-cve-check (#79) + dok3-visual-brief (#153) (DB, Go, React, TS, builds, screen design, writing, CVE checks; Korean only)

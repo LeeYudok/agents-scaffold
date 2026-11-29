@@ -145,11 +145,11 @@ class TestNodeMetadata(FixtureCase):
         self.assertEqual(mod.memory_subtype("x/README.md"), "memory")
 
     def test_skill_and_readme_labels_use_directory_name(self):
-        write(self.repo, ".claude/skills/grill-me/SKILL.md", "---\nname: grill-me\ndescription: d\n---\n")
+        write(self.repo, ".claude/skills/dok3-grill-me/SKILL.md", "---\nname: dok3-grill-me\ndescription: d\n---\n")
         write(self.repo, ".claude/rules/README.md", "# rules")
         nodes, _, _ = self.graph()
         labels = {n["id"]: n["label"] for n in nodes}
-        self.assertEqual(labels[".claude/skills/grill-me/SKILL.md"], "grill-me")
+        self.assertEqual(labels[".claude/skills/dok3-grill-me/SKILL.md"], "dok3-grill-me")
         self.assertEqual(labels[".claude/rules/README.md"], "rules/README")
 
     def test_observations_and_archive_dirs_are_skipped(self):

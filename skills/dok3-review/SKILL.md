@@ -1,5 +1,5 @@
 ---
-name: review
+name: dok3-review
 description: 코드 변경사항 전체 리뷰. code-reviewer 에이전트 + security-audit 에이전트를 순차 실행하는 래퍼 스킬. PR/MR 생성 전 또는 리뷰 요청 시 사용.
 allowed-tools: Bash, Read, Grep, Glob, Agent
 metadata:
@@ -55,7 +55,7 @@ CRITICAL 또는 P0 위반이 하나라도 있으면 **머지 보류 권고**.
 
 ## 빠른 리뷰 (인자 있으면)
 
-`/review quick` — security-audit 생략, code-reviewer만 실행.
+`/dok3-review quick` — security-audit 생략, code-reviewer만 실행.
 
 ## Learned warnings
 

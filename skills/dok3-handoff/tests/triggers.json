@@ -22,7 +22,7 @@
   {
     "query": "지금 프로젝트 상태 한눈에 보여줘",
     "should_trigger": false,
-    "expect": "status"
+    "expect": "dok3-status"
   },
   {
     "query": "이 스레드 세 줄 요약해줘",

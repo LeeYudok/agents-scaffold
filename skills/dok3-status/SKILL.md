@@ -1,5 +1,5 @@
 ---
-name: status
+name: dok3-status
 description: 프로젝트 상태 한눈에 보기. Git 상태·빌드·테스트·최근 이슈·브랜치 현황을 한 번에 조회. 작업 시작 전 또는 상태 점검 시 사용.
 allowed-tools: Bash, Read
 ---

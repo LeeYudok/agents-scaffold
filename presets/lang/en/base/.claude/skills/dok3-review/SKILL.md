@@ -1,5 +1,5 @@
 ---
-name: review
+name: dok3-review
 description: Full review of code changes. A wrapper skill that runs the code-reviewer agent and the security-audit agent in sequence. Use before creating a PR/MR or when a review is requested.
 allowed-tools: Bash, Read, Grep, Glob, Agent
 metadata:
@@ -55,7 +55,7 @@ If there is even one CRITICAL or P0 violation, **recommend holding the merge**.
 
 ## Quick review (when an argument is given)
 
-`/review quick` — skip security-audit, run code-reviewer only.
+`/dok3-review quick` — skip security-audit, run code-reviewer only.
 
 ## Learned warnings
 

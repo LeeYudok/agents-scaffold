@@ -142,9 +142,9 @@ Blocked: a .env-type file is staged. Commit is not allowed.
   P2(推奨)— `AGENTS.md` に一度だけ書き、ツールで強制できるところは強制します。
 - **Claude Code の権限ルール**: 生成される `settings.json` は `.env` ファイルの読み取り・編集、`rm -rf`、force push を
   拒否し、`git reset --hard` と `git push --force-with-lease` は実行前に確認します。
-- **ワンショットコマンド**: `/review`(コードレビュー + セキュリティ監査)、`/status`、`/knowledge-graph`
+- **ワンショットコマンド**: `/dok3-review`(コードレビュー + セキュリティ監査)、`/dok3-status`、`/knowledge-graph`
   (ドキュメントリンクチェッカー)、`/sonar`。
-- **要件の鍛え込みは 3 つから選択**: 同梱の **`grill-me`**、または用途に応じて外部ツール 2 つ
+- **要件の鍛え込みは 3 つから選択**: 同梱の **`dok3-grill-me`**、または用途に応じて外部ツール 2 つ
   → [要件を鍛えるツールの選び方](docs/OPTIONS.ja.md#要件を鍛えるツールの選び方)。
 - **セッションをまたいで生き残るメモリ**: プロジェクトの学びが `.claude/memory/` 配下に蓄積され、
   次のセッションで自動ロードされ、チームで共有されます。
@@ -155,7 +155,7 @@ Blocked: a .env-type file is staged. Commit is not allowed.
 
 | インストール | スキル数 | 内容 |
 |---|---|---|
-| `--lang en` | 10 | ワークフロースキル: `review`、`status`、`search-first`、`security-precheck`、`dok3-docs-sync`、`dok3-handoff`、`dok3-memory-factcheck`、`dok3-skill-evolve`、`grill-me`、そしてテンプレートの `example-skill` |
+| `--lang en` | 10 | ワークフロースキル: `review`、`status`、`search-first`、`dok3-security-precheck`、`dok3-docs-sync`、`dok3-handoff`、`dok3-memory-factcheck`、`dok3-skill-evolve`、`dok3-grill-me`、そしてテンプレートの `example-skill` |
 | `--lang ko`(デフォルト) | 26 | 上記 10 個に `dok3-*` 専門スキル 15 個: PostgreSQL、Oracle、SQLite、リレーショナル設計、Go、React、TypeScript、Vite/pnpm ビルド、画面設計、韓国語ライティング、図解中心の決裁文書、依存関係の CVE 点検 |
 
 `dok3-*` スキルは韓国語で書かれているため、英語インストールには入りません。`--with-yd-skills` で英語インストールに追加でき、

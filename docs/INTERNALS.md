@@ -39,7 +39,7 @@
     status/             멀티스택 상태 체크
     review/             code-reviewer + security-audit 래퍼
     dok3-memory-factcheck/   메모리 사실 검증 — 코드·DB·이슈 대조로 stale 정정
-    security-precheck/  감사 대비 보안 사전점검 → 이슈 → 병렬 수정
+    dok3-security-precheck/  감사 대비 보안 사전점검 → 이슈 → 병렬 수정
     dok3-docs-sync/          문서 현행화 — 주장별 사실 대조 + 다국어 짝 파일 동시 갱신
     dok3-handoff/            세션 핸드오프 — 트래커가 있으면 이슈 본문, 없으면 HANDOFF.md
     yd-*/               범용 스킬 15개 — doksam-skills 에서 옮긴 13개 + dok3-cve-check(#79) + dok3-visual-brief(#153) (DB·Go·React·TS·빌드·화면설계·글쓰기·CVE 점검, 한국어 전용)

@@ -42,6 +42,6 @@
   {
     "query": "프로젝트 상태 보여줘",
     "should_trigger": false,
-    "expect": "status"
+    "expect": "dok3-status"
   }
 ]

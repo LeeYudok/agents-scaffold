@@ -39,7 +39,7 @@
     status/                   多技术栈状态检查
     review/                   code-reviewer + security-audit 封装
     dok3-memory-factcheck/         记忆事实核查 —— 对照代码/DB/issue 验证并修正过期内容
-    security-precheck/        审计前安全排查 → 拆分 issue → 并行修复
+    dok3-security-precheck/        审计前安全排查 → 拆分 issue → 并行修复
     dok3-docs-sync/                文档现行化 — 逐条主张核对 + 多语言配对文件同步
     dok3-handoff/                  会话交接 — 有追踪器时写入 Issue 正文，否则写 HANDOFF.md
     yd-*/                     15 个通用技能 —— 从 doksam-skills 迁入的 13 个 + dok3-cve-check（#79）+ dok3-visual-brief（#153）（DB、Go、React、TS、构建、界面设计、写作、CVE 检查；仅韩文）

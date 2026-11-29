@@ -1,5 +1,5 @@
 ---
-name: status
+name: dok3-status
 description: See project status at a glance. Checks Git status, build, tests, recent issues, and branch status all at once. Use before starting work or when checking on status.
 allowed-tools: Bash, Read
 ---

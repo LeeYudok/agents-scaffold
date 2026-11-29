@@ -11,8 +11,8 @@
 | `--lang en` | 10 | 7 | 워크플로 스킬(영어) |
 | 어느 쪽이든 `--with-personal-skills` | +12 | +4 | 메인테이너 환경 전용 스킬 |
 
-**워크플로 스킬 10개**: `review`, `status`, `search-first`, `security-precheck`, `dok3-docs-sync`, `dok3-handoff`,
-`dok3-memory-factcheck`, `dok3-skill-evolve`, `grill-me`, 그리고 `example-skill`. `example-skill` 은 스킬을 새로 만들 때
+**워크플로 스킬 10개**: `review`, `status`, `search-first`, `dok3-security-precheck`, `dok3-docs-sync`, `dok3-handoff`,
+`dok3-memory-factcheck`, `dok3-skill-evolve`, `dok3-grill-me`, 그리고 `example-skill`. `example-skill` 은 스킬을 새로 만들 때
 복제하는 템플릿이다.
 
 **`dok3-*` 전문 스킬 16개**: `dok3-pg`, `dok3-oracle`, `dok3-sqlite`, `dok3-db`,
@@ -61,7 +61,7 @@ npx skills add LeeYudok/agents-scaffold --skill dok3-cve-check -a claude-code
 INSTALL_INTERNAL_SKILLS=1 npx skills add LeeYudok/agents-scaffold  # also the scaffold-only and personal ones
 ```
 
-22개는 단독으로 도는 워크플로 스킬 7개와 `dok3-*` 15개다. `review`·`security-precheck` 는 스캐폴드 서브에이전트가
+22개는 단독으로 도는 워크플로 스킬 7개와 `dok3-*` 15개다. `review`·`dok3-security-precheck` 는 스캐폴드 서브에이전트가
 있어야 돌고 `example-skill` 은 템플릿이라, 이 셋은 CLI 에서 숨기고(`metadata.internal`) 설치 스크립트로만 받는다.
 `.claude/skills/` 에 있는 것은 한국어 원본이다. 워크플로 스킬의 영어판은 `--lang en` 설치로 받는다.
 
