@@ -76,7 +76,7 @@ echo X=1 > .env && git add -f .env && git commit -m test
 git rm --cached -q .env && rm .env
 
 # 3. commit what was installed
-git add AGENTS.md .claude .agents .gitattributes && git commit -m "chore: add agents-scaffold"
+git add AGENTS.md AGENTS.yaml scripts/check-agents-yaml.sh .claude .agents .gitattributes && git commit -m "chore: add agents-scaffold"
 
 # later
 agents-scaffold/bin/agents-scaffold.sh --update .              # refresh; a file you changed gets <file>.new beside it
@@ -105,7 +105,7 @@ agents-scaffold/bin/agents-scaffold.sh --uninstall . --dry-run # preview removal
 | **Air-gapped and Windows ready** | An offline bundle installs with no network; Windows runs through Git Bash with a `.cmd` launcher ([docs/OFFLINE_INSTALL.en.md](docs/OFFLINE_INSTALL.en.md)). |
 | **Reversible** | `--dry-run` shows what would be written, `--update` never overwrites your edits, `--uninstall` takes the untouched files back out. |
 | **Self-improving** | `skill-evolve` / `agent-evolve` turn real mistakes into "Learned warnings" in the skill or agent that made them. |
-| **Tested** | 165 bats regression tests for the installer, per-skill contract tests, a link checker for the docs, all in CI. |
+| **Tested** | 169 bats regression tests for the installer, per-skill contract tests, a link checker for the docs, all in CI. |
 
 ## What happens the moment it's installed
 

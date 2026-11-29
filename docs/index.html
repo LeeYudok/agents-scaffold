@@ -250,7 +250,7 @@ Commit is not allowed.</span>
     <ul>
       <li><b>3 agents</b><span>read one <code>AGENTS.md</code> natively</span></li>
       <li><b>13 stack presets</b><span>12 with a build, type or lint gate</span></li>
-      <li><b>165 tests</b><span>bats regression suite for the installer</span></li>
+      <li><b>169 tests</b><span>bats regression suite for the installer</span></li>
       <li><b>0 runtimes</b><span>MIT-licensed plain files in your repo</span></li>
     </ul>
   </div>
@@ -415,7 +415,7 @@ git rm --cached -q .env &amp;&amp; rm .env</pre></div>
       <li>
         <h3>Commit what was installed</h3>
         <p>The hook itself lives in <code>.git/</code>, so each clone wires it once — <code>--update</code> does that.</p>
-        <div class="cmd"><pre tabindex="0">git add AGENTS.md .claude .agents .gitattributes
+        <div class="cmd"><pre tabindex="0">git add AGENTS.md AGENTS.yaml scripts/check-agents-yaml.sh .claude .agents .gitattributes
 git commit -m "chore: add agents-scaffold"</pre></div>
       </li>
       <li>
