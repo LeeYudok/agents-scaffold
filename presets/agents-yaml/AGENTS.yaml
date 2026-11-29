@@ -17,7 +17,7 @@ nodes:
   path: AGENTS.md
 - id: agents-yaml-check
   type: script
-  label: 'AGENTS.yaml 검증기 (yd-agents-yaml 스킬 사본, 수정 금지)'
+  label: 'AGENTS.yaml 검증기 (dok3-agents-yaml 스킬 사본, 수정 금지)'
   path: scripts/check-agents-yaml.sh
 
 edges:

@@ -1,8 +1,8 @@
 # yd-skills
 
 agents-scaffold 의 범용 스킬 묶음이다. DB(공통·PostgreSQL·Oracle·SQLite), Go, React, TypeScript, 프런트 빌드,
-모바일 화면설계와 구현, 한국어 글쓰기, 의존성 CVE 점검(`yd-cve-check`), 그리고 `handoff`·`docs-sync`·
-`memory-factcheck`·`skill-evolve` 를 담는다. 스킬 본문은 한국어다.
+모바일 화면설계와 구현, 한국어 글쓰기, 의존성 CVE 점검(`dok3-cve-check`), 그리고 `dok3-handoff`·`dok3-docs-sync`·
+`dok3-memory-factcheck`·`dok3-skill-evolve` 를 담는다. 스킬 본문은 한국어다.
 
 ```bash
 claude plugin marketplace add LeeYudok/agents-scaffold && claude plugin install yd-skills@agents-scaffold

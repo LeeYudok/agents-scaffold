@@ -1,4 +1,4 @@
-"""윈도우에서 yd-writer-kr 의 Python 호환 계층이 Go 바이너리와 UTF-8 로 말하는지 본다 (#137).
+"""윈도우에서 dok3-writer-kr 의 Python 호환 계층이 Go 바이너리와 UTF-8 로 말하는지 본다 (#137).
 
 test.yml 의 writer-windows 잡이 CHECK_WRITING_BIN 을 지정하고 부른다. bash 는 쓰지 않는다.
 """
@@ -6,7 +6,7 @@ import os
 import sys
 from pathlib import Path
 
-SKILL = Path(__file__).resolve().parents[2] / "skills" / "yd-writer-kr"
+SKILL = Path(__file__).resolve().parents[2] / "skills" / "dok3-writer-kr"
 sys.path.insert(0, str(SKILL / "scripts"))
 import check_writing as cw  # noqa: E402
 

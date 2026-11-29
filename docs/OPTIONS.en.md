@@ -181,24 +181,24 @@ Two further Codex constraints shape the design:
 
 | Install | Skills | Subagents |
 |---|---|---|
-| `--lang ko` (default) | 25 — 10 workflow skills + 15 `yd-*` | 20 — 7 + 13 `yd-*` |
+| `--lang ko` (default) | 25 — 10 workflow skills + 15 `dok3-*` | 20 — 7 + 13 `dok3-*` |
 | `--lang en` | 10 — the workflow skills | 7 |
 | with `--with-personal-skills` | +12 | +4 |
 
-The 10 workflow skills are `review`, `status`, `search-first`, `security-precheck`, `docs-sync`, `handoff`,
-`memory-factcheck`, `skill-evolve`, `grill-me` and the `example-skill` template. The 15 `yd-*` skills are the 13 moved
+The 10 workflow skills are `review`, `status`, `search-first`, `security-precheck`, `dok3-docs-sync`, `dok3-handoff`,
+`dok3-memory-factcheck`, `dok3-skill-evolve`, `grill-me` and the `example-skill` template. The 15 `dok3-*` skills are the 13 moved
 over from [LeeYudok/doksam-skills](https://github.com/LeeYudok/doksam-skills) (DB, Go, React, TypeScript, builds,
-screen design, Korean writing, ...) plus `yd-cve-check` for dependency CVE checks (#79) and `yd-visual-brief` for diagram-first briefs (#153); their 13 agents
-(`.claude/agents/yd-*.md`) travel with them (#78).
+screen design, Korean writing, ...) plus `dok3-cve-check` for dependency CVE checks (#79) and `dok3-visual-brief` for diagram-first briefs (#153); their 13 agents
+(`.claude/agents/dok3-*.md`) travel with them (#78).
 
 | Option | Effect |
 |---|---|
-| `--with-yd-skills` | Install the 15 `yd-*` skills and their agents. The default for `--lang ko` |
-| `--no-yd-skills` | Leave them out. The default for `--lang en`, because the `yd-*` skills are written in Korean and have no English overlay (#105) |
+| `--with-yd-skills` | Install the 15 `dok3-*` skills and their agents. The default for `--lang ko` |
+| `--no-yd-skills` | Leave them out. The default for `--lang en`, because the `dok3-*` skills are written in Korean and have no English overlay (#105) |
 | `--with-personal-skills` | Also merge the opt-in bundle `presets/skills/personal/` after the stack presets |
 
-The opt-in bundle is 12 skills (`hugo-tech-blog`, `yd-agents-mem`, `yd-claude-auth-sync`, `yd-git-sync`, `yd-git-ship`,
-`yd-doksam-ui`, `yd-finguard`, `yd-sdlc-orchestrator`, `yd-a2a-orchestrator`, `yd-script-editor`, `yd-session-recording`, `yd-naver-blog`) and
+The opt-in bundle is 12 skills (`hugo-tech-blog`, `dok3-agents-mem`, `dok3-claude-auth-sync`, `dok3-git-sync`, `dok3-git-ship`,
+`dok3-doksam-ui`, `dok3-finguard`, `dok3-sdlc-orchestrator`, `dok3-orchestrator`, `dok3-script-editor`, `dok3-session-recording`, `dok3-naver-blog`) and
 4 agents. They assume a specific GitLab, hosts, ui.doksam.com, FinGuard and a Hugo blog, so they are not meant for other
 environments.
 
@@ -208,10 +208,10 @@ agents-scaffold/bin/agents-scaffold.sh /path/to/new-repo --stack go --with-perso
 ```
 
 - The choice is recorded in `.claude/.scaffold.json` (`yd_skills`, `personal_skills`), and `--update` keeps the same
-  sets. For an install without that file, `--update` treats the `yd-*` set as installed when `yd-db-expert` is
+  sets. For an install without that file, `--update` treats the `dok3-*` set as installed when `dok3-db` is
   present, and the opt-in bundle as installed when the target has any of its skills.
 - Running `--update` on a default install does not add the opt-in bundle. `--update --with-yd-skills` adds the
-  `yd-*` set to an existing install. `--update --no-yd-skills` only changes the record — skills that are already
+  `dok3-*` set to an existing install. `--update --no-yd-skills` only changes the record — skills that are already
   installed are not deleted.
 - Installing the skills without the scaffold (plugin, `npx skills`, `install-skills.sh`): [SKILLS.en.md](SKILLS.en.md).
 
@@ -228,7 +228,7 @@ stack presets — so it overrides the same files with `presets/lang/en/base` +
 agents-scaffold/bin/agents-scaffold.sh /path/to/new-repo --lang en --forge github --stack bun
 ```
 
-`--lang en` also leaves out the Korean-only `yd-*` skills unless you pass `--with-yd-skills`
+`--lang en` also leaves out the Korean-only `dok3-*` skills unless you pass `--with-yd-skills`
 (see [Skill bundles](#skill-bundles---with-yd-skills---no-yd-skills---with-personal-skills)).
 
 `.claude/hooks/pre-commit.sh` is never overlaid by `--lang` (it's the file
@@ -262,7 +262,7 @@ and commit the result.
 | `--stack <list>` | Comma-separated stack presets. Prompts interactively when omitted. An unknown name is an error |
 | `--name <name>` | `{{PROJECT_NAME}}` substitution value. Default = target directory name |
 | `--harness <harness>` | `claude` (default), `codex`, `agy` or `all` — see [Harness](#harness---harness) |
-| `--with-yd-skills` / `--no-yd-skills` | Install or leave out the 15 Korean `yd-*` skills. Default: in for `ko`, out for `en` |
+| `--with-yd-skills` / `--no-yd-skills` | Install or leave out the 15 Korean `dok3-*` skills. Default: in for `ko`, out for `en` |
 | `--with-personal-skills` | Also install the 12 opt-in skills and 4 agents tied to the maintainer's environment |
 | `--yes` | Skip interactive prompts (non-interactive mode) |
 | `--dry-run` | Change nothing. Print what an install, `--update` or `--uninstall` would do (see below) |
@@ -411,4 +411,4 @@ see **[docs/GITLAB_TEMPLATE.md](GITLAB_TEMPLATE.md)**.
 | `{{PROJECT_NAME}}` | `--name` value, or the target directory name |
 | `{{JAVA_VERSION}}` | `1.8` (springboot preset default) |
 
-Files under `.claude/skills/yd-*/` are not substituted — the `yd-mobile-web-planner` template uses `{{PROJECT_NAME}}` as a placeholder for its own output (#78).
+Files under `.claude/skills/dok3-*/` are not substituted — the `dok3-mobile-web-planner` template uses `{{PROJECT_NAME}}` as a placeholder for its own output (#78).

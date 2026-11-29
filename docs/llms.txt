@@ -8,7 +8,7 @@ Key facts:
 - One source, three harnesses: `AGENTS.md` is read natively by Claude Code (v2.1.277+, only when no `CLAUDE.md` exists), Codex and Antigravity. Codex subagents/hooks and Antigravity rules/subagents/hooks are generated from `.claude/`.
 - Claims are measured, not assumed: `docs/harness-matrix.json` records live measurements per harness version (Claude Code 2.1.318 full tier; Codex codex-cli 0.172.0 and Antigravity agy 1.5.0 baseline tier, measured 2026-11-04). CI fails when a full-tier measurement expires.
 - 13 stack presets (Next.js, Spring Boot, Java web/JSP, Bun, Python, Go, Rust, Ruby on Rails, .NET, PHP Laravel, Android, Flutter, ops). Each adds rules, and all but ops add a build/lint/test gate. GitHub or GitLab forge. Korean (default) or English (`--lang en`) output.
-- Skills: an English install ships 10 skills (workflow skills). A Korean install ships 26 skills (the same 10 plus 15 Korean-language `yd-*` expert skills). `--with-yd-skills` / `--no-yd-skills` override the default.
+- Skills: an English install ships 10 skills (workflow skills). A Korean install ships 26 skills (the same 10 plus 15 Korean-language `dok3-*` expert skills). `--with-yd-skills` / `--no-yd-skills` override the default.
 - Install choices are recorded in `.claude/.scaffold.json`. `--update` replays them and writes `<file>.new` next to any file you changed; `--uninstall` removes only unmodified files; `--dry-run` previews an install, update or uninstall.
 - Re-running the installer saves a changed `AGENTS.md` as `AGENTS.md.bak-<timestamp>` and does not insert a stack gate twice. An unknown `--stack` is an error. A missing target directory is created.
 - Works offline (air-gapped bundle) and on Windows (Git Bash, `.cmd` launcher).
@@ -46,42 +46,42 @@ Installed by both `--lang en` and `--lang ko`. The tenth skill, `example-skill`,
 - [status](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/status): one-shot project status — git, build, tests, issues, branches
 - [search-first](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/search-first): search existing solutions (repo, mirrors, registries, MCP/skills, GitHub) before writing new code
 - [security-precheck](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/security-precheck): self-check before an external security audit, split findings into issues and fix in parallel
-- [docs-sync](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/docs-sync): find and fix docs that drifted from code, config and paths, multilingual pairs together
-- [handoff](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/handoff): end a session and hand it to the next one through a tracker issue (or HANDOFF.md without a forge)
-- [memory-factcheck](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/memory-factcheck): audit agent memory against code, DB, issues and files; correct stale entries
-- [skill-evolve](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/skill-evolve): turn a real agent mistake into a "Learned warnings" rule in the skill that made it
+- [dok3-docs-sync](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-docs-sync): find and fix docs that drifted from code, config and paths, multilingual pairs together
+- [dok3-handoff](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-handoff): end a session and hand it to the next one through a tracker issue (or HANDOFF.md without a forge)
+- [dok3-memory-factcheck](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-memory-factcheck): audit agent memory against code, DB, issues and files; correct stale entries
+- [dok3-skill-evolve](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-skill-evolve): turn a real agent mistake into a "Learned warnings" rule in the skill that made it
 - [grill-me](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/grill-me): pressure-test an idea or spec with hard questions before implementation
 
-## Skills (`yd-*` expert set, Korean only)
+## Skills (`dok3-*` expert set, Korean only)
 
 Installed by `--lang ko` (the default) or with `--with-yd-skills`.
 
-- [yd-pg-expert](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/yd-pg-expert): PostgreSQL specifics — timestamptz, numeric, query plans, locking ALTERs, CREATE INDEX CONCURRENTLY, VACUUM, shared clusters
-- [yd-oracle-expert](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/yd-oracle-expert): Oracle SQL/PL/SQL and PostgreSQL-to-Oracle porting — empty-string NULL, DATE time, VARCHAR2 bytes, ROWNUM, implicit commits
-- [yd-sqlite-expert](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/yd-sqlite-expert): SQLite files — read-only queries, WAL, locking, migrations, safe dynamic table names
-- [yd-db-expert](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/yd-db-expert): engine-neutral relational design — normalization, keys, NULL semantics, constraints, N+1, cursor paging, transactions
-- [yd-go-expert](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/yd-go-expert): Go 1.22+ — error handling, concurrency, tests, net/http servers, go:embed
-- [yd-react-expert](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/yd-react-expert): React 19 — component design, state, useEffect misuse, re-render performance, accessibility
-- [yd-typescript](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/yd-typescript): TypeScript type boundaries, async state, DOM access, strict settings (Bun included)
-- [yd-frontend-build](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/yd-frontend-build): pnpm workspaces and Vite builds — dependencies, lockfiles, bundle size, air-gapped self-hosting
-- [yd-cve-check](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/yd-cve-check): pnpm dependency CVE/GHSA/malware check and fix with scoped overrides; offline with an OSV dump
-- [yd-mobile-web-planner](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/yd-mobile-web-planner): mobile web/app IA and slide-style storyboards (single HTML) plus Business Rules specs
-- [yd-nextjs-implementer](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/yd-nextjs-implementer): implement those storyboards as a Next.js App Router or Vite + React app with traceability
-- [yd-blueprint](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/yd-blueprint): project blueprint as JSONL data rendered by a Bun + Vite + React viewer
-- [yd-agents-yaml](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/yd-agents-yaml): AGENTS.md + machine-readable AGENTS.yaml + validator for any repository
-- [yd-writer-kr](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/yd-writer-kr): clear, evidence-backed Korean technical writing, editing and summarizing
-- [yd-visual-brief](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/yd-visual-brief): one-page diagram-first briefs (architecture, flow, schedule, decisions) built as SVG from a JSON file
+- [dok3-pg](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-pg): PostgreSQL specifics — timestamptz, numeric, query plans, locking ALTERs, CREATE INDEX CONCURRENTLY, VACUUM, shared clusters
+- [dok3-oracle](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-oracle): Oracle SQL/PL/SQL and PostgreSQL-to-Oracle porting — empty-string NULL, DATE time, VARCHAR2 bytes, ROWNUM, implicit commits
+- [dok3-sqlite](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-sqlite): SQLite files — read-only queries, WAL, locking, migrations, safe dynamic table names
+- [dok3-db](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-db): engine-neutral relational design — normalization, keys, NULL semantics, constraints, N+1, cursor paging, transactions
+- [dok3-go](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-go): Go 1.22+ — error handling, concurrency, tests, net/http servers, go:embed
+- [dok3-react](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-react): React 19 — component design, state, useEffect misuse, re-render performance, accessibility
+- [dok3-typescript](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-typescript): TypeScript type boundaries, async state, DOM access, strict settings (Bun included)
+- [dok3-frontend-build](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-frontend-build): pnpm workspaces and Vite builds — dependencies, lockfiles, bundle size, air-gapped self-hosting
+- [dok3-cve-check](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-cve-check): pnpm dependency CVE/GHSA/malware check and fix with scoped overrides; offline with an OSV dump
+- [dok3-mobile-web-planner](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-mobile-web-planner): mobile web/app IA and slide-style storyboards (single HTML) plus Business Rules specs
+- [dok3-nextjs](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-nextjs): implement those storyboards as a Next.js App Router or Vite + React app with traceability
+- [dok3-blueprint](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-blueprint): project blueprint as JSONL data rendered by a Bun + Vite + React viewer
+- [dok3-agents-yaml](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-agents-yaml): AGENTS.md + machine-readable AGENTS.yaml + validator for any repository
+- [dok3-writer-kr](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-writer-kr): clear, evidence-backed Korean technical writing, editing and summarizing
+- [dok3-visual-brief](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-visual-brief): one-page diagram-first briefs (architecture, flow, schedule, decisions) built as SVG from a JSON file
 
 ## Skills (opt-in personal set, `--with-personal-skills`)
 
-- yd-git-ship, yd-git-sync: agent commits, issues, merge requests and multi-host repo sync on GitLab
-- yd-agents-mem: back up agent memory, global instructions and settings to a git repo
-- yd-claude-auth-sync: copy a refreshed Claude Code login to registered machines without printing tokens
-- yd-finguard: FinGuard CLI source vulnerability scan with a severity gate and bounded fix loop
-- yd-a2a-orchestrator: coordinate multi-repo work across the A2A/ACP agent pool with a coordinator lease, task DAG, worktree isolation and verification evidence
-- yd-doksam-ui, yd-sdlc-orchestrator, yd-script-editor, yd-session-recording: maintainer-specific UI standard, SDLC orchestration, narration editing and session recording
-- yd-naver-blog: post to a Naver blog with Playwright MCP — body paste, tags, category create/reorder/move, publish on confirmation
-- hugo-tech-blog: write and revise Hugo tech-blog posts, with content checks and yd-writer-kr delegation
+- dok3-git-ship, dok3-git-sync: agent commits, issues, merge requests and multi-host repo sync on GitLab
+- dok3-agents-mem: back up agent memory, global instructions and settings to a git repo
+- dok3-claude-auth-sync: copy a refreshed Claude Code login to registered machines without printing tokens
+- dok3-finguard: FinGuard CLI source vulnerability scan with a severity gate and bounded fix loop
+- dok3-orchestrator: coordinate multi-repo work across the A2A/ACP agent pool with a coordinator lease, task DAG, worktree isolation and verification evidence
+- dok3-doksam-ui, dok3-sdlc-orchestrator, dok3-script-editor, dok3-session-recording: maintainer-specific UI standard, SDLC orchestration, narration editing and session recording
+- dok3-naver-blog: post to a Naver blog with Playwright MCP — body paste, tags, category create/reorder/move, publish on confirmation
+- hugo-tech-blog: write and revise Hugo tech-blog posts, with content checks and dok3-writer-kr delegation
 
 ## Optional
 

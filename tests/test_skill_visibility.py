@@ -45,7 +45,7 @@ class SkillVisibilityTests(unittest.TestCase):
             for p in sorted(d / "SKILL.md" for d in [*SCAFFOLD.values(), *COMMON])
             if not is_internal(p)
         ]
-        self.assertEqual(len(visible), 22, visible)  # workflow 7 + yd-* 15
+        self.assertEqual(len(visible), 22, visible)  # workflow 7 + dok3-* 15
         self.assertEqual(sum(n.startswith("yd-") for n in visible), 15)
         for name in visible:
             self.assertNotIn(name, SCAFFOLD_ONLY)

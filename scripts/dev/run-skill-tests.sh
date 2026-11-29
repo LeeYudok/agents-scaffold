@@ -3,7 +3,7 @@
 # 원천: skills/* · templates/* (skills#272 평탄화).
 # doksam-skills 의 scripts/run_tests.sh 구조를 이 레포 경로에 맞춘 것. 새 스킬을 추가해도 이 파일은 그대로 둔다.
 #   scripts/dev/run-skill-tests.sh            전부
-#   scripts/dev/run-skill-tests.sh yd-pg-expert docs-sync   이름으로 고르기
+#   scripts/dev/run-skill-tests.sh dok3-pg dok3-docs-sync   이름으로 고르기
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

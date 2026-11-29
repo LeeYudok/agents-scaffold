@@ -21,7 +21,7 @@ MCP 도구 `a2a_coordinator_lease`, CLI `dok3-orchestrator coord` 로 조회·�
 - `claim`: `expected_term` 이 현재 term 과 같을 때만 `term + 1` 로 선점한다. 활성 리스를 만료
   전에 가져오려면 `force` 와 `reason` 이 함께 필요하다.
 - `renew`: 현재 지휘자만 `ttl_seconds`(CLI `-ttl`, 기본 60분)만큼 연장한다.
-- `handoff`: 현재 지휘자가 `to_agent` 에게 넘긴다. `to_agent` 를 비우면 누구나 claim 하는 개방
+- `dok3-handoff`: 현재 지휘자가 `to_agent` 에게 넘긴다. `to_agent` 를 비우면 누구나 claim 하는 개방
   이양이 된다.
 - 변경에는 식별된 `agent_id` 가 필요하다. `agent_id` 가 없거나 `user` 면 claim·renew·handoff 를
   거부한다. 실패 사유는 term 불일치, 활성 리스, 만료된 리스 갱신·이양, 개방 이양 재이양,

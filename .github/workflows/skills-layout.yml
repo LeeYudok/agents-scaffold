@@ -12,12 +12,12 @@ name: skills-layout
 on:
   pull_request:
     paths:
-      - "skills/yd-mobile-web-planner/**"
+      - "skills/dok3-mobile-web-planner/**"
       - ".github/workflows/skills-layout.yml"
   push:
     branches: [main]
     paths:
-      - "skills/yd-mobile-web-planner/**"
+      - "skills/dok3-mobile-web-planner/**"
       - ".github/workflows/skills-layout.yml"
 
 jobs:
@@ -33,6 +33,6 @@ jobs:
           CHROME: google-chrome
         run: |
           python3 -m unittest discover \
-            -s skills/yd-mobile-web-planner/tests \
-            -t skills/yd-mobile-web-planner/tests \
+            -s skills/dok3-mobile-web-planner/tests \
+            -t skills/dok3-mobile-web-planner/tests \
             -p test_layout_runtime.py -v

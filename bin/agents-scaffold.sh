@@ -41,7 +41,7 @@ Usage:
                  all = claude layers + every adapter.
                  Every harness gets the pre-commit gate as a real .git/hooks/pre-commit.
   --with-yd-skills / --no-yd-skills
-                 The 14 general yd-* expert skills (and their agents) are written in Korean.
+                 The general dok3-* expert skills (and their agents) are written in Korean.
                  They are installed with --lang ko and left out with --lang en; these flags
                  override that default.
   --yes          Skip interactive prompts (non-interactive mode).
@@ -241,8 +241,8 @@ substitute_placeholders() {
   local f
   for f in "$@"; do
     [ -f "$f" ] || continue
-    # #78: yd-* 스킬(doksam-skills 출신)은 자기 템플릿에 {{PROJECT_NAME}} 자리표시자를 쓴다 — 치환하면 스킬이 깨진다
-    case "$f" in */skills/yd-*/*) continue ;; esac
+    # #78: dok3-* 스킬(doksam-skills 출신)은 자기 템플릿에 {{PROJECT_NAME}} 자리표시자를 쓴다 — 치환하면 스킬이 깨진다
+    case "$f" in */skills/dok3-*/*) continue ;; esac
     # 바이너리는 건너뜀 — macOS sed 가 illegal byte sequence 로 전체를 죽인다 (#37/#39 일반화)
     LC_ALL=C grep -Iq . "$f" || continue
     # LC_ALL=C: 한국어 베이스(UTF-8 멀티바이트)를 C 로케일 sed 에서도 바이트 단위로 안전 처리
@@ -646,7 +646,7 @@ infer_state() {
     HARNESS="codex"
   fi
   WITH_YD=0
-  if target_has_skill yd-db-expert; then WITH_YD=1; fi
+  if target_has_skill dok3-db; then WITH_YD=1; fi
 }
 
 # --update·--uninstall 공통: 기록(없으면 추론)을 읽고, 명령줄로 준 값이 있으면 그것이 이긴다
@@ -1016,12 +1016,14 @@ for s in "${STACK_ARR[@]:-}"; do
   fi
 done
 
-# #105: yd-* 전문 스킬은 한국어로 쓰여 있다 — 영어 설치에는 명시할 때만 넣는다
+# #105: dok3-* 전문 스킬은 한국어로 쓰여 있다 — 영어 설치에는 명시할 때만 넣는다
 if [ -z "$WITH_YD" ]; then
   if [ "$LANG_OPT" = "en" ]; then WITH_YD=0; else WITH_YD=1; fi
 fi
 is_yd_payload() {
-  case "$1" in .claude/skills/yd-*/* | .claude/agents/yd-*.md) return 0 ;; esac
+  # 워크플로 4종(handoff·docs-sync·memory-factcheck·skill-evolve)은 영어판이 있어 빼지 않는다
+  case "$1" in .claude/skills/dok3-handoff/* | .claude/skills/dok3-docs-sync/* | .claude/skills/dok3-memory-factcheck/* | .claude/skills/dok3-skill-evolve/*) return 1 ;; esac
+  case "$1" in .claude/skills/dok3-*/* | .claude/agents/dok3-*.md) return 0 ;; esac
   return 1
 }
 
@@ -1317,13 +1319,13 @@ fi
 
 # 4.9) #199: AGENTS.yaml(기계 판독용 짝) + 검증기 scripts/check-agents-yaml.sh.
 #   이미 있는 AGENTS.yaml 은 프로젝트 소유라 덮어쓰지 않는다. in-place 면 이 레포 자신의 AGENTS.yaml(#197)을 템플릿으로 바꾼다.
-#   검증기는 yd-agents-yaml 스킬 사본을 그대로 쓴다(수정 금지) — 이미 있으면 보존, 갱신은 --update 소관.
+#   검증기는 dok3-agents-yaml 스킬 사본을 그대로 쓴다(수정 금지) — 이미 있으면 보존, 갱신은 --update 소관.
 #   in-place 는 self-clean 이 scripts/·skills/ 를 지우므로 검증기를 임시로 빼 두었다가 그 뒤에 넣는다.
 VALIDATOR_STASH=""
 install_agents_yaml() {
   local tpl="$SRC/presets/agents-yaml/AGENTS.yaml"
   if [ "$LANG_OPT" = "en" ]; then tpl="$SRC/presets/agents-yaml/AGENTS.en.yaml"; fi
-  local validator="$SRC/skills/yd-agents-yaml/scripts/check-agents-yaml.sh"
+  local validator="$SRC/skills/dok3-agents-yaml/scripts/check-agents-yaml.sh"
   if [ -f "$tpl" ] && { [ "$INPLACE" -eq 1 ] || [ ! -e "$TARGET/AGENTS.yaml" ]; }; then
     LC_ALL=C sed -e "s/{{PROJECT_NAME}}/$NAME_SED/g" -e "s/{{TODAY}}/$(date +%Y-%m-%d)/g" "$tpl" > "$TARGET/AGENTS.yaml"
   fi

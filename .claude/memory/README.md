@@ -16,5 +16,5 @@
 - 단정형 사실(임계값·active flag)은 날짜를 박고, 행동 전 code/DB로 재검증(decay).
 - `observations/` — PostToolUse 훅(observe-lite.sh)의 세션 관찰 JSONL. **gitignore**(비커밋),
   7일 자동 정리. Stop 훅이 이 로그로 instinct 추출을 유도한다.
-- 신선도 감사(stale 정정·dead 아카이브)는 `memory-factcheck` 스킬로. 아카이브 파일은
+- 신선도 감사(stale 정정·dead 아카이브)는 `dok3-memory-factcheck` 스킬로. 아카이브 파일은
   `archive/` 로 이동(`archived:` frontmatter 추가)하고 인덱스에서 제거 — 삭제 금지.
