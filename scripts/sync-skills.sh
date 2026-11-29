@@ -46,9 +46,9 @@ for p in "${PATHS[@]}"; do
     exit 1
   fi
   if [[ -d "$src" ]]; then
-    # .claude/agents 는 이 리포 고유 에이전트(code-reviewer 등)도 담는다 — yd-* 만 맞춘다.
+    # .claude/agents 는 이 리포 고유 에이전트(code-reviewer 등)도 담는다 — dok3-* 만 맞춘다.
     if [[ "$p" == ".claude/agents" ]]; then
-      filter=(--include='yd-*.md' --exclude='*')
+      filter=(--include='dok3-*.md' --exclude='*')
     elif [[ "$p" == "plugins" ]]; then
       # plugins/<묶음>/skills/ 는 scripts/dev/build-plugins.py 가 만드는 사본이라 지우지 않는다
       filter=(--exclude='/*/skills/' --exclude='.DS_Store')

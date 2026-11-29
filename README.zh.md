@@ -103,10 +103,10 @@ agents-scaffold/bin/agents-scaffold.sh --uninstall . --dry-run # preview removal
 | **实测，而非假设** | 每一条关于 harness 的说法都是 [docs/harness-matrix.json](docs/harness-matrix.json) 中的实测记录：Claude Code 2.1.318 为 **full** 级别；Codex（codex-cli 0.172.0）和 Antigravity（agy 1.5.0）为 **baseline** — 门禁和 `AGENTS.md` 生效，按路径作用域加载的规则到不了它们。full 级别的实测记录过期时 CI 会失败。 |
 | **13 种技术栈预设** | Next.js、Spring Boot、Java web（JSP）、Bun、Python、Go、Rust、Ruby on Rails、.NET、PHP Laravel、Android、Flutter、ops — 每种都会添加规则，除 ops 外还各自添加 build/lint/test 门禁。支持 GitHub 或 GitLab forge，输出可选韩文或英文。 |
 | **按路径作用域加载的规则** | 规则只在代理触碰匹配文件时才加载，上下文保持精简，而不是一开始就灌入全部约定。 |
-| **开箱即用的技能** | 英文安装包含 10 个工作流技能（review、status、handoff、docs-sync、安全预检等）。韩文安装再加上 15 个 `yd-*` 专家技能，共 25 个。见[技能](#技能)。 |
+| **开箱即用的技能** | 英文安装包含 10 个工作流技能（review、status、handoff、docs-sync、安全预检等）。韩文安装再加上 15 个 `dok3-*` 专家技能，共 25 个。见[技能](#技能)。 |
 | **支持内网与 Windows** | 离线包无需网络即可安装；Windows 通过 Git Bash 和 `.cmd` 启动器运行（[docs/OFFLINE_INSTALL.en.md](docs/OFFLINE_INSTALL.en.md)）。 |
 | **可以回退** | `--dry-run` 先展示将要写入的内容，`--update` 不会覆盖你的修改，`--uninstall` 会把没动过的文件原样撤走。 |
-| **自我改进** | `skill-evolve` / `agent-evolve` 会把真实错误提炼成 "Learned warnings"，写回犯错的那个技能或代理。 |
+| **自我改进** | `dok3-skill-evolve` / `agent-evolve` 会把真实错误提炼成 "Learned warnings"，写回犯错的那个技能或代理。 |
 | **经过测试** | 安装器有 169 个 bats 回归测试，每个技能有契约测试，文档有链接检查器，全部在 CI 中运行。 |
 
 ## 装好之后会发生什么
@@ -141,9 +141,9 @@ Blocked: a .env-type file is staged. Commit is not allowed.
   P2（推荐）— 在 `AGENTS.md` 中只写一次，凡是工具能强制的地方就强制执行。
 - **Claude Code 权限规则**：生成的 `settings.json` 拒绝读取或编辑 `.env` 文件、`rm -rf` 和 force push，
   并在执行 `git reset --hard` 和 `git push --force-with-lease` 之前先询问。
-- **一键命令**：`/review`（代码评审 + 安全审计）、`/status`、`/knowledge-graph`
+- **一键命令**：`/dok3-review`（代码评审 + 安全审计）、`/dok3-status`、`/knowledge-graph`
   （文档链接检查器）、`/sonar`。
-- **需求打磨，三种方式任选**：内置的 **`grill-me`**，或按场景选用两个外部工具 →
+- **需求打磨，三种方式任选**：内置的 **`dok3-grill-me`**，或按场景选用两个外部工具 →
   [挑选需求打磨工具](docs/OPTIONS.zh.md#挑选需求打磨工具)。
 - **跨会话留存的记忆**：项目经验持续沉淀在 `.claude/memory/` 下，下次会话自动加载，
   并与团队共享。
@@ -153,10 +153,10 @@ Blocked: a .env-type file is staged. Commit is not allowed.
 
 | 安装方式 | 技能数 | 内容 |
 |---|---|---|
-| `--lang en` | 10 | 工作流技能：`review`、`status`、`search-first`、`security-precheck`、`docs-sync`、`handoff`、`memory-factcheck`、`skill-evolve`、`grill-me`，以及模板 `example-skill` |
-| `--lang ko`（默认） | 26 | 上述 10 个加上 15 个 `yd-*` 专家技能：PostgreSQL、Oracle、SQLite、关系型设计、Go、React、TypeScript、Vite/pnpm 构建、界面设计、韩文写作、以图为主的审批文档、依赖 CVE 检查 |
+| `--lang en` | 10 | 工作流技能：`review`、`status`、`search-first`、`dok3-security-precheck`、`dok3-docs-sync`、`dok3-handoff`、`dok3-memory-factcheck`、`dok3-skill-evolve`、`dok3-grill-me`，以及模板 `example-skill` |
+| `--lang ko`（默认） | 26 | 上述 10 个加上 15 个 `dok3-*` 专家技能：PostgreSQL、Oracle、SQLite、关系型设计、Go、React、TypeScript、Vite/pnpm 构建、界面设计、韩文写作、以图为主的审批文档、依赖 CVE 检查 |
 
-`yd-*` 技能是用韩文写的，所以英文安装不包含它们。`--with-yd-skills` 可以把它们加进英文安装，
+`dok3-*` 技能是用韩文写的，所以英文安装不包含它们。`--with-yd-skills` 可以把它们加进英文安装，
 `--no-yd-skills` 则从韩文安装中去掉。这些技能也可以脱离脚手架单独安装 — 作为 Claude Code / Codex 插件，
 或者用 `npx skills add LeeYudok/agents-scaffold`。
 详见 [docs/SKILLS.en.md](docs/SKILLS.en.md)（英文）。
@@ -170,7 +170,7 @@ Blocked: a .env-type file is staged. Commit is not allowed.
 | 规则在哪里强制 | 在提示词里。模型可以无视 | 在该代理的会话内部，靠它的钩子和权限设置。会话之外产生的提交不受检查 | 在 `.git/hooks/pre-commit`，独立于任何代理。人手动提交时也会运行 |
 | 能否绕过 | 没有可绕过的东西 | 在该运行时之外工作即可 | 能 — `git commit --no-verify`。请用 CI 兜底；脚手架不会安装 CI |
 | 一个仓库多个代理 | 每个工具一个文件，靠手工保持一致 | 通常只支持一家 | 一份 `AGENTS.md` 被三者原生读取，适配器自动生成。Codex 和 Antigravity 处于 baseline 级别 |
-| 需要安装并持续升级的东西 | 无 | 插件、软件包或 CLI | 没有任何常驻程序。提交到仓库的文件大约 60 个（英文）到 190 个（韩文，含 `yd-*` 技能） |
+| 需要安装并持续升级的东西 | 无 | 插件、软件包或 CLI | 没有任何常驻程序。提交到仓库的文件大约 60 个（英文）到 190 个（韩文，含 `dok3-*` 技能） |
 | 获取新版本 | 自己改文件 | 厂商的更新渠道 | `--update`；你改过的文件保持原样，新版本写成 `<file>.new` 由你合并 |
 | 离线 / 内网安装 | 只是一个文件 | 取决于能否访问它的注册中心或市场 | 离线包 |
 

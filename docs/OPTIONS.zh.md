@@ -37,18 +37,18 @@
 
 ## 挑选需求打磨工具
 
-实现之前打磨需求的手段有三种，**性质各不相同，按任务挑选**。内置的只有 `grill-me`，另外两个需单独安装。
+实现之前打磨需求的手段有三种，**性质各不相同，按任务挑选**。内置的只有 `dok3-grill-me`，另外两个需单独安装。
 
-| | `grill-me` | superpowers | Ouroboros |
+| | `dok3-grill-me` | superpowers | Ouroboros |
 |---|---|---|---|
 | **范围** | 仅拷问 | 覆盖整个工作流 | 拷问 → 规格 → 执行 → 评估 循环 |
 | **状态** | 止于对话之内 | 对话 + 文件产物 | 由 MCP 服务器持久管理 |
 | **重量** | 轻 | 中 | 重 — 每个问题都会 fanout 子代理 |
-| **安装** | **内置**（`.claude/skills/grill-me/`） | 插件 [obra/superpowers](https://github.com/obra/superpowers) | 市场 [Q00/ouroboros](https://github.com/Q00/ouroboros)（附带 MCP 服务器） |
+| **安装** | **内置**（`.claude/skills/dok3-grill-me/`） | 插件 [obra/superpowers](https://github.com/obra/superpowers) | 市场 [Q00/ouroboros](https://github.com/Q00/ouroboros)（附带 MCP 服务器） |
 
 **选择标准**
 
-- 方向已定的功能，想找出规格中的漏洞 → **`grill-me`**。无需安装，一轮对话即可。
+- 方向已定的功能，想找出规格中的漏洞 → **`dok3-grill-me`**。无需安装，一轮对话即可。
 - 一张白纸需要发散再收敛，并留下文档产物 → **superpowers 的 `brainstorming`**。
 - 需求模糊的大型工作，需要**先规格化，再以循环方式执行与评估** → **Ouroboros**。会话中断后状态仍在，但 token 成本三者中最高。
 
@@ -118,24 +118,24 @@ Codex（codex-cli 0.172.0）与 agy（1.5.0）会在不调用任何工具的情�
 
 | 安装方式 | 技能 | 子代理 |
 |---|---|---|
-| `--lang ko`（默认） | 25 — 10 个工作流技能 + 15 个 `yd-*` | 20 — 7 + 13 个 `yd-*` |
+| `--lang ko`（默认） | 25 — 10 个工作流技能 + 15 个 `dok3-*` | 20 — 7 + 13 个 `dok3-*` |
 | `--lang en` | 10 — 工作流技能 | 7 |
 | 加上 `--with-personal-skills` | +12 | +4 |
 
-10 个工作流技能是 `review`、`status`、`search-first`、`security-precheck`、`docs-sync`、`handoff`、
-`memory-factcheck`、`skill-evolve`、`grill-me` 以及模板 `example-skill`。15 个 `yd-*` 技能包括从
+10 个工作流技能是 `review`、`status`、`search-first`、`dok3-security-precheck`、`dok3-docs-sync`、`dok3-handoff`、
+`dok3-memory-factcheck`、`dok3-skill-evolve`、`dok3-grill-me` 以及模板 `example-skill`。15 个 `dok3-*` 技能包括从
 [LeeYudok/doksam-skills](https://github.com/LeeYudok/doksam-skills) 迁入的 13 个（DB、Go、React、TypeScript、构建、
-界面设计、韩文写作等）、依赖 CVE 检查 `yd-cve-check`（#79）和以图为主的审批文档 `yd-visual-brief`（#153）；它们附带的 13 个代理（`.claude/agents/yd-*.md`）
+界面设计、韩文写作等）、依赖 CVE 检查 `dok3-cve-check`（#79）和以图为主的审批文档 `dok3-visual-brief`（#153）；它们附带的 13 个代理（`.claude/agents/dok3-*.md`）
 也一并安装（#78）。
 
 | 选项 | 效果 |
 |---|---|
-| `--with-yd-skills` | 安装 15 个 `yd-*` 技能及其代理。`--lang ko` 的默认行为 |
-| `--no-yd-skills` | 不安装。`--lang en` 的默认行为，因为 `yd-*` 技能是用韩文写的，没有英文覆盖层（#105） |
+| `--with-yd-skills` | 安装 15 个 `dok3-*` 技能及其代理。`--lang ko` 的默认行为 |
+| `--no-yd-skills` | 不安装。`--lang en` 的默认行为，因为 `dok3-*` 技能是用韩文写的，没有英文覆盖层（#105） |
 | `--with-personal-skills` | 在技术栈预设之后再合并可选包 `presets/skills/personal/` |
 
-可选包含 12 个技能（`hugo-tech-blog`、`yd-agents-mem`、`yd-claude-auth-sync`、`yd-git-sync`、`yd-git-ship`、
-`yd-doksam-ui`、`yd-finguard`、`yd-sdlc-orchestrator`、`yd-a2a-orchestrator`、`yd-script-editor`、`yd-session-recording`、`yd-naver-blog`）
+可选包含 12 个技能（`dok3-hugo-tech-blog`、`dok3-agents-mem`、`dok3-claude-auth-sync`、`dok3-git-sync`、`dok3-git-ship`、
+`dok3-doksam-ui`、`dok3-finguard`、`dok3-sdlc-orchestrator`、`dok3-orchestrator`、`dok3-script-editor`、`dok3-session-recording`、`dok3-naver-blog`）
 和 4 个代理。它们以特定的 GitLab、主机、ui.doksam.com、FinGuard 和 Hugo 博客为前提，不适用于其他环境。
 
 ```bash
@@ -144,8 +144,8 @@ agents-scaffold/bin/agents-scaffold.sh /path/to/new-repo --stack go --with-perso
 ```
 
 - 选择会记录在 `.claude/.scaffold.json`（`yd_skills`、`personal_skills`）中，`--update` 会保持同样的技能包。
-  对于没有该文件的安装，目标中存在 `yd-db-expert` 时视为已安装 `yd-*` 包，存在可选包中任一技能时视为已安装可选包。
-- 对默认安装执行 `--update` 不会新增可选包。`--update --with-yd-skills` 会给已有安装补上 `yd-*` 包；
+  对于没有该文件的安装，目标中存在 `dok3-db` 时视为已安装 `dok3-*` 包，存在可选包中任一技能时视为已安装可选包。
+- 对默认安装执行 `--update` 不会新增可选包。`--update --with-yd-skills` 会给已有安装补上 `dok3-*` 包；
   `--update --no-yd-skills` 只修改记录，已安装的技能不会被删除。
 - 脱离脚手架单独安装技能（插件、`npx skills`、`install-skills.sh`）：见 [SKILLS.en.md](SKILLS.en.md)（英文）。
 
@@ -162,7 +162,7 @@ agents-scaffold/bin/agents-scaffold.sh /path/to/new-repo --stack go --with-perso
 agents-scaffold/bin/agents-scaffold.sh /path/to/new-repo --lang en --forge github --stack bun
 ```
 
-`--lang en` 还会略去仅有韩文版的 `yd-*` 技能，除非传入 `--with-yd-skills`
+`--lang en` 还会略去仅有韩文版的 `dok3-*` 技能，除非传入 `--with-yd-skills`
 （见[技能包](#技能包--with-yd-skills--no-yd-skills--with-personal-skills)）。
 
 `.claude/hooks/pre-commit.sh` 永远不会被 `--lang` 覆盖（它是技术栈片段
@@ -194,7 +194,7 @@ agents-scaffold/bin/agents-scaffold.sh /path/to/new-repo --forge github --stack 
 | `--stack <list>` | 逗号分隔的技术栈预设列表。省略时进入交互式提问。未知名称会报错 |
 | `--name <name>` | `{{PROJECT_NAME}}` 的替换值。默认 = 目标目录名 |
 | `--harness <harness>` | `claude`（默认）、`codex`、`agy` 或 `all` — 见 [Harness](#harness--harness) |
-| `--with-yd-skills` / `--no-yd-skills` | 安装或略去 15 个韩文 `yd-*` 技能。默认：`ko` 安装包含，`en` 安装不包含 |
+| `--with-yd-skills` / `--no-yd-skills` | 安装或略去 15 个韩文 `dok3-*` 技能。默认：`ko` 安装包含，`en` 安装不包含 |
 | `--with-personal-skills` | 额外安装绑定维护者环境的 12 个技能和 4 个代理 |
 | `--yes` | 跳过交互式提问（非交互模式） |
 | `--dry-run` | 不做任何改动。打印安装、`--update` 或 `--uninstall` 将要做的事（见下文） |
@@ -337,4 +337,4 @@ agents-scaffold/bin/agents-scaffold.sh --uninstall /path/to/repo --yes
 | `{{PROJECT_NAME}}` | `--name` 的值，或目标目录名 |
 | `{{JAVA_VERSION}}` | `1.8`（springboot 预设默认值） |
 
-`.claude/skills/yd-*/` 下的文件不做替换——`yd-mobile-web-planner` 的模板把 `{{PROJECT_NAME}}` 用作其产出物的占位符（#78）。
+`.claude/skills/dok3-*/` 下的文件不做替换——`dok3-mobile-web-planner` 的模板把 `{{PROJECT_NAME}}` 用作其产出物的占位符（#78）。

@@ -13,11 +13,11 @@ Task-specialized subagents. Each agent = one markdown file. Frontmatter:
 
 Recommend the `{{PROJECT_NAME}}-ag-*` prefix for newly created agents. Bundled example: `code-reviewer.md`.
 
-**`yd-*` agents (#78)**: entry points to the `yd-*` skills of the same name — the behavior rules live only in the
+**`dok3-*` agents (#78)**: entry points to the `dok3-*` skills of the same name — the behavior rules live only in the
 skill's `SKILL.md`, and the agent body just tells the agent to follow that skill. The 13 default agents
-(`yd-blueprint`, `yd-db-expert`, `yd-frontend-build`, `yd-go-expert`, `yd-mobile-web-planner`, `yd-nextjs-implementer`,
-`yd-oracle-expert`, `yd-pg-expert`, `yd-react-expert`, `yd-sqlite-expert`, `yd-writer-kr`, `yd-visual-brief`, `yd-cve-check`) live here; the 4 opt-in ones
-(`yd-doksam-ui`, `yd-finguard`, `yd-script-editor`, `yd-sdlc-orchestrator`) live in `presets/skills/personal/.claude/agents/`
+(`dok3-blueprint`, `dok3-db`, `dok3-frontend-build`, `dok3-go`, `dok3-mobile-web-planner`, `dok3-nextjs`,
+`dok3-oracle`, `dok3-pg`, `dok3-react`, `dok3-sqlite`, `dok3-writer-kr`, `dok3-visual-brief`, `dok3-cve-check`) live here; the 4 opt-in ones
+(`dok3-doksam-ui`, `dok3-finguard`, `dok3-script-editor`, `dok3-sdlc-orchestrator`) live in `presets/skills/personal/.claude/agents/`
 and are added with `--with-personal-skills`. Both sets are real source files, not symlinks, and the Codex/agy
 versions are generated from them by the rules below.
 

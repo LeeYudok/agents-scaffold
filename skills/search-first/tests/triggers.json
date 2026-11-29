@@ -30,16 +30,16 @@
   {
     "query": "pnpm 취약점 점검해줘",
     "should_trigger": false,
-    "expect": "yd-cve-check"
+    "expect": "dok3-cve-check"
   },
   {
     "query": "이 문서 다듬어줘",
     "should_trigger": false,
-    "expect": "yd-writer-kr"
+    "expect": "dok3-writer-kr"
   },
   {
     "query": "프로젝트 상태 보여줘",
     "should_trigger": false,
-    "expect": "status"
+    "expect": "dok3-status"
   }
 ]

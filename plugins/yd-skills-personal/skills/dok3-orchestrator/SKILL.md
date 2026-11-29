@@ -15,7 +15,7 @@ metadata:
 
 ## 경계 (Trigger Boundaries)
 
-- **단일 저장소 웹 E2E 제작**은 `yd-sdlc-orchestrator` 가 맡는다. 그 파이프라인은 기획→구현→보안→기동을
+- **단일 저장소 웹 E2E 제작**은 `dok3-sdlc-orchestrator` 가 맡는다. 그 파이프라인은 기획→구현→보안→기동을
   한 저장소 안에서 순차 실행한다.
 - **Orca 워커**로 같은 호스트에서 병렬 실행하는 일은 `orchestration` 이 맡는다. 이 스킬은 A2A/ACP
   브리지(다른 CLI 런타임)로 위임할 때만 나선다.
@@ -35,7 +35,7 @@ metadata:
 - `claim`: `expected_term` 이 현재 term 과 같을 때만 `term + 1` 로 선점한다. 만료 전 활성 리스를
   가져오려면 `force` 와 `reason` 이 함께 필요하다. 식별된 `agent_id` 가 없으면 거부된다.
 - `renew`: 현재 지휘자만 TTL(기본 60분)만큼 연장한다. 지휘 중에는 주기적으로 renew 한다.
-- `handoff`: 현재 지휘자가 `to_agent` 에게 넘긴다. `to_agent` 를 비우면 누구나 claim 하는 개방 이양이다.
+- `dok3-handoff`: 현재 지휘자가 `to_agent` 에게 넘긴다. `to_agent` 를 비우면 누구나 claim 하는 개방 이양이다.
 
 **DAG 에는 지휘권을 쥔 에이전트 한 명과 리스 term 을 적는다.** 지휘자가 멈추거나 리스가 만료되면
 남은 에이전트가 이슈에 예고를 남기고 `term + 1` 로 이어받는다. 복귀한 전임 지휘자는 최신 `term` 을

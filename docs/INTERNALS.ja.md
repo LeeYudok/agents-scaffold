@@ -13,7 +13,7 @@
     sdlc-tester.md        AC/TC テスト作成エージェント
     sdlc-verifier.md      パイプライン実行 + レポートエージェント
     agent-evolve.md       自己改善メタエージェント — 実行フィードバックから agents/*.md を洗練
-    yd-*.md               yd-* スキルのエージェント 13 個(#78)— 原本の実ファイル、Codex・agy 用はここから生成
+    dok3-*.md               dok3-* スキルのエージェント 13 個(#78)— 原本の実ファイル、Codex・agy 用はここから生成
   commands/              （Claude Code ではレガシー — スラッシュコマンドは skills に統合）
     sonar.md             SonarQube 分析(CE タスクポーリング、sqp_/squ_ トークン処理)
     sdlc-cycle.md         5段階 SDLC 自動化
@@ -35,14 +35,14 @@
     data.md                  データスクリプト規則 — 一括ステージング禁止、エンコーディング明示
     README.md                paths スコープロード + ルール作成原則
   skills/
-    skill-evolve/            自己改善メタスキル(「Learned warnings」パターン)
+    dok3-skill-evolve/            自己改善メタスキル(「Learned warnings」パターン)
     status/                   マルチスタック状態チェック
     review/                   code-reviewer + security-audit ラッパー
-    memory-factcheck/         メモリのファクトチェック — 主張をコード/DB/イシューと照合し、古いものを修正
-    security-precheck/        監査前セキュリティスイープ → イシュー化 → 並列修正
-    docs-sync/                ドキュメント現行化 — 主張ごとの事実照合 + 多言語ペアの同時更新
-    handoff/                  セッション引き継ぎ — トラッカーがあれば Issue 本文、なければ HANDOFF.md
-    yd-*/                     汎用スキル 15 個 — doksam-skills から移した 13 個 + yd-cve-check(#79)+ yd-visual-brief(#153)(DB・Go・React・TS・ビルド・画面設計・ライティング・CVE 点検、韓国語のみ)
+    dok3-memory-factcheck/         メモリのファクトチェック — 主張をコード/DB/イシューと照合し、古いものを修正
+    dok3-security-precheck/        監査前セキュリティスイープ → イシュー化 → 並列修正
+    dok3-docs-sync/                ドキュメント現行化 — 主張ごとの事実照合 + 多言語ペアの同時更新
+    dok3-handoff/                  セッション引き継ぎ — トラッカーがあれば Issue 本文、なければ HANDOFF.md
+    yd-*/                     汎用スキル 15 個 — doksam-skills から移した 13 個 + dok3-cve-check(#79)+ dok3-visual-brief(#153)(DB・Go・React・TS・ビルド・画面設計・ライティング・CVE 点検、韓国語のみ)
   workflows/             （Claude Code は /<name> コマンドとして一覧に出す — 実行は明示的な呼び出しのみ）
     rules-audit.js           保存型 Workflow の例 — scan/verify/repair、マージは人間ゲート
   scripts/               （自動ロードされない — 明示的に呼び出す）
@@ -52,7 +52,7 @@
   .scaffold.json              インストール時の選択(forge・スタック・言語・ハーネス・スキルセット)— --update / --uninstall / --dry-run が読む (#104)
 AGENTS.md                 プロジェクトの頭脳 — ルール SSOT(P0/P1/P2 + ワークフロー)
 AGENTS.yaml               機械可読の対 — presets/agents-yaml/ テンプレートから生成、既存なら保持 (#199)
-scripts/check-agents-yaml.sh  AGENTS.yaml 検証器 — yd-agents-yaml スキルのコピーをそのまま設置 (#199)
+scripts/check-agents-yaml.sh  AGENTS.yaml 検証器 — dok3-agents-yaml スキルのコピーをそのまま設置 (#199)
 presets/                  プリセット断片(コピー上書きモデル、#81 で種類別にまとめた)
   stacks/<stack>/         スタック別断片(rules + pre-commit.partial.sh + AGENTS.partial.md)— nextjs・bun・ops など
   forge/github/           GitHub forge — gh、PR、`Closes #N` 自動クローズ
@@ -73,10 +73,10 @@ tests/                    ブートストラップスクリプト用 bats リグ
 
 - **P0/P1/P2 優先度階層**: `common.md` + `AGENTS.md` で定義。P0 = セキュリティ/シークレット/データ破壊、例外なし。
 - **SDLC 役割分離**: developer/tester/verifier エージェント + `/sdlc-cycle` 自動化コマンド。
-- **skill-evolve / agent-evolve**: ミスから「Learned warnings」を追記する自己改善パターン。`skill-evolve` は `.claude/skills/*.md`、`agent-evolve` は `.claude/agents/*.md` が対象。
+- **skill-evolve / agent-evolve**: ミスから「Learned warnings」を追記する自己改善パターン。`dok3-skill-evolve` は `.claude/skills/*.md`、`agent-evolve` は `.claude/agents/*.md` が対象。
 - **メモリ SSOT**: `.claude/memory/`(システムデフォルトパスは使用しない)。タイプ接頭辞: `project_`/`feedback_`/`reference_`/`user_`。
 - **paths スコープのルール**: frontmatter の `paths:` により、マッチするファイルの作業中のみルールを自動ロード。
 - **マルチエージェント分離**: 並列サブエージェントが同一ファイルを同時に触る可能性がある場合は `isolation: "worktree"` を使用。
-- **インストール順序**: ベースコピー → forge プリセット → スタックプリセット → (`--with-personal-skills`)`presets/skills/personal` → `--lang en` オーバーレイ → `{{PROJECT_NAME}}` 置換(`*/skills/yd-*/*` は除外 — planner テンプレートのプレースホルダーを保持)→ `.agents/skills` へ移動・`.claude/skills` をリンク → Codex・agy エージェント生成。
+- **インストール順序**: ベースコピー → forge プリセット → スタックプリセット → (`--with-personal-skills`)`presets/skills/personal` → `--lang en` オーバーレイ → `{{PROJECT_NAME}}` 置換(`*/skills/dok3-*/*` は除外 — planner テンプレートのプレースホルダーを保持)→ `.agents/skills` へ移動・`.claude/skills` をリンク → Codex・agy エージェント生成。
 - **選択の記録と再現比較**: インストールは選択を `.claude/.scaffold.json` に書き込みます。`--update`・`--uninstall`・`--dry-run` はその選択で一時ディレクトリに再インストールし、プロジェクトをその結果とファイル単位で比較します。ベースだけでなく、プリセット、英語オーバーレイ、`pre-commit.sh` も対象です(#104)。ファイルがなければ、プロジェクトから選択を推測します。
 - **スキルテスト**: 各スキルに `tests/test_*.py` と `tests/claims.json` を置く。`scripts/dev/run-skill-tests.sh` がスキル別に実行し、`tests/test_skill_contracts.py` が claims 形式・参照パス・トリガー重複を検査する。

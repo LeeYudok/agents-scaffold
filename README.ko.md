@@ -104,10 +104,10 @@ agents-scaffold/bin/agents-scaffold.sh --uninstall . --dry-run # preview removal
 | **가정이 아니라 실측** | 하네스에 관한 주장은 모두 [docs/harness-matrix.json](docs/harness-matrix.json) 의 실측값이다. Claude Code 2.1.318 은 **full** 등급, Codex(codex-cli 0.172.0)와 Antigravity(agy 1.5.0)는 **baseline** 등급이다. baseline 에서는 게이트와 `AGENTS.md` 는 성립하고 paths 스코프 룰은 닿지 않는다. full 등급의 실측이 만료되면 CI 가 실패한다. |
 | **스택 프리셋 13종** | Next.js, Spring Boot, Java web(JSP), Bun, Python, Go, Rust, Ruby on Rails, .NET, PHP Laravel, Android, Flutter, ops. 각각 룰을 더하고, ops 를 뺀 나머지는 build/lint/test 게이트도 더한다. forge 는 GitHub 또는 GitLab, 출력 언어는 한국어 또는 영어. |
 | **paths 스코프 룰** | 에이전트가 매칭 파일을 만질 때만 룰이 로드된다. 모든 컨벤션을 미리 싣지 않으니 컨텍스트가 가볍다. |
-| **기본 제공 스킬** | 영어 설치는 워크플로 스킬 10개(review, status, handoff, docs-sync, 보안 사전점검 등)다. 한국어 설치는 `yd-*` 전문 스킬 15개가 더해져 모두 25개다. [스킬](#스킬) 참조. |
+| **기본 제공 스킬** | 영어 설치는 워크플로 스킬 10개(review, status, dok3-handoff, dok3-docs-sync, 보안 사전점검 등)다. 한국어 설치는 `dok3-*` 전문 스킬 15개가 더해져 모두 25개다. [스킬](#스킬) 참조. |
 | **폐쇄망·Windows 지원** | 오프라인 번들은 네트워크 없이 설치된다. Windows 는 Git Bash 와 `.cmd` 런처로 돌아간다([docs/OFFLINE_INSTALL.md](docs/OFFLINE_INSTALL.md)). |
 | **되돌릴 수 있다** | `--dry-run` 은 무엇을 쓸지 미리 보여주고, `--update` 는 사용자가 고친 파일을 덮어쓰지 않고, `--uninstall` 은 손대지 않은 파일을 도로 걷어낸다. |
-| **자기개선** | `skill-evolve` / `agent-evolve` 가 실제 실수를, 그 실수를 낸 스킬·에이전트의 "Learned warnings" 로 바꾼다. |
+| **자기개선** | `dok3-skill-evolve` / `agent-evolve` 가 실제 실수를, 그 실수를 낸 스킬·에이전트의 "Learned warnings" 로 바꾼다. |
 | **테스트됨** | 설치 스크립트 bats 회귀 테스트 169개, 스킬별 계약 테스트, 문서 링크 체커가 모두 CI 에서 돈다. |
 
 ## 설치 직후 이런 일이 벌어진다
@@ -142,9 +142,9 @@ Blocked: a .env-type file is staged. Commit is not allowed.
   P2(권장). `AGENTS.md` 에 한 번 적고, 도구로 강제할 수 있는 곳에서는 강제한다.
 - **Claude Code 권한 규칙**: 생성된 `settings.json` 이 `.env` 읽기·수정, `rm -rf`, force push 를 거부하고,
   `git reset --hard` 와 `git push --force-with-lease` 는 실행 전에 묻는다.
-- **명령 한 번으로**: `/review`(코드리뷰+보안감사), `/status`,
+- **명령 한 번으로**: `/dok3-review`(코드리뷰+보안감사), `/dok3-status`,
   `/knowledge-graph`(문서 링크 검사), `/sonar`.
-- **요구사항 다지기는 셋 중 골라서**: 동봉된 **`grill-me`** 외에 외부 도구 둘을 상황에
+- **요구사항 다지기는 셋 중 골라서**: 동봉된 **`dok3-grill-me`** 외에 외부 도구 둘을 상황에
   맞게 붙일 수 있다 → [요구사항 다지기 도구 고르기](docs/OPTIONS.md#요구사항-다지기-도구-고르기).
 - **세션이 끝나도 기억**: `.claude/memory/` 에 프로젝트에서 배운 것이 쌓여 다음 세션에 자동
   로드되고 팀과 공유된다.
@@ -155,10 +155,10 @@ Blocked: a .env-type file is staged. Commit is not allowed.
 
 | 설치 | 스킬 | 내용 |
 |---|---|---|
-| `--lang en` | 10 | 워크플로 스킬: `review`, `status`, `search-first`, `security-precheck`, `docs-sync`, `handoff`, `memory-factcheck`, `skill-evolve`, `grill-me`, 그리고 `example-skill` 템플릿 |
-| `--lang ko` (기본) | 26 | 위 10개에 `yd-*` 전문 스킬 15개: PostgreSQL, Oracle, SQLite, 관계형 설계, Go, React, TypeScript, Vite/pnpm 빌드, 화면설계, 한국어 글쓰기, 그림 중심 결재 문서, 의존성 CVE 점검 |
+| `--lang en` | 10 | 워크플로 스킬: `review`, `status`, `search-first`, `dok3-security-precheck`, `dok3-docs-sync`, `dok3-handoff`, `dok3-memory-factcheck`, `dok3-skill-evolve`, `dok3-grill-me`, 그리고 `example-skill` 템플릿 |
+| `--lang ko` (기본) | 26 | 위 10개에 `dok3-*` 전문 스킬 15개: PostgreSQL, Oracle, SQLite, 관계형 설계, Go, React, TypeScript, Vite/pnpm 빌드, 화면설계, 한국어 글쓰기, 그림 중심 결재 문서, 의존성 CVE 점검 |
 
-`yd-*` 스킬은 한국어로 쓰여 있어서 영어 설치에는 넣지 않는다. `--with-yd-skills` 는 영어 설치에 넣고,
+`dok3-*` 스킬은 한국어로 쓰여 있어서 영어 설치에는 넣지 않는다. `--with-yd-skills` 는 영어 설치에 넣고,
 `--no-yd-skills` 는 한국어 설치에서 뺀다. 스킬은 스캐폴드 없이 따로 설치할 수도 있다. Claude Code / Codex
 플러그인으로 받거나 `npx skills add LeeYudok/agents-scaffold` 를 쓴다.
 자세한 내용은 [docs/SKILLS.md](docs/SKILLS.md) 에 있다.
@@ -172,7 +172,7 @@ Blocked: a .env-type file is staged. Commit is not allowed.
 | 규칙을 강제하는 곳 | 프롬프트. 모델이 무시할 수 있다 | 그 에이전트 세션 안. 훅과 권한 설정으로 강제한다. 세션 밖에서 만든 커밋은 검사하지 않는다 | `.git/hooks/pre-commit`. 어떤 에이전트에도 속하지 않는다. 사람이 커밋해도 돈다 |
 | 우회할 수 있나 | 우회할 것이 없다 | 그 런타임 밖에서 작업하면 된다 | 된다 — `git commit --no-verify`. 최종 방어선은 CI 에 둔다. 스캐폴드는 CI 를 설치하지 않는다 |
 | 한 레포에 에이전트 여럿 | 도구마다 파일 하나, 손으로 맞춘다 | 대개 한 벤더 전용 | `AGENTS.md` 하나를 셋이 네이티브로 읽고, 어댑터는 생성한다. Codex 와 Antigravity 는 baseline 등급이다 |
-| 설치하고 계속 올려야 하는 것 | 없음 | 플러그인·패키지·CLI | 실행되는 것은 없다. 레포에 커밋되는 파일이 대략 60개(영어)에서 190개(한국어, `yd-*` 스킬 포함)다 |
+| 설치하고 계속 올려야 하는 것 | 없음 | 플러그인·패키지·CLI | 실행되는 것은 없다. 레포에 커밋되는 파일이 대략 60개(영어)에서 190개(한국어, `dok3-*` 스킬 포함)다 |
 | 새 버전 받기 | 파일을 직접 고친다 | 벤더의 업데이트 채널 | `--update`. 사용자가 고친 파일은 그대로 두고 새 버전을 `<file>.new` 로 써서 직접 합치게 한다 |
 | 오프라인 / 폐쇄망 설치 | 파일 하나라 문제없다 | 레지스트리나 마켓플레이스에 닿아야 한다 | 오프라인 번들 |
 

@@ -37,18 +37,18 @@
 ## 요구사항 다지기 도구 고르기
 
 구현 전에 요구사항을 다지는 수단은 세 가지고, **성격이 서로 다르니 작업마다 골라 쓴다.**
-동봉되는 것은 `grill-me` 하나뿐이고 나머지 둘은 별도 설치다.
+동봉되는 것은 `dok3-grill-me` 하나뿐이고 나머지 둘은 별도 설치다.
 
-| | `grill-me` | superpowers | Ouroboros |
+| | `dok3-grill-me` | superpowers | Ouroboros |
 |---|---|---|---|
 | **범위** | 취조만 | 워크플로 전반 | 취조 → 스펙 → 실행 → 평가 루프 |
 | **상태** | 대화 안에서 끝 | 대화 + 파일 산출물 | MCP 서버가 영속 관리 |
 | **무게** | 가벼움 | 중간 | 무거움 — 질문마다 서브에이전트 fanout |
-| **설치** | **동봉** (`.claude/skills/grill-me/`) | 플러그인 [obra/superpowers](https://github.com/obra/superpowers) | 마켓플레이스 [Q00/ouroboros](https://github.com/Q00/ouroboros) (MCP 서버 동반) |
+| **설치** | **동봉** (`.claude/skills/dok3-grill-me/`) | 플러그인 [obra/superpowers](https://github.com/obra/superpowers) | 마켓플레이스 [Q00/ouroboros](https://github.com/Q00/ouroboros) (MCP 서버 동반) |
 
 **고르는 기준**
 
-- 이미 방향이 선 기능의 스펙에 구멍이 있는지 → **`grill-me`**. 설치 없이 바로, 대화 한 판으로 끝난다.
+- 이미 방향이 선 기능의 스펙에 구멍이 있는지 → **`dok3-grill-me`**. 설치 없이 바로, 대화 한 판으로 끝난다.
 - 백지 아이디어를 발산·수렴하고 산출물(문서)까지 남겨야 함 → **superpowers 의 `brainstorming`**.
 - 요구사항이 모호한 큰 작업을 **스펙화하고 실행·평가까지 루프로 돌려야 함** → **Ouroboros**.
   세션이 끊겨도 상태가 남는 대신 토큰 비용이 가장 크다.
@@ -170,24 +170,24 @@ Codex 쪽 추가 제약 두 가지도 설계에 영향을 준다.
 
 | 설치 | 스킬 | 서브에이전트 |
 |---|---|---|
-| `--lang ko` (기본) | 25 — 워크플로 10 + `yd-*` 15 | 20 — 7 + `yd-*` 13 |
+| `--lang ko` (기본) | 25 — 워크플로 10 + `dok3-*` 15 | 20 — 7 + `dok3-*` 13 |
 | `--lang en` | 10 — 워크플로 스킬 | 7 |
 | `--with-personal-skills` 추가 | +12 | +4 |
 
-워크플로 스킬 10개는 `review`·`status`·`search-first`·`security-precheck`·`docs-sync`·`handoff`·
-`memory-factcheck`·`skill-evolve`·`grill-me` 와 템플릿 `example-skill` 이다. `yd-*` 15개는
+워크플로 스킬 10개는 `review`·`status`·`search-first`·`dok3-security-precheck`·`dok3-docs-sync`·`dok3-handoff`·
+`dok3-memory-factcheck`·`dok3-skill-evolve`·`dok3-grill-me` 와 템플릿 `example-skill` 이다. `dok3-*` 15개는
 [LeeYudok/doksam-skills](https://github.com/LeeYudok/doksam-skills) 에서 옮겨 온 13개(DB·Go·React·TypeScript·빌드·
-화면설계·글쓰기 등)와 의존성 CVE 점검 `yd-cve-check`(#79), 그림 중심 결재 문서 `yd-visual-brief`(#153)다. 딸린 에이전트 13개(`.claude/agents/yd-*.md`)도 함께
+화면설계·글쓰기 등)와 의존성 CVE 점검 `dok3-cve-check`(#79), 그림 중심 결재 문서 `dok3-visual-brief`(#153)다. 딸린 에이전트 13개(`.claude/agents/dok3-*.md`)도 함께
 들어간다(#78).
 
 | 옵션 | 효과 |
 |---|---|
-| `--with-yd-skills` | `yd-*` 15개와 그 에이전트를 설치한다. `--lang ko` 의 기본값 |
-| `--no-yd-skills` | 뺀다. `--lang en` 의 기본값이다. `yd-*` 스킬은 한국어로 쓰여 있고 영어 오버레이가 없다(#105) |
+| `--with-yd-skills` | `dok3-*` 15개와 그 에이전트를 설치한다. `--lang ko` 의 기본값 |
+| `--no-yd-skills` | 뺀다. `--lang en` 의 기본값이다. `dok3-*` 스킬은 한국어로 쓰여 있고 영어 오버레이가 없다(#105) |
 | `--with-personal-skills` | 옵트인 묶음 `presets/skills/personal/` 도 스택 프리셋 다음에 머지한다 |
 
-옵트인 묶음은 스킬 12개(`hugo-tech-blog`·`yd-agents-mem`·`yd-claude-auth-sync`·`yd-git-sync`·`yd-git-ship`·
-`yd-doksam-ui`·`yd-finguard`·`yd-sdlc-orchestrator`·`yd-a2a-orchestrator`·`yd-script-editor`·`yd-session-recording`·`yd-naver-blog`)와
+옵트인 묶음은 스킬 12개(`dok3-hugo-tech-blog`·`dok3-agents-mem`·`dok3-claude-auth-sync`·`dok3-git-sync`·`dok3-git-ship`·
+`dok3-doksam-ui`·`dok3-finguard`·`dok3-sdlc-orchestrator`·`dok3-orchestrator`·`dok3-script-editor`·`dok3-session-recording`·`dok3-naver-blog`)와
 에이전트 4개다. 특정 GitLab·호스트·ui.doksam.com·FinGuard·Hugo 블로그를 전제하므로 다른 환경에서는 쓰지 않는다.
 
 ```bash
@@ -196,10 +196,10 @@ agents-scaffold/bin/agents-scaffold.sh /path/to/new-repo --stack go --with-perso
 ```
 
 - 선택은 `.claude/.scaffold.json`(`yd_skills`, `personal_skills`)에 기록되고 `--update` 는 같은 묶음을 유지한다.
-  이 파일이 없는 설치에서는 `yd-db-expert` 가 있으면 `yd-*` 묶음을, 옵트인 스킬이 하나라도 있으면 옵트인 묶음을
+  이 파일이 없는 설치에서는 `dok3-db` 가 있으면 `dok3-*` 묶음을, 옵트인 스킬이 하나라도 있으면 옵트인 묶음을
   설치한 것으로 본다.
 - 기본 설치를 `--update` 해도 옵트인 묶음이 새로 들어가지는 않는다. `--update --with-yd-skills` 는 기존 설치에
-  `yd-*` 묶음을 추가한다. `--update --no-yd-skills` 는 기록만 바꾸고, 이미 설치된 스킬은 지우지 않는다.
+  `dok3-*` 묶음을 추가한다. `--update --no-yd-skills` 는 기록만 바꾸고, 이미 설치된 스킬은 지우지 않는다.
 - 스캐폴드 없이 스킬만 설치하는 방법(플러그인, `npx skills`, `install-skills.sh`)은 [SKILLS.md](SKILLS.md) 에 있다.
 
 ## 언어 (`--lang`)
@@ -214,7 +214,7 @@ agents-scaffold/bin/agents-scaffold.sh /path/to/new-repo --stack go --with-perso
 agents-scaffold/bin/agents-scaffold.sh /path/to/new-repo --lang en --forge github --stack bun
 ```
 
-`--lang en` 은 한국어 전용인 `yd-*` 스킬도 뺀다. 넣으려면 `--with-yd-skills` 를 준다
+`--lang en` 은 한국어 전용인 `dok3-*` 스킬도 뺀다. 넣으려면 `--with-yd-skills` 를 준다
 ([스킬 묶음](#스킬-묶음---with-yd-skills---no-yd-skills---with-personal-skills) 참조).
 
 `.claude/hooks/pre-commit.sh` 는 `--lang` 오버레이 대상이 아니다(스택 파셜이 삽입되는
@@ -246,7 +246,7 @@ agents-scaffold/bin/agents-scaffold.sh /path/to/new-repo --forge github --stack 
 | `--stack <목록>` | 쉼표구분 스택 프리셋. 미지정 시 대화형 프롬프트. 모르는 이름은 오류 |
 | `--name <name>` | `{{PROJECT_NAME}}` 치환값. 기본 = 대상 디렉터리명 |
 | `--harness <harness>` | `claude`(기본)·`codex`·`agy`·`all` — [하네스](#하네스---harness) 참조 |
-| `--with-yd-skills` / `--no-yd-skills` | 한국어 `yd-*` 스킬 15개를 넣거나 뺀다. 기본값은 `ko` 설치에 포함, `en` 설치에 제외 |
+| `--with-yd-skills` / `--no-yd-skills` | 한국어 `dok3-*` 스킬 15개를 넣거나 뺀다. 기본값은 `ko` 설치에 포함, `en` 설치에 제외 |
 | `--with-personal-skills` | 메인테이너 환경 전용 스킬 12개·에이전트 4개도 설치 |
 | `--yes` | 대화형 프롬프트 생략(비대화 모드) |
 | `--dry-run` | 아무것도 바꾸지 않는다. 설치·`--update`·`--uninstall` 이 할 일을 출력한다 (아래 참조) |
@@ -385,4 +385,4 @@ agents-scaffold/bin/agents-scaffold.sh --uninstall /path/to/repo --yes
 | `{{PROJECT_NAME}}` | `--name` 또는 대상 디렉터리명 |
 | `{{JAVA_VERSION}}` | `1.8` (springboot 프리셋 기본) |
 
-`.claude/skills/yd-*/` 아래 파일은 치환하지 않는다 — `yd-mobile-web-planner` 템플릿이 `{{PROJECT_NAME}}` 을 산출물용 자리표시자로 쓴다(#78).
+`.claude/skills/dok3-*/` 아래 파일은 치환하지 않는다 — `dok3-mobile-web-planner` 템플릿이 `{{PROJECT_NAME}}` 을 산출물용 자리표시자로 쓴다(#78).

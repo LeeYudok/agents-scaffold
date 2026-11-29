@@ -29,14 +29,14 @@ jobs:
       - name: Build offline bundle
         run: scripts/make-offline-bundle.sh --ref "$GITHUB_REF_NAME" --out dist
 
-      # yd-writer-kr 검사기 바이너리 (#137). Go 가 없는 폐쇄망·윈도우 PC 가 CHECK_WRITING_BIN 으로 쓴다.
+      # dok3-writer-kr 검사기 바이너리 (#137). Go 가 없는 폐쇄망·윈도우 PC 가 CHECK_WRITING_BIN 으로 쓴다.
       - uses: actions/setup-go@v5
         with:
           go-version: "1.22"
           cache: false
       - name: Build check-writing binaries
         run: |
-          skills/yd-writer-kr/scripts/build-binaries.sh dist
+          skills/dok3-writer-kr/scripts/build-binaries.sh dist
           (cd dist && sha256sum check-writing-* >> SHA256SUMS)
 
       - name: Add the source tarball checksum (for AGENTS_SCAFFOLD_SHA256)

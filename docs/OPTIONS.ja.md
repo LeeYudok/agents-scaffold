@@ -37,18 +37,18 @@
 
 ## 要件を鍛えるツールの選び方
 
-実装前に要件を鍛える手段は 3 つあり、**性格が異なるのでタスクごとに選びます**。同梱されるのは `grill-me` だけで、残る 2 つは別途インストールします。
+実装前に要件を鍛える手段は 3 つあり、**性格が異なるのでタスクごとに選びます**。同梱されるのは `dok3-grill-me` だけで、残る 2 つは別途インストールします。
 
-| | `grill-me` | superpowers | Ouroboros |
+| | `dok3-grill-me` | superpowers | Ouroboros |
 |---|---|---|---|
 | **範囲** | 尋問のみ | ワークフロー全般 | 尋問 → 仕様 → 実行 → 評価のループ |
 | **状態** | 会話の中で完結 | 会話 + ファイル成果物 | MCP サーバーが永続管理 |
 | **重さ** | 軽い | 中 | 重い — 質問ごとにサブエージェントを fanout |
-| **導入** | **同梱**(`.claude/skills/grill-me/`) | プラグイン [obra/superpowers](https://github.com/obra/superpowers) | マーケットプレイス [Q00/ouroboros](https://github.com/Q00/ouroboros)(MCP サーバー同梱) |
+| **導入** | **同梱**(`.claude/skills/dok3-grill-me/`) | プラグイン [obra/superpowers](https://github.com/obra/superpowers) | マーケットプレイス [Q00/ouroboros](https://github.com/Q00/ouroboros)(MCP サーバー同梱) |
 
 **選ぶ基準**
 
-- 方向性が決まった機能の仕様に穴がないか調べたい → **`grill-me`**。インストール不要、会話 1 回で終わります。
+- 方向性が決まった機能の仕様に穴がないか調べたい → **`dok3-grill-me`**。インストール不要、会話 1 回で終わります。
 - 白紙のアイデアを発散・収束させ、成果物(ドキュメント)も残したい → **superpowers の `brainstorming`**。
 - 要件が曖昧な大きめの作業を**仕様化し、実行と評価までループで回したい** → **Ouroboros**。セッションが切れても状態は残りますが、トークンコストは 3 つの中で最大です。
 
@@ -118,24 +118,24 @@ Codex 側の制約がもう 2 点、設計に効いてきます。
 
 | インストール | スキル | サブエージェント |
 |---|---|---|
-| `--lang ko`(デフォルト) | 25 — ワークフロー 10 + `yd-*` 15 | 20 — 7 + `yd-*` 13 |
+| `--lang ko`(デフォルト) | 25 — ワークフロー 10 + `dok3-*` 15 | 20 — 7 + `dok3-*` 13 |
 | `--lang en` | 10 — ワークフロースキル | 7 |
 | `--with-personal-skills` を追加 | +12 | +4 |
 
-ワークフロースキル 10 個は `review`・`status`・`search-first`・`security-precheck`・`docs-sync`・`handoff`・
-`memory-factcheck`・`skill-evolve`・`grill-me` と、テンプレートの `example-skill` です。`yd-*` 15 個は
+ワークフロースキル 10 個は `review`・`status`・`search-first`・`dok3-security-precheck`・`dok3-docs-sync`・`dok3-handoff`・
+`dok3-memory-factcheck`・`dok3-skill-evolve`・`dok3-grill-me` と、テンプレートの `example-skill` です。`dok3-*` 15 個は
 [LeeYudok/doksam-skills](https://github.com/LeeYudok/doksam-skills) から移した 13 個(DB・Go・React・TypeScript・ビルド・
-画面設計・韓国語ライティングなど)と、依存関係の CVE 点検 `yd-cve-check`(#79)、図解中心の決裁文書 `yd-visual-brief`(#153)です。付属するエージェント 13 個
-(`.claude/agents/yd-*.md`)も一緒にインストールされます(#78)。
+画面設計・韓国語ライティングなど)と、依存関係の CVE 点検 `dok3-cve-check`(#79)、図解中心の決裁文書 `dok3-visual-brief`(#153)です。付属するエージェント 13 個
+(`.claude/agents/dok3-*.md`)も一緒にインストールされます(#78)。
 
 | オプション | 効果 |
 |---|---|
-| `--with-yd-skills` | `yd-*` 15 個とそのエージェントをインストールする。`--lang ko` のデフォルト |
-| `--no-yd-skills` | 入れない。`--lang en` のデフォルト。`yd-*` スキルは韓国語で書かれており、英語オーバーレイがないため(#105) |
+| `--with-yd-skills` | `dok3-*` 15 個とそのエージェントをインストールする。`--lang ko` のデフォルト |
+| `--no-yd-skills` | 入れない。`--lang en` のデフォルト。`dok3-*` スキルは韓国語で書かれており、英語オーバーレイがないため(#105) |
 | `--with-personal-skills` | オプトインバンドル `presets/skills/personal/` もスタックプリセットの後にマージする |
 
-オプトインバンドルはスキル 12 個(`hugo-tech-blog`・`yd-agents-mem`・`yd-claude-auth-sync`・`yd-git-sync`・`yd-git-ship`・
-`yd-doksam-ui`・`yd-finguard`・`yd-sdlc-orchestrator`・`yd-a2a-orchestrator`・`yd-script-editor`・`yd-session-recording`・`yd-naver-blog`)と
+オプトインバンドルはスキル 12 個(`dok3-hugo-tech-blog`・`dok3-agents-mem`・`dok3-claude-auth-sync`・`dok3-git-sync`・`dok3-git-ship`・
+`dok3-doksam-ui`・`dok3-finguard`・`dok3-sdlc-orchestrator`・`dok3-orchestrator`・`dok3-script-editor`・`dok3-session-recording`・`dok3-naver-blog`)と
 エージェント 4 個です。特定の GitLab・ホスト・ui.doksam.com・FinGuard・Hugo ブログを前提とするため、他の環境向けではありません。
 
 ```bash
@@ -144,10 +144,10 @@ agents-scaffold/bin/agents-scaffold.sh /path/to/new-repo --stack go --with-perso
 ```
 
 - 選択は `.claude/.scaffold.json`(`yd_skills`、`personal_skills`)に記録され、`--update` は同じセットを維持します。
-  このファイルがないインストールでは、`yd-db-expert` があれば `yd-*` セットを、オプトインのスキルが 1 つでもあれば
+  このファイルがないインストールでは、`dok3-db` があれば `dok3-*` セットを、オプトインのスキルが 1 つでもあれば
   オプトインバンドルをインストール済みとみなします。
 - デフォルトのインストールを `--update` してもオプトインバンドルは追加されません。`--update --with-yd-skills` は
-  既存のインストールに `yd-*` セットを追加します。`--update --no-yd-skills` は記録を変えるだけで、
+  既存のインストールに `dok3-*` セットを追加します。`--update --no-yd-skills` は記録を変えるだけで、
   インストール済みのスキルは削除しません。
 - スキャフォールドなしでスキルだけを入れる方法(プラグイン、`npx skills`、`install-skills.sh`)は
   [SKILLS.en.md](SKILLS.en.md)(英語)にあります。
@@ -165,7 +165,7 @@ forge プリセット、スタックプリセットの後に適用されるた�
 agents-scaffold/bin/agents-scaffold.sh /path/to/new-repo --lang en --forge github --stack bun
 ```
 
-`--lang en` では、韓国語のみの `yd-*` スキルも入りません。入れるには `--with-yd-skills` を付けます
+`--lang en` では、韓国語のみの `dok3-*` スキルも入りません。入れるには `--with-yd-skills` を付けます
 ([スキルバンドル](#スキルバンドル---with-yd-skills---no-yd-skills---with-personal-skills)を参照)。
 
 `.claude/hooks/pre-commit.sh` は `--lang` によるオーバーレイの対象外です
@@ -198,7 +198,7 @@ agents-scaffold/bin/agents-scaffold.sh /path/to/new-repo --forge github --stack 
 | `--stack <list>` | カンマ区切りのスタックプリセット。省略時は対話的にプロンプト。未知の名前はエラー |
 | `--name <name>` | `{{PROJECT_NAME}}` の置換値。デフォルトは対象ディレクトリ名 |
 | `--harness <harness>` | `claude`(デフォルト)、`codex`、`agy`、`all` — [ハーネス](#ハーネス---harness)を参照 |
-| `--with-yd-skills` / `--no-yd-skills` | 韓国語の `yd-*` スキル 15 個を入れる/入れない。デフォルトは `ko` で入れ、`en` で入れない |
+| `--with-yd-skills` / `--no-yd-skills` | 韓国語の `dok3-*` スキル 15 個を入れる/入れない。デフォルトは `ko` で入れ、`en` で入れない |
 | `--with-personal-skills` | メンテナー環境専用のスキル 12 個とエージェント 4 個もインストール |
 | `--yes` | 対話プロンプトをスキップ(非対話モード) |
 | `--dry-run` | 何も変更しない。インストール、`--update`、`--uninstall` が行う内容を表示する(後述) |
@@ -345,4 +345,4 @@ agents-scaffold/bin/agents-scaffold.sh --uninstall /path/to/repo --yes
 | `{{PROJECT_NAME}}` | `--name` の値、または対象ディレクトリ名 |
 | `{{JAVA_VERSION}}` | `1.8`(springboot プリセットのデフォルト) |
 
-`.claude/skills/yd-*/` 配下のファイルは置換しない — `yd-mobile-web-planner` のテンプレートが `{{PROJECT_NAME}}` を成果物用のプレースホルダーとして使うため(#78)。
+`.claude/skills/dok3-*/` 配下のファイルは置換しない — `dok3-mobile-web-planner` のテンプレートが `{{PROJECT_NAME}}` を成果物用のプレースホルダーとして使うため(#78)。

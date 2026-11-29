@@ -101,10 +101,10 @@ agents-scaffold/bin/agents-scaffold.sh --uninstall . --dry-run # preview removal
 | **Measured, not assumed** | Every harness claim is a live measurement in [docs/harness-matrix.json](docs/harness-matrix.json): Claude Code 2.1.318 is at the **full** tier; Codex (codex-cli 0.172.0) and Antigravity (agy 1.5.0) are at **baseline** — the gate and `AGENTS.md` hold, path-scoped rules do not reach them. CI fails when a full-tier measurement expires. |
 | **13 stack presets** | Next.js, Spring Boot, Java web (JSP), Bun, Python, Go, Rust, Ruby on Rails, .NET, PHP Laravel, Android, Flutter, ops — each adds rules, and all but ops add a build/lint/test gate. GitHub or GitLab forge, Korean or English output. |
 | **Path-scoped rules** | A rule loads only while the agent touches matching files, so context stays lean instead of front-loading every convention. |
-| **Skills out of the box** | 10 workflow skills in an English install (review, status, handoff, docs-sync, security pre-check, ...). A Korean install adds 15 `yd-*` expert skills, 25 in total. See [Skills](#skills). |
+| **Skills out of the box** | 10 workflow skills in an English install (review, status, dok3-handoff, dok3-docs-sync, security pre-check, ...). A Korean install adds 15 `dok3-*` expert skills, 25 in total. See [Skills](#skills). |
 | **Air-gapped and Windows ready** | An offline bundle installs with no network; Windows runs through Git Bash with a `.cmd` launcher ([docs/OFFLINE_INSTALL.en.md](docs/OFFLINE_INSTALL.en.md)). |
 | **Reversible** | `--dry-run` shows what would be written, `--update` never overwrites your edits, `--uninstall` takes the untouched files back out. |
-| **Self-improving** | `skill-evolve` / `agent-evolve` turn real mistakes into "Learned warnings" in the skill or agent that made them. |
+| **Self-improving** | `dok3-skill-evolve` / `agent-evolve` turn real mistakes into "Learned warnings" in the skill or agent that made them. |
 | **Tested** | 169 bats regression tests for the installer, per-skill contract tests, a link checker for the docs, all in CI. |
 
 ## What happens the moment it's installed
@@ -140,9 +140,9 @@ One minute after install, the agent behaves like a teammate who knows the rules 
   P2 (recommended) — written once in `AGENTS.md`, enforced where a tool can enforce them.
 - **Permission rules for Claude Code**: the generated `settings.json` denies reading or editing `.env` files,
   `rm -rf` and force pushes, and asks before `git reset --hard` and `git push --force-with-lease`.
-- **One-shot commands**: `/review` (code review + security audit), `/status`, `/knowledge-graph`
+- **One-shot commands**: `/dok3-review` (code review + security audit), `/dok3-status`, `/knowledge-graph`
   (doc link checker), `/sonar`.
-- **Requirements hardening, your pick of three**: the bundled **`grill-me`**, or two external tools depending on
+- **Requirements hardening, your pick of three**: the bundled **`dok3-grill-me`**, or two external tools depending on
   the job → [Picking a requirements-hardening tool](docs/OPTIONS.en.md#picking-a-requirements-hardening-tool).
 - **Memory that survives sessions**: project learnings accumulate under `.claude/memory/`, load automatically
   next session, and are shared with the team.
@@ -153,10 +153,10 @@ One minute after install, the agent behaves like a teammate who knows the rules 
 
 | Install | Skills | What they are |
 |---|---|---|
-| `--lang en` | 10 | Workflow skills: `review`, `status`, `search-first`, `security-precheck`, `docs-sync`, `handoff`, `memory-factcheck`, `skill-evolve`, `grill-me`, and the `example-skill` template |
-| `--lang ko` (default) | 26 | The same 10 plus 15 `yd-*` expert skills: PostgreSQL, Oracle, SQLite, relational design, Go, React, TypeScript, Vite/pnpm builds, screen design, Korean writing, diagram-first briefs, dependency CVE checks |
+| `--lang en` | 10 | Workflow skills: `review`, `status`, `search-first`, `dok3-security-precheck`, `dok3-docs-sync`, `dok3-handoff`, `dok3-memory-factcheck`, `dok3-skill-evolve`, `dok3-grill-me`, and the `example-skill` template |
+| `--lang ko` (default) | 26 | The same 10 plus 15 `dok3-*` expert skills: PostgreSQL, Oracle, SQLite, relational design, Go, React, TypeScript, Vite/pnpm builds, screen design, Korean writing, diagram-first briefs, dependency CVE checks |
 
-The `yd-*` skills are written in Korean, so an English install leaves them out. `--with-yd-skills` adds them to an
+The `dok3-*` skills are written in Korean, so an English install leaves them out. `--with-yd-skills` adds them to an
 English install and `--no-yd-skills` drops them from a Korean one. The skills also install on their own, without the
 scaffold — as a Claude Code / Codex plugin or with `npx skills add LeeYudok/agents-scaffold`.
 Details: [docs/SKILLS.en.md](docs/SKILLS.en.md).
@@ -170,7 +170,7 @@ Categories, not products — check any specific tool against the rows.
 | Where a rule is enforced | In the prompt. The model can ignore it | Inside that agent's session, through its hooks and permissions. A commit made outside the session is not checked | In `.git/hooks/pre-commit`, outside any agent. It also runs when a person commits |
 | Can it be bypassed | Nothing to bypass | Work outside that runtime | Yes — `git commit --no-verify`. Keep CI as the backstop; the scaffold does not install CI |
 | Several agents on one repo | One file per tool, kept in step by hand | Typically one vendor | One `AGENTS.md` read natively by three; adapters generated. Codex and Antigravity are at the baseline tier |
-| What you install and keep upgrading | Nothing | A plugin, package or CLI | Nothing running. Roughly 60 files (English) to 190 (Korean, with `yd-*` skills) committed to your repo |
+| What you install and keep upgrading | Nothing | A plugin, package or CLI | Nothing running. Roughly 60 files (English) to 190 (Korean, with `dok3-*` skills) committed to your repo |
 | Getting new versions | You edit the file | The vendor's update channel | `--update`; a file you changed is left alone and the new one is written as `<file>.new` for you to merge |
 | Offline / air-gapped install | It is just a file | Depends on reaching its registry or marketplace | An offline bundle |
 
