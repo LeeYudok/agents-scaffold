@@ -27,12 +27,12 @@
   {
     "query": "화면설계서 만들어줘",
     "should_trigger": false,
-    "expect": "yd-mobile-web-planner"
+    "expect": "dok3-mobile-web-planner"
   },
   {
     "query": "이 문서 요약해줘",
     "should_trigger": false,
-    "expect": "yd-writer-kr"
+    "expect": "dok3-writer-kr"
   },
   {
     "query": "이 버그 고쳐줘",

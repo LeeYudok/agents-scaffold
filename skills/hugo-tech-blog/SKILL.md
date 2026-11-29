@@ -1,6 +1,6 @@
 ---
 name: hugo-tech-blog
-description: "Write, expand, validate, and safely publish Korean Hugo technical-course chapters in the dok123 Rocky Linux blog. Use `yd-writer-kr` for sentence-level Korean style."
+description: "Write, expand, validate, and safely publish Korean Hugo technical-course chapters in the dok123 Rocky Linux blog. Use `dok3-writer-kr` for sentence-level Korean style."
 metadata:
   internal: true
 ---
@@ -10,7 +10,7 @@ metadata:
 Use this skill for Korean technical-course work in the `dok123` Hugo blog: creating or expanding chapters, making whole-course skeletons, reviewing consistency, validating Markdown, and committing or pushing when explicitly requested. Do not use it for unrelated Hugo theme, CSS, or deployment work.
 
 Read [references/dok123-linux-course.md](references/dok123-linux-course.md) before editing. Treat the repository's `AGENTS.md` as authoritative when it is stricter than this skill.
-This skill governs the course structure and validation; for sentence-level Korean style, follow the `yd-writer-kr` skill.
+This skill governs the course structure and validation; for sentence-level Korean style, follow the `dok3-writer-kr` skill.
 
 ## Working Rules
 

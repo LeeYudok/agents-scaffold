@@ -13,7 +13,7 @@ The generated `.claude/` tree and the design patterns behind it. Start at the [R
     sdlc-tester.md        AC/TC test-writing agent
     sdlc-verifier.md      pipeline execution + report agent
     agent-evolve.md       self-improving meta agent — refines agents/*.md from run feedback
-    yd-*.md               13 agents for the yd-* skills (#78) — real source files; Codex/agy versions are generated from them
+    dok3-*.md               13 agents for the dok3-* skills (#78) — real source files; Codex/agy versions are generated from them
   commands/              (legacy on Claude Code — slash commands merged into skills)
     sonar.md             SonarQube analysis (CE task polling, sqp_/squ_ token handling)
     sdlc-cycle.md         5-stage SDLC automation
@@ -35,14 +35,14 @@ The generated `.claude/` tree and the design patterns behind it. Start at the [R
     data.md                  data-script rules — no bulk staging, explicit encodings
     README.md                paths-scoped loading + rule-authoring principles
   skills/
-    skill-evolve/            self-improving meta skill ("Learned warnings" pattern)
+    dok3-skill-evolve/            self-improving meta skill ("Learned warnings" pattern)
     status/                   multi-stack status check
     review/                   code-reviewer + security-audit wrapper
-    memory-factcheck/         memory fact-check — verify claims against code/DB/issues, correct stale
+    dok3-memory-factcheck/         memory fact-check — verify claims against code/DB/issues, correct stale
     security-precheck/        pre-audit security sweep → issues → parallel fixes
-    docs-sync/                doc currency — claim-by-claim verification + parallel-language sync
-    handoff/                  session handoff — issue body when a tracker exists, HANDOFF.md otherwise
-    yd-*/                     15 general skills — 13 moved from doksam-skills + yd-cve-check (#79) + yd-visual-brief (#153) (DB, Go, React, TS, builds, screen design, writing, CVE checks; Korean only)
+    dok3-docs-sync/                doc currency — claim-by-claim verification + parallel-language sync
+    dok3-handoff/                  session dok3-handoff — issue body when a tracker exists, HANDOFF.md otherwise
+    yd-*/                     15 general skills — 13 moved from doksam-skills + dok3-cve-check (#79) + dok3-visual-brief (#153) (DB, Go, React, TS, builds, screen design, writing, CVE checks; Korean only)
   workflows/             (Claude Code lists them as /<name> commands — they run only when invoked)
     rules-audit.js           stored Workflow example — scan/verify/repair with human merge gate
   scripts/               (not auto-loaded — invoked explicitly)
@@ -52,7 +52,7 @@ The generated `.claude/` tree and the design patterns behind it. Start at the [R
   .scaffold.json              install choices (forge, stacks, lang, harness, skill sets) — read by --update / --uninstall / --dry-run (#104)
 AGENTS.md                 project brain — rule SSOT (P0/P1/P2 + workflow)
 AGENTS.yaml               machine-readable companion — generated from the presets/agents-yaml/ template, kept if present (#199)
-scripts/check-agents-yaml.sh  AGENTS.yaml validator — verbatim copy from the yd-agents-yaml skill (#199)
+scripts/check-agents-yaml.sh  AGENTS.yaml validator — verbatim copy from the dok3-agents-yaml skill (#199)
 presets/                  preset fragments (copy-overwrite model, grouped by kind in #81)
   stacks/<stack>/         per-stack fragments (rules + pre-commit.partial.sh + AGENTS.partial.md) — nextjs, bun, ops, ...
   forge/github/           GitHub forge — gh, PRs, `Closes #N` auto-close
@@ -73,10 +73,10 @@ tests/                    bats regression suite for the bootstrap script
 
 - **P0/P1/P2 priority tiers**: defined in `common.md` + `AGENTS.md`. P0 = security/secrets/data destruction, no exceptions.
 - **SDLC role split**: developer/tester/verifier agents + the `/sdlc-cycle` automation command.
-- **skill-evolve / agent-evolve**: a self-improvement pattern that appends "Learned warnings" from mistakes. `skill-evolve` targets `.claude/skills/*.md`, `agent-evolve` targets `.claude/agents/*.md`.
+- **skill-evolve / agent-evolve**: a self-improvement pattern that appends "Learned warnings" from mistakes. `dok3-skill-evolve` targets `.claude/skills/*.md`, `agent-evolve` targets `.claude/agents/*.md`.
 - **Memory SSOT**: `.claude/memory/` (the system default path is not used). Type prefixes: `project_`/`feedback_`/`reference_`/`user_`.
 - **Paths-scoped rules**: frontmatter `paths:` auto-loads a rule only while working on matching files.
 - **Multi-agent isolation**: when parallel subagents may touch the same file concurrently, use `isolation: "worktree"`.
-- **Install order**: base copy → forge preset → stack presets → (`--with-personal-skills`) `presets/skills/personal` → `--lang en` overlay → `{{PROJECT_NAME}}` substitution (skips `*/skills/yd-*/*` to keep the planner template's placeholder) → move to `.agents/skills` and link `.claude/skills` → emit Codex/agy agents.
+- **Install order**: base copy → forge preset → stack presets → (`--with-personal-skills`) `presets/skills/personal` → `--lang en` overlay → `{{PROJECT_NAME}}` substitution (skips `*/skills/dok3-*/*` to keep the planner template's placeholder) → move to `.agents/skills` and link `.claude/skills` → emit Codex/agy agents.
 - **Recorded choices, staged compare**: an install writes its choices to `.claude/.scaffold.json`. `--update`, `--uninstall` and `--dry-run` replay them into a temporary directory and compare the project against that result file by file — presets, the English overlay and `pre-commit.sh` included — instead of comparing against the base alone (#104). Without the file, the choices are inferred from the project.
 - **Skill tests**: each skill carries `tests/test_*.py` and `tests/claims.json`. `scripts/dev/run-skill-tests.sh` runs them per skill; `tests/test_skill_contracts.py` checks the claims format, referenced paths and trigger overlap.

@@ -17,7 +17,7 @@ nodes:
   path: AGENTS.md
 - id: agents-yaml-check
   type: script
-  label: 'AGENTS.yaml validator (copy from the yd-agents-yaml skill; do not edit)'
+  label: 'AGENTS.yaml validator (copy from the dok3-agents-yaml skill; do not edit)'
   path: scripts/check-agents-yaml.sh
 
 edges:

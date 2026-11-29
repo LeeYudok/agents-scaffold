@@ -5,7 +5,7 @@
 
   스택 수        presets/stacks/ 의 디렉터리 수
   한국어 스킬 수  .claude/skills/*/SKILL.md 수 (기본 설치)
-  영어 스킬 수    위에서 yd-* 를 뺀 수 (--lang en 설치)
+  영어 스킬 수    위에서 dok3-* 를 뺀 수 (--lang en 설치)
   하네스          docs/harness-matrix.json 의 tier · cli_version
 
 대상: README*.md, docs/index.html, docs/llms.txt

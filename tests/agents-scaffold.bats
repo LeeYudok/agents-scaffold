@@ -181,7 +181,7 @@ python_gate_fixture() {
   [ ! -e "$BATS_TEST_TMPDIR/GEMINI.md" ]
   # #60: agy 가 AGENTS.md 를 네이티브로 읽으므로 Gemini CLI 용 context.fileName 셤도 두지 않는다
   [ ! -e "$BATS_TEST_TMPDIR/.gemini" ]
-  [ -f "$BATS_TEST_TMPDIR/.claude/skills/handoff/SKILL.md" ]
+  [ -f "$BATS_TEST_TMPDIR/.claude/skills/dok3-handoff/SKILL.md" ]
 }
 
 # --- 2) 스택 1개 머지 ---
@@ -402,9 +402,9 @@ EOF
   run "$SCRIPT" "$BATS_TEST_TMPDIR" --yes
   [ "$status" -eq 0 ]
 
-  [ -f "$BATS_TEST_TMPDIR/.claude/skills/memory-factcheck/SKILL.md" ]
+  [ -f "$BATS_TEST_TMPDIR/.claude/skills/dok3-memory-factcheck/SKILL.md" ]
   [ -f "$BATS_TEST_TMPDIR/.claude/skills/security-precheck/SKILL.md" ]
-  [ -f "$BATS_TEST_TMPDIR/.claude/skills/docs-sync/SKILL.md" ]
+  [ -f "$BATS_TEST_TMPDIR/.claude/skills/dok3-docs-sync/SKILL.md" ]
   [ -f "$BATS_TEST_TMPDIR/.claude/workflows/README.md" ]
   [ -f "$BATS_TEST_TMPDIR/.claude/workflows/rules-audit.js" ]
   [ -f "$BATS_TEST_TMPDIR/.claude/scripts/knowledge_graph.py" ]
@@ -418,26 +418,26 @@ EOF
   run "$SCRIPT" "$BATS_TEST_TMPDIR" --name graphproj --yes
   [ "$status" -eq 0 ]
 
-  # yd-* 스킬은 자기 템플릿 자리표시자로 {{PROJECT_NAME}} 을 쓰므로 치환 대상이 아니다(#78)
-  [ -z "$(grep -rl --exclude-dir='yd-*' '{{PROJECT_NAME}}' "$BATS_TEST_TMPDIR/.claude" "$BATS_TEST_TMPDIR/.agents" 2>/dev/null)" ]
+  # dok3-* 스킬은 자기 템플릿 자리표시자로 {{PROJECT_NAME}} 을 쓰므로 치환 대상이 아니다(#78)
+  [ -z "$(grep -rl --exclude-dir='dok3-*' '{{PROJECT_NAME}}' "$BATS_TEST_TMPDIR/.claude" "$BATS_TEST_TMPDIR/.agents" 2>/dev/null)" ]
   grep -q 'graphproj' "$BATS_TEST_TMPDIR/.claude/scripts/knowledge_graph.py"
   grep -q 'graphproj' "$BATS_TEST_TMPDIR/.claude/workflows/rules-audit.js"
 }
 
-@test "docs-sync skill ships in both languages (#29)" {
+@test "dok3-docs-sync skill ships in both languages (#29)" {
   t="$BATS_TEST_TMPDIR/dsko"
   mkdir -p "$t"
   run bash "$SCRIPT" "$t" --forge github --name ds-ko --yes
   [ "$status" -eq 0 ]
-  grep -q '^name: docs-sync$' "$t/.claude/skills/docs-sync/SKILL.md"
-  grep -q '다국어' "$t/.claude/skills/docs-sync/SKILL.md"
+  grep -q '^name: docs-sync$' "$t/.claude/skills/dok3-docs-sync/SKILL.md"
+  grep -q '다국어' "$t/.claude/skills/dok3-docs-sync/SKILL.md"
 
   t2="$BATS_TEST_TMPDIR/dsen"
   mkdir -p "$t2"
   run bash "$SCRIPT" "$t2" --forge github --lang en --name ds-en --yes
   [ "$status" -eq 0 ]
-  grep -q '^name: docs-sync$' "$t2/.claude/skills/docs-sync/SKILL.md"
-  grep -q 'parallel-language' "$t2/.claude/skills/docs-sync/SKILL.md"
+  grep -q '^name: docs-sync$' "$t2/.claude/skills/dok3-docs-sync/SKILL.md"
+  grep -q 'parallel-language' "$t2/.claude/skills/dok3-docs-sync/SKILL.md"
 }
 
 @test "--lang en overlays ported files with real English content" {
@@ -445,8 +445,8 @@ EOF
   [ "$status" -eq 0 ]
 
   # en overlay must differ from the Korean base file
-  ! diff -q "$REPO_ROOT/.claude/skills/memory-factcheck/SKILL.md" \
-      "$BATS_TEST_TMPDIR/.claude/skills/memory-factcheck/SKILL.md" >/dev/null || false
+  ! diff -q "$REPO_ROOT/.claude/skills/dok3-memory-factcheck/SKILL.md" \
+      "$BATS_TEST_TMPDIR/.claude/skills/dok3-memory-factcheck/SKILL.md" >/dev/null || false
   ! diff -q "$REPO_ROOT/.claude/workflows/rules-audit.js" \
       "$BATS_TEST_TMPDIR/.claude/workflows/rules-audit.js" >/dev/null || false
   ! diff -q "$REPO_ROOT/.claude/skills/grill-me/SKILL.md" \
@@ -789,10 +789,10 @@ JSP
   [ "$(readlink "$t/.claude/skills")" = "../.agents/skills" ]
   [ -d "$t/.agents/skills" ]
   [ ! -L "$t/.agents/skills" ]
-  [ -f "$t/.agents/skills/handoff/SKILL.md" ]
-  [ -f "$t/.claude/skills/handoff/SKILL.md" ]
+  [ -f "$t/.agents/skills/dok3-handoff/SKILL.md" ]
+  [ -f "$t/.claude/skills/dok3-handoff/SKILL.md" ]
   # placeholders are substituted in the source (bats ignores a bare `! cmd`, so assert on status)
-  run grep -rl --exclude-dir='yd-*' '{{PROJECT_NAME}}' "$t/.agents/skills"
+  run grep -rl --exclude-dir='dok3-*' '{{PROJECT_NAME}}' "$t/.agents/skills"
   [ "$status" -eq 1 ]
   # the gate accepts the symlink layout
   cd "$t"
@@ -830,8 +830,8 @@ JSP
   run bash .git/hooks/pre-commit
   [ "$status" -eq 0 ]
   # a staged drift in the copy blocks
-  echo 'drift' >> .claude/skills/handoff/SKILL.md
-  git add .claude/skills/handoff/SKILL.md
+  echo 'drift' >> .claude/skills/dok3-handoff/SKILL.md
+  git add .claude/skills/dok3-handoff/SKILL.md
   run bash .git/hooks/pre-commit
   [ "$status" -eq 2 ]
   [[ "$output" == *"differs from its source .agents/skills"* ]]
@@ -863,14 +863,14 @@ JSP
   rm "$t/.claude/skills"
   cp -R "$t/.agents/skills" "$t/.claude/skills"
   rm -r "$t/.agents"
-  echo 'local skill edit' >> "$t/.claude/skills/handoff/SKILL.md"
+  echo 'local skill edit' >> "$t/.claude/skills/dok3-handoff/SKILL.md"
   run bash "$SCRIPT" "$t" --update --yes
   [ "$status" -eq 0 ]
   [[ "$output" == *"skills migrated"* ]]
   [ -L "$t/.claude/skills" ]
-  grep -q 'local skill edit' "$t/.agents/skills/handoff/SKILL.md"
-  [ -f "$t/.agents/skills/handoff/SKILL.md.new" ]
-  [[ "$output" == *".agents/skills/handoff/SKILL.md -> .agents/skills/handoff/SKILL.md.new"* ]]
+  grep -q 'local skill edit' "$t/.agents/skills/dok3-handoff/SKILL.md"
+  [ -f "$t/.agents/skills/dok3-handoff/SKILL.md.new" ]
+  [[ "$output" == *".agents/skills/dok3-handoff/SKILL.md -> .agents/skills/dok3-handoff/SKILL.md.new"* ]]
 }
 
 @test "--update leaves differing .claude/skills and .agents/skills alone (#61)" {
@@ -881,18 +881,18 @@ JSP
   [ "$status" -eq 0 ]
   rm "$t/.claude/skills"
   cp -R "$t/.agents/skills" "$t/.claude/skills"
-  echo 'only in the claude copy' >> "$t/.claude/skills/handoff/SKILL.md"
+  echo 'only in the claude copy' >> "$t/.claude/skills/dok3-handoff/SKILL.md"
   run bash "$SCRIPT" "$t" --update --yes
   [ "$status" -eq 0 ]
   [[ "$output" == *"not migrated"* ]]
   [ -d "$t/.claude/skills" ]
   [ ! -L "$t/.claude/skills" ]
-  grep -q 'only in the claude copy' "$t/.claude/skills/handoff/SKILL.md"
+  grep -q 'only in the claude copy' "$t/.claude/skills/dok3-handoff/SKILL.md"
   # nothing migrated: the source is untouched and the refresh lands next to the Claude copy
-  run grep -q 'only in the claude copy' "$t/.agents/skills/handoff/SKILL.md"
+  run grep -q 'only in the claude copy' "$t/.agents/skills/dok3-handoff/SKILL.md"
   [ "$status" -eq 1 ]
-  [ -f "$t/.claude/skills/handoff/SKILL.md.new" ]
-  [ ! -e "$t/.agents/skills/handoff/SKILL.md.new" ]
+  [ -f "$t/.claude/skills/dok3-handoff/SKILL.md.new" ]
+  [ ! -e "$t/.agents/skills/dok3-handoff/SKILL.md.new" ]
 }
 
 @test "--update aborts without deleting skills when .agents cannot be created (#61)" {
@@ -964,11 +964,11 @@ JSP
   [ "$status" -eq 0 ]
   cd "$t"
   git add -- .agents/skills .claude/skills
-  echo 'drift' >> .claude/skills/handoff/SKILL.md
-  git add -- .claude/skills/handoff/SKILL.md
+  echo 'drift' >> .claude/skills/dok3-handoff/SKILL.md
+  git add -- .claude/skills/dok3-handoff/SKILL.md
   run bash .git/hooks/pre-commit
   [ "$status" -eq 2 ]
-  [[ "$output" == *"  handoff/SKILL.md"* ]]
+  [[ "$output" == *"  dok3-handoff/SKILL.md"* ]]
   [[ "$output" != *"git add .agents/skills .claude/skills"* ]]
 }
 
@@ -1731,10 +1731,10 @@ PY
 
 # --- doksam-skills 편입 (#78) ---
 
-DEFAULT_YD="yd-agents-yaml yd-blueprint yd-db-expert yd-pg-expert yd-oracle-expert yd-sqlite-expert yd-go-expert yd-react-expert yd-typescript yd-frontend-build yd-mobile-web-planner yd-nextjs-implementer yd-writer-kr yd-visual-brief"
-PERSONAL_YD="hugo-tech-blog yd-agents-mem yd-claude-auth-sync yd-git-sync yd-git-ship yd-doksam-ui yd-finguard yd-sdlc-orchestrator yd-script-editor yd-session-recording yd-naver-blog"
+DEFAULT_YD="dok3-agents-yaml dok3-blueprint dok3-db dok3-pg dok3-oracle dok3-sqlite dok3-go dok3-react dok3-typescript dok3-frontend-build dok3-mobile-web-planner dok3-nextjs dok3-writer-kr dok3-visual-brief"
+PERSONAL_YD="hugo-tech-blog dok3-agents-mem dok3-claude-auth-sync dok3-git-sync dok3-git-ship dok3-doksam-ui dok3-finguard dok3-sdlc-orchestrator dok3-script-editor dok3-session-recording dok3-naver-blog"
 
-@test "default install ships general yd-* skills and agents, not personal ones (#78)" {
+@test "default install ships general dok3-* skills and agents, not personal ones (#78)" {
   run "$SCRIPT" "$BATS_TEST_TMPDIR" --yes
   [ "$status" -eq 0 ]
   for s in $DEFAULT_YD; do
@@ -1743,16 +1743,16 @@ PERSONAL_YD="hugo-tech-blog yd-agents-mem yd-claude-auth-sync yd-git-sync yd-git
   for s in $PERSONAL_YD; do
     [ ! -e "$BATS_TEST_TMPDIR/.agents/skills/$s" ] || { echo "personal leaked: $s"; return 1; }
   done
-  [ -f "$BATS_TEST_TMPDIR/.claude/agents/yd-pg-expert.md" ]
-  [ ! -e "$BATS_TEST_TMPDIR/.claude/agents/yd-finguard.md" ]
+  [ -f "$BATS_TEST_TMPDIR/.claude/agents/dok3-pg.md" ]
+  [ ! -e "$BATS_TEST_TMPDIR/.claude/agents/dok3-finguard.md" ]
   # 스킬 테스트가 남긴 바이트코드가 섞이지 않는다
   [ -z "$(find "$BATS_TEST_TMPDIR/.agents/skills" -name __pycache__ -o -name '*.pyc')" ]
 }
 
-@test "yd-* skill templates keep their own {{PROJECT_NAME}} placeholder (#78)" {
+@test "dok3-* skill templates keep their own {{PROJECT_NAME}} placeholder (#78)" {
   run "$SCRIPT" "$BATS_TEST_TMPDIR" --name demo --yes
   [ "$status" -eq 0 ]
-  grep -q '{{PROJECT_NAME}}' "$BATS_TEST_TMPDIR/.agents/skills/yd-mobile-web-planner/SKILL.md"
+  grep -q '{{PROJECT_NAME}}' "$BATS_TEST_TMPDIR/.agents/skills/dok3-mobile-web-planner/SKILL.md"
   ! grep -rq '{{PROJECT_NAME}}' "$BATS_TEST_TMPDIR/AGENTS.md" || false
 }
 
@@ -1762,14 +1762,14 @@ PERSONAL_YD="hugo-tech-blog yd-agents-mem yd-claude-auth-sync yd-git-sync yd-git
   for s in $PERSONAL_YD; do
     [ -f "$BATS_TEST_TMPDIR/.agents/skills/$s/SKILL.md" ] || { echo "missing $s"; return 1; }
   done
-  [ -f "$BATS_TEST_TMPDIR/.claude/agents/yd-finguard.md" ]
-  [ -f "$BATS_TEST_TMPDIR/.codex/agents/yd-finguard.toml" ]
-  [ -f "$BATS_TEST_TMPDIR/.agents/agents/yd-finguard.md" ]
+  [ -f "$BATS_TEST_TMPDIR/.claude/agents/dok3-finguard.md" ]
+  [ -f "$BATS_TEST_TMPDIR/.codex/agents/dok3-finguard.toml" ]
+  [ -f "$BATS_TEST_TMPDIR/.agents/agents/dok3-finguard.md" ]
 
-  rm "$BATS_TEST_TMPDIR/.agents/skills/yd-git-sync/SKILL.md"
+  rm "$BATS_TEST_TMPDIR/.agents/skills/dok3-git-sync/SKILL.md"
   run "$SCRIPT" --update "$BATS_TEST_TMPDIR"
   [ "$status" -eq 0 ]
-  [ -f "$BATS_TEST_TMPDIR/.agents/skills/yd-git-sync/SKILL.md" ]
+  [ -f "$BATS_TEST_TMPDIR/.agents/skills/dok3-git-sync/SKILL.md" ]
 }
 
 @test "--update does not add the personal set to a default install (#78)" {
@@ -1777,7 +1777,7 @@ PERSONAL_YD="hugo-tech-blog yd-agents-mem yd-claude-auth-sync yd-git-sync yd-git
   [ "$status" -eq 0 ]
   run "$SCRIPT" --update "$BATS_TEST_TMPDIR"
   [ "$status" -eq 0 ]
-  [ ! -e "$BATS_TEST_TMPDIR/.agents/skills/yd-finguard" ]
+  [ ! -e "$BATS_TEST_TMPDIR/.agents/skills/dok3-finguard" ]
 }
 
 # --- personal layer AGENTS.<NAME>.md (#92) ---
@@ -1900,13 +1900,13 @@ personal_repo() {
 
 # --- #105: 영어 설치 ---
 
-@test "--lang en leaves the Korean-only yd-* skills out unless --with-yd-skills (#105)" {
+@test "--lang en leaves the Korean-only dok3-* skills out unless --with-yd-skills (#105)" {
   t="$BATS_TEST_TMPDIR/en"
   mkdir -p "$t"
   run "$SCRIPT" "$t" --lang en --harness all --yes
   [ "$status" -eq 0 ]
-  [ -z "$(find "$t/.agents/skills" -maxdepth 1 -name 'yd-*')" ]
-  [ -z "$(find "$t/.claude/agents" "$t/.codex/agents" "$t/.agents/agents" -name 'yd-*')" ]
+  [ -z "$(find "$t/.agents/skills" -maxdepth 1 -name 'dok3-*' ! -name 'dok3-handoff' ! -name 'dok3-docs-sync' ! -name 'dok3-memory-factcheck' ! -name 'dok3-skill-evolve')" ]
+  [ -z "$(find "$t/.claude/agents" "$t/.codex/agents" "$t/.agents/agents" -name 'dok3-*')" ]
   [ -f "$t/.agents/skills/review/SKILL.md" ]
   [[ "$output" == *"Next steps:"* ]]
   run "$SCRIPT" "$t" --update
@@ -1914,12 +1914,12 @@ personal_repo() {
   t2="$BATS_TEST_TMPDIR/en-yd"
   mkdir -p "$t2"
   run "$SCRIPT" "$t2" --lang en --with-yd-skills --yes
-  [ -f "$t2/.agents/skills/yd-pg-expert/SKILL.md" ]
+  [ -f "$t2/.agents/skills/dok3-pg/SKILL.md" ]
   # Korean installs keep them by default
   t3="$BATS_TEST_TMPDIR/ko-noyd"
   mkdir -p "$t3"
   run "$SCRIPT" "$t3" --no-yd-skills --yes
-  [ -z "$(find "$t3/.agents/skills" -maxdepth 1 -name 'yd-*')" ]
+  [ -z "$(find "$t3/.agents/skills" -maxdepth 1 -name 'dok3-*' ! -name 'dok3-handoff' ! -name 'dok3-docs-sync' ! -name 'dok3-memory-factcheck' ! -name 'dok3-skill-evolve')" ]
 }
 
 # --- #106: CLI 기본기 ---
@@ -2052,7 +2052,7 @@ PY_STATE
   grep -q 'https://github.com/LeeYudok/skills' "$BATS_TEST_TMPDIR/AGENTS.yaml"
   [ -x "$BATS_TEST_TMPDIR/scripts/check-agents-yaml.sh" ]
   cmp -s "$BATS_TEST_TMPDIR/scripts/check-agents-yaml.sh" \
-    "$REPO_ROOT/skills/yd-agents-yaml/scripts/check-agents-yaml.sh"
+    "$REPO_ROOT/skills/dok3-agents-yaml/scripts/check-agents-yaml.sh"
   grep -q 'AGENTS.yaml' "$BATS_TEST_TMPDIR/AGENTS.md"
   if ! python3 -c 'import yaml' 2>/dev/null; then skip "PyYAML not installed"; fi
   run "$BATS_TEST_TMPDIR/scripts/check-agents-yaml.sh"

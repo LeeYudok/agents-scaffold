@@ -22,7 +22,7 @@
   {
     "query": "여기서 끊자. 상태 남겨",
     "should_trigger": false,
-    "expect": "handoff"
+    "expect": "dok3-handoff"
   },
   {
     "query": "이 PR 리뷰해줘",
@@ -32,7 +32,7 @@
   {
     "query": "청사진으로 구현 현황표 만들어줘",
     "should_trigger": false,
-    "expect": "yd-blueprint"
+    "expect": "dok3-blueprint"
   },
   {
     "query": "테스트만 돌려줘",

@@ -5,7 +5,7 @@ metadata:
   type: feedback
 ---
 
-`yd-mobile-web-planner` 산출물(생성된 HTML)에서 렌더 품질 문제가 나오면 그 파일을 고치는 것으로 끝내지 않는다. 보장 강도 순으로 계약에 넣는다:
+`dok3-mobile-web-planner` 산출물(생성된 HTML)에서 렌더 품질 문제가 나오면 그 파일을 고치는 것으로 끝내지 않는다. 보장 강도 순으로 계약에 넣는다:
 
 1. **template.html CSS** — 렌더 자체를 강제 (재량 0). 예: desc-num 칩·nowrap, `:has()` 항목 수 감지 자동 압축.
 2. **validate_storyboard.py 기계 판정** — 위반 시 exit 1 이라 어떤 세션이 만들어도 통과 전엔 미완료. 예: 목업↔캡션 수 대조, 원문자 감지.

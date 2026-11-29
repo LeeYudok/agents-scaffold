@@ -16,5 +16,5 @@ This project's **single source of truth** for auto-memory. The system default pa
 - Assertive facts (thresholds, active flags) should carry a date and be re-verified against code/DB before acting on them (decay).
 - `observations/` — session observation JSONL from the PostToolUse hook (observe-lite.sh). **Gitignored** (not committed),
   auto-pruned after 7 days. The Stop hook uses this log to prompt instinct extraction.
-- Freshness auditing (correcting stale entries, archiving dead ones) → run the `memory-factcheck` skill.
+- Freshness auditing (correcting stale entries, archiving dead ones) → run the `dok3-memory-factcheck` skill.
   Archived memories move to `archive/` (with `archived:` frontmatter) and leave the index — never delete.

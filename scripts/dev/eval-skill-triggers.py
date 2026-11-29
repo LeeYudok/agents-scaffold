@@ -4,7 +4,7 @@
 모델을 호출하므로 CI 에서 돌리지 않는다. 형식만 tests/test_skill_triggers.py 가 검사한다.
 
   python3 scripts/dev/eval-skill-triggers.py --dry-run            # 케이스만 만든다(모델 호출 없음)
-  python3 scripts/dev/eval-skill-triggers.py --skill yd-cve-check # 한 스킬만
+  python3 scripts/dev/eval-skill-triggers.py --skill dok3-cve-check # 한 스킬만
   python3 scripts/dev/eval-skill-triggers.py -j 4                 # 전체, 4개씩 동시에
 
 노출 스킬(metadata.internal 이 아닌 것) 전부를 임시 플러그인 하나로 묶어 `claude plugin eval` 에 넘긴다.

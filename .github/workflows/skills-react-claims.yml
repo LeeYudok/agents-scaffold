@@ -1,5 +1,5 @@
 # doksam-skills 에서 이식 (agents-scaffold #78) — 경로는 skills/ 원본 기준 (#185).
-# yd-react-expert 의 단언을 react@19 로 재현한다 (이슈 #201).
+# dok3-react 의 단언을 react@19 로 재현한다 (이슈 #201).
 #
 # npm install 이 필요해서 test.yml(stdlib 전용, 네트워크 없음)에 넣지 않고 별도 잡으로 둔다.
 # 로컬·test.yml 에서는 YD_REACT_VERIFY 가 없어 skip 되지만, 이 잡은 환경변수를 켜고
@@ -9,12 +9,12 @@ name: skills-react-claims
 on:
   pull_request:
     paths:
-      - "skills/yd-react-expert/**"
+      - "skills/dok3-react/**"
       - ".github/workflows/skills-react-claims.yml"
   push:
     branches: [main]
     paths:
-      - "skills/yd-react-expert/**"
+      - "skills/dok3-react/**"
       - ".github/workflows/skills-react-claims.yml"
 
 jobs:
@@ -32,6 +32,6 @@ jobs:
         run: |
           node --version
           python3 -m unittest discover \
-            -s skills/yd-react-expert/tests \
-            -t skills/yd-react-expert/tests -v 2>&1 | tee out.txt
+            -s skills/dok3-react/tests \
+            -t skills/dok3-react/tests -v 2>&1 | tee out.txt
           ! grep -qi skipped out.txt

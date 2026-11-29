@@ -6,7 +6,7 @@
 # - Any author: no "Co-Authored-By: Claude" / "Generated with Claude Code" lines.
 # Human commits without a tag are not checked.
 #
-# Installed by yd-git-ship/scripts/install-hook.sh as <repo>/scripts/commit-msg.sh.
+# Installed by dok3-git-ship/scripts/install-hook.sh as <repo>/scripts/commit-msg.sh.
 # Trivial typo commit without (#N): YD_TRIVIAL=1 git commit ...
 
 msg_file="$1"
@@ -16,7 +16,7 @@ author=$(git var GIT_AUTHOR_IDENT | sed -n 's/.*<\([^>]*\)>.*/\1/p')
 fail() {
   echo "commit-msg: $1" >&2
   echo "  subject: $subject" >&2
-  echo "  rules:   ~/.claude/ref-git-agents.md (yd-git-ship)" >&2
+  echo "  rules:   ~/.claude/ref-git-agents.md (dok3-git-ship)" >&2
   exit 1
 }
 
