@@ -15,5 +15,5 @@ metadata:
 - **플러그인(생성물)** — `.claude-plugin/marketplace.json`, `plugins/<이름>/`. `skills/` 는 `scripts/dev/build-plugins.py` 가 원본에서 만든 실파일 사본이다.
   - 직접 고치지 않는다. 원본을 고친 뒤 다시 생성해 같은 커밋에 넣는다(CI `plugins` job·`tests/test_build_plugins.py`).
   - 심링크를 쓰지 않는 이유: codex 0.164.0 이 심링크를 버린다.
-- **동봉 제품** — `dotfiles/`(#76). 스캐폴드와 별개 제품이고 설치되지 않는다.
+- **동봉 제품** — 없음. `dotfiles/`(#76)는 2026-11-25 [LeeYudok/dotfiles](https://github.com/LeeYudok/dotfiles) 로 되돌려 제거했다.
 - 왜: 세 하네스 모두 프로젝트 메모리·레포 전용 영역 규약이 없다. 그래서 무엇이 배포되는지는 이 레포가 스스로 정해야 한다(2026-10-24 3사 문서 대조).

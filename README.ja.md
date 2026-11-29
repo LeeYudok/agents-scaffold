@@ -191,7 +191,7 @@ Claude Code / Codex のプラグインとして、または `npx skills add LeeY
 | [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md) | 脆弱性の報告、安全なインストール方法、バージョンごとの変更点(英語) |
 | [docs/PRESET_SPEC.md](docs/PRESET_SPEC.md) | スタックプリセットの形式(韓国語) |
 | [AGENTS.LEEYUDOK.md](AGENTS.LEEYUDOK.md) | `AGENTS.md` の上に重ねるメンテナー個人のレイヤー — `AGENTS.<NAME>.md` の作成例、ハーネスごとの利用可否、ツールのバージョン。自分のレイヤーは `.claude/scripts/personal-layer.sh on <NAME>` で有効化(韓国語) |
-| [dotfiles/](dotfiles/README.md) | メンテナーのマシン用シェル環境(zsh、starship、Claude/Codex/agy ステータスライン)。scaffold のインストールとは別物(韓国語) |
+| [LeeYudok/dotfiles](https://github.com/LeeYudok/dotfiles) | メンテナーのマシン用シェル環境(zsh、starship、Claude/Codex/agy ステータスライン)。scaffold のインストールとは別物(韓国語) |
 
 ## コントリビュート
 
