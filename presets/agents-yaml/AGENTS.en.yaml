@@ -1,0 +1,37 @@
+# Machine-readable companion to AGENTS.md: component graph, commands, secret locations, policies.
+# Never put secret values here - only file paths and environment KEY NAMES.
+# Quote every date/version ('2026-01-31', '1.10') so YAML does not convert its type.
+# When components, paths, commands or env keys change, update AGENTS.md too and run scripts/check-agents-yaml.sh.
+# Repo-specific sections go under an x- prefix (never edit the validator).
+schema_version: '1.0'
+
+meta:
+  name: '{{PROJECT_NAME}}'
+  description: 'One line: what this repository is'
+  updated: '{{TODAY}}'
+
+nodes:
+- id: agents-md
+  type: doc
+  label: 'Agent instructions (human SSOT)'
+  path: AGENTS.md
+- id: agents-yaml-check
+  type: script
+  label: 'AGENTS.yaml validator (copy from the yd-agents-yaml skill; do not edit)'
+  path: scripts/check-agents-yaml.sh
+
+edges:
+- {from: agents-yaml-check, to: agents-md, rel: validates_companion_of}
+
+commands:
+  checks:
+    agents_yaml: scripts/check-agents-yaml.sh
+
+policies:
+- {id: agents-yaml-sync, rule: 'Update AGENTS.md and AGENTS.yaml together when components, paths, commands or env keys change; run scripts/check-agents-yaml.sh', source: AGENTS.md}
+- {id: skills-ssot, rule: 'Shared skills come from https://github.com/LeeYudok/skills. Do not edit the local copies (.agents/skills, .claude/skills); fix them upstream and pull with agents-scaffold --update', source: AGENTS.md}
+
+known_issues: []
+
+docs:
+- {path: AGENTS.md, what: 'Agent instructions (human SSOT)'}

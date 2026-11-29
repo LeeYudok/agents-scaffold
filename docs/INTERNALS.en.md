@@ -51,10 +51,13 @@ The generated `.claude/` tree and the design patterns behind it. Start at the [R
   settings.json               hook wiring + default deny rules
   .scaffold.json              install choices (forge, stacks, lang, harness, skill sets) — read by --update / --uninstall / --dry-run (#104)
 AGENTS.md                 project brain — rule SSOT (P0/P1/P2 + workflow)
+AGENTS.yaml               machine-readable companion — generated from the presets/agents-yaml/ template, kept if present (#199)
+scripts/check-agents-yaml.sh  AGENTS.yaml validator — verbatim copy from the yd-agents-yaml skill (#199)
 presets/                  preset fragments (copy-overwrite model, grouped by kind in #81)
   stacks/<stack>/         per-stack fragments (rules + pre-commit.partial.sh + AGENTS.partial.md) — nextjs, bun, ops, ...
   forge/github/           GitHub forge — gh, PRs, `Closes #N` auto-close
   forge/gitlab/           GitLab forge — glab, MRs, `Closes #N` auto-close (verify after merge)
+  agents-yaml/            installable AGENTS.yaml templates (AGENTS.yaml Korean, AGENTS.en.yaml English, same keys) (#199)
   lang/en/                English overlay (base/, forge/<forge>/, stacks/<stack>/) — see `--lang` below
   skills/personal/        opt-in bundle: 12 skills + 4 agents, merged only with `--with-personal-skills` (#78)
 bin/                      agents-scaffold.sh bootstrap script
