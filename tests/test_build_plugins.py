@@ -41,12 +41,12 @@ class PluginContractTests(unittest.TestCase):
     def test_no_symlinks_inside_plugins(self):
         # codex-cli 0.164.0 의 plugin add 는 심링크를 버린다(2026-10-24 실측)
         for name in ("yd-skills", "yd-skills-personal"):
-            links = [p for p in (ROOT / "skills" / name).rglob("*") if p.is_symlink()]
+            links = [p for p in (ROOT / "plugins" / name).rglob("*") if p.is_symlink()]
             self.assertEqual(links, [])
 
     def test_plugins_carry_skills_only(self):
         for name in ("yd-skills", "yd-skills-personal"):
-            plugin = ROOT / "skills" / name
+            plugin = ROOT / "plugins" / name
             tops = {p.name for p in plugin.iterdir()}
             self.assertLessEqual(
                 tops,

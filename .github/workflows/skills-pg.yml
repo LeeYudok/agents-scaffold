@@ -10,12 +10,12 @@ name: skills-pg
 on:
   pull_request:
     paths:
-      - "skills/yd-skills/skills/yd-pg-expert/**"
+      - "skills/yd-pg-expert/**"
       - ".github/workflows/skills-pg.yml"
   push:
     branches: [main]
     paths:
-      - "skills/yd-skills/skills/yd-pg-expert/**"
+      - "skills/yd-pg-expert/**"
       - ".github/workflows/skills-pg.yml"
 
 jobs:
@@ -44,10 +44,10 @@ jobs:
           psql --version
           $YD_PG_PSQL -At -c 'SHOW server_version'
       - name: Reproduce documented claims
-        run: python3 skills/yd-skills/skills/yd-pg-expert/scripts/verify_pg_claims.py
+        run: python3 skills/yd-pg-expert/scripts/verify_pg_claims.py
       - name: Claim tests (no skips allowed)
         run: |
           python3 -m unittest discover \
-            -s skills/yd-skills/skills/yd-pg-expert/tests \
-            -t skills/yd-skills/skills/yd-pg-expert/tests -v 2>&1 | tee test.log
+            -s skills/yd-pg-expert/tests \
+            -t skills/yd-pg-expert/tests -v 2>&1 | tee test.log
           ! grep -q 'skipped' test.log

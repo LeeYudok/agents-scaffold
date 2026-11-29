@@ -1,0 +1,49 @@
+# 스킬 그룹 정의 — skills/<이름>/ 은 한 단계로 평탄화했고 그룹은 여기서만 정한다 (#272).
+# scripts/install-skills.sh 가 이 파일을 읽는다. 스킬을 추가·삭제하면 이 목록도 고친다.
+# tests/test_skills_manifest.py 가 skills/ 폴더와 이 목록이 1:1 인지 검사한다.
+
+# common — 기본 설치(scripts/install-skills.sh). 짝 에이전트: .claude/agents/<이름>.md
+common:
+  - docs-sync
+  - handoff
+  - memory-factcheck
+  - skill-evolve
+  - yd-agents-yaml
+  - yd-blueprint
+  - yd-cve-check
+  - yd-db-expert
+  - yd-frontend-build
+  - yd-go-expert
+  - yd-mobile-web-planner
+  - yd-nextjs-implementer
+  - yd-oracle-expert
+  - yd-pentest-report-kr
+  - yd-pg-expert
+  - yd-react-expert
+  - yd-sqlite-expert
+  - yd-typescript
+  - yd-visual-brief
+  - yd-writer-kr
+
+# personal — doksam 환경 전용 옵트인(--personal). 짝 에이전트: presets/skills/personal/.claude/agents/<이름>.md
+personal:
+  - dok3-orchestrator
+  - hugo-tech-blog
+  - yd-agents-mem
+  - yd-claude-auth-sync
+  - yd-doksam-ui
+  - yd-finguard
+  - yd-git-ship
+  - yd-git-sync
+  - yd-naver-blog
+  - yd-script-editor
+  - yd-sdlc-orchestrator
+  - yd-session-recording
+
+# scaffold — agents-scaffold 프로젝트 설치 전용({{PROJECT_NAME}} 치환). 전역 설치하지 않는다
+scaffold:
+  - grill-me
+  - review
+  - search-first
+  - security-precheck
+  - status

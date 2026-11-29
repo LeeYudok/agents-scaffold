@@ -3,8 +3,7 @@
 # Claude Code / Codex / Antigravity(agy) / Pi / Hermes / OpenCode 가 인식하는 경로에 스킬을 노출한다.
 # 기본은 심링크라 이 레포의 skills/ 에서 SKILL.md 를 고치면 모든 런타임에 바로 반영된다(#181).
 #
-# 대상: .claude/skills 의 yd-* 와 doksam 출신 4종(handoff·docs-sync·memory-factcheck·skill-evolve).
-#       --personal 이면 presets/skills/personal 의 옵트인 스킬도. scaffold 베이스 스킬
+# 대상: skills.yaml 의 common 그룹. --personal 이면 personal 그룹도. scaffold 그룹
 #       (review·status 등)은 {{PROJECT_NAME}} 치환이 필요해 프로젝트 설치(bin/agents-scaffold.sh) 전용이다.
 #
 # 설치 원천은 매번 다시 만드는 .skills-dist/ 다(git 무시). skills/<스킬> 은 원본 스킬 폴더를 가리키는
@@ -25,12 +24,26 @@ DIST="$SRC_ROOT/.skills-dist"
 if ! python3 - "$SRC_ROOT" "$DIST" "$PERSONAL" <<'PY'
 import os, shutil, sys
 src, dist, personal = sys.argv[1], sys.argv[2], sys.argv[3] == "1"
-MERGED = ("handoff", "docs-sync", "memory-factcheck", "skill-evolve")
-# yd- 접두어가 없는 개인 스킬 중 설치 대상 — dok3-orchestrator MCP 와 이름을 맞췄다(옛 yd-a2a-orchestrator, #262)
-PERSONAL_EXTRA = ("dok3-orchestrator",)
-groups = [(os.path.join(src, "skills", "yd-skills", "skills"), os.path.join(src, ".claude", "agents"))]
+# 그룹은 skills.yaml 에서 읽는다(#272). PyYAML 없이 읽도록 "그룹:" / "  - 이름" 형식만 쓴다.
+def load_groups(path):
+    groups, cur = {}, None
+    with open(path, encoding="utf-8") as f:
+        for ln in f:
+            ln = ln.split("#", 1)[0].rstrip()
+            if not ln:
+                continue
+            if not ln.startswith(" ") and ln.endswith(":"):
+                cur = ln[:-1].strip()
+                groups[cur] = []
+            elif ln.lstrip().startswith("- ") and cur:
+                groups[cur].append(ln.lstrip()[2:].strip())
+    return groups
+
+G = load_groups(os.path.join(src, "skills.yaml"))
+skills_root = os.path.join(src, "skills")
+groups = [(G.get("common", []), os.path.join(src, ".claude", "agents"))]
 if personal:
-    groups.append((os.path.join(src, "skills", "yd-skills-personal", "skills"),
+    groups.append((G.get("personal", []),
                    os.path.join(src, "presets", "skills", "personal", ".claude", "agents")))
 skills_out = os.path.join(dist, "skills")
 agents_out = os.path.join(dist, "agents")
@@ -54,12 +67,11 @@ def front(path):
             fm[k.strip()] = v
     return fm, "\n".join(lines[end + 1:]).strip("\n") + "\n"
 
-for sdir, adir_src in groups:
-    for name in sorted(os.listdir(sdir)):
-        real = os.path.join(sdir, name)
+for names, adir_src in groups:
+    for name in names:
+        real = os.path.join(skills_root, name)
         if not os.path.isfile(os.path.join(real, "SKILL.md")):
-            continue
-        if not (name.startswith("yd-") or name in MERGED or (personal and name in PERSONAL_EXTRA)):
+            print(f"경고: skills.yaml 의 {name} 에 SKILL.md 가 없다", file=sys.stderr)
             continue
         # 스킬 폴더 자체를 원본에 거는 폴더 링크다. SKILL.md 는 실제 파일로 보인다 —
         # Codex 는 심링크된 SKILL.md 파일을 건너뛰기 때문이다(#181).
