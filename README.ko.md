@@ -191,7 +191,7 @@ Blocked: a .env-type file is staged. Commit is not allowed.
 | [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md) | 취약점 제보, 안전하게 설치하기, 버전별 변경 내역(영어) |
 | [docs/PRESET_SPEC.md](docs/PRESET_SPEC.md) | 스택 프리셋 규격 |
 | [AGENTS.LEEYUDOK.md](AGENTS.LEEYUDOK.md) | `AGENTS.md` 위에 얹는 메인테이너 개인 레이어 — `AGENTS.<NAME>.md` 작성 예시, 하네스별 사용 가능성, 도구 버전. 자기 레이어는 `.claude/scripts/personal-layer.sh on <NAME>` 으로 켠다 |
-| [dotfiles/](dotfiles/README.md) | 메인테이너의 머신 셸 환경(zsh·starship·Claude/Codex/agy statusline). scaffold 설치와는 별개다 |
+| [LeeYudok/dotfiles](https://github.com/LeeYudok/dotfiles) | 메인테이너의 머신 셸 환경(zsh·starship·Claude/Codex/agy statusline). scaffold 설치와는 별개다 |
 
 ## Contributing
 

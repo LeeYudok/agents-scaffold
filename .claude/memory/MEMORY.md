@@ -14,12 +14,12 @@
 - [이슈 클레임·바운티 정책](project_issue-claim-and-bounty-policy.md) — 외부 `/attempt` 코멘트와 유료 작업 제안에 대한 확정 대응
 - [프리셋 게이트 검증법](project_preset-gate-verification.md) — 가짜 툴 바이너리로 exit 분기 실측, bats 엔 툴체인 비의존 케이스만
 - [스킬 스니펫의 조용한 실패](feedback_skill-snippet-silent-failure.md) — `2>/dev/null || true`·`a | tail || b` 가 깨진 플래그·폴백을 숨긴다. 스킬 점검 시 억제 떼고 실행 (#57)
-- [dotfiles 원본은 이 레포](project_dotfiles-ssot.md) — 2026-10-24 부터 `dotfiles/` 가 SSOT, 옛 LeeYudok/dotfiles 는 보관. CI 는 루트 test.yml dotfiles job (#76)
-- [doksam-skills 원본은 이 레포](project_doksam-skills-ssot.md) — 2026-10-24 부터 SSOT. 기본 13(`yd-*`)·옵트인 9(`--with-personal-skills`)·중복 4쌍 병합, 옛 레포 경로 대신 `npx skills add LeeYudok/agents-scaffold`·플러그인 (#78 #102)
+- [dotfiles 원본은 LeeYudok/dotfiles](project_dotfiles-ssot.md) — 2026-11-25 부터 SSOT 를 LeeYudok/dotfiles 로 환원, 이 레포의 `dotfiles/` 는 제거
+- [doksam-skills 원본](project_doksam-skills-ssot.md) — ⚠️2026-11-29 부터 SSOT 는 LeeYudok/skills, `skills/` 는 동기화 사본(#183). 이하 2026-10-24 기록: 기본 13(`yd-*`)·옵트인 9(`--with-personal-skills`)·중복 4쌍 병합, 옛 레포 경로 대신 `npx skills add LeeYudok/agents-scaffold`·플러그인 (#78 #102)
 - [계약 레벨 품질 수정](feedback_quality-fix-at-contract-level.md) — 산출물 품질 문제는 템플릿 CSS → 검증기 → SKILL.md 순으로 계약에 넣고 콜드 재생성으로 실증
 - [UI 한쪽 색 띠 금지](feedback_ui-no-accent-stripe.md) — 카드 가장자리 accent stripe 는 "AI 냄새". 상태는 테두리 색·배지 글자로
 - [로컬 HTML 렌더 QA](reference_local-html-render-qa.md) — 생성 HTML 은 headless Chrome 스크린샷으로 검수. 검증기 통과 ≠ 렌더 정상
-- [레포 영역 구분](project_layout-zones.md) — 설치 원본(`.claude`·`presets`)·레포 전용(`bin`·`scripts`·메모리)·플러그인 생성물(`plugins/`)·동봉 제품(`dotfiles/`). `.claude/` 에 레포 전용 파일을 두면 `is_repo_private()` 등록 (#80~#82)
+- [레포 영역 구분](project_layout-zones.md) — 설치 원본(`.claude`·`presets`)·레포 전용(`bin`·`scripts`·메모리)·플러그인 생성물(`plugins/`)(동봉 제품 `dotfiles/` 는 2026-11-25 제거). `.claude/` 에 레포 전용 파일을 두면 `is_repo_private()` 등록 (#80~#82)
 - [검색·설치 실측 함정](reference_repo-search-and-install-traps.md) — rg 는 .claude/ 를 건너뛴다(--hidden), 설치기·플러그인 생성기는 git ls-files 만 복사해 미스테이징 파일이 빠진다, zsh `$files` 무분할로 git add 실패, bats --jobs 는 GNU parallel 필요, 토큰은 출력 방식이 좌우
 - [cmux 안 claude 래퍼 함정](reference_cmux-claude-shim-traps.md) — cmux 는 PATH 첫 non-shim claude 를 실제로 보고 exec → 래퍼가 cmux shim 으로 되넘기면 무한 루프, 본문의 `exec claude` 류는 재진입 shim 판정, 플래그 수용 실측은 `--version` 말고 `-p ""` (#109)
 - [동봉 네이티브 도구는 Go](feedback_native-helper-go-not-rust.md) — 스킬에 넣어 사용자 머신에서 빌드하는 도구는 Rust 말고 Go 표준 라이브러리로. Rust release 빌드 CPU 부하로 사용자가 되돌림 (#117)
