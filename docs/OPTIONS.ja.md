@@ -88,10 +88,10 @@ git フックは**ハーネスに関係なく常に配線されます**（#21）
 | ハーネス | 実測バージョン | ティア | baseline | full 層で確認できたこと / できていないこと |
 |---|---|---|---|---|
 | Claude Code | 2.1.318 | **full** | 成立 | `.claude/rules/*.md` の `paths:` 条件付きロード、サブエージェント、skills、`settings.json` フック — いずれも[公式ドキュメント](https://code.claude.com/docs/en/memory.md)で確認 |
-| Codex | codex-cli 0.166.0 | **baseline** | 成立 | `AGENTS.md`、インラインのスタック P0、`.agents/skills`、`.env` ゲート、`.codex/agents` サブエージェント（信頼済みプロジェクトのみ）、`.codex/hooks.json` フック（プロジェクトとフック定義の信頼が必要）、cwd 基準のサブディレクトリ `AGENTS.md` を実測。ファイルパス条件付きの指示はない |
+| Codex | codex-cli 0.172.0 | **baseline** | 成立 | `AGENTS.md`、インラインのスタック P0、`.agents/skills`、`.env` ゲート、`.codex/agents` サブエージェント（信頼済みプロジェクトのみ）、`.codex/hooks.json` フック（プロジェクトとフック定義の信頼が必要）、cwd 基準のサブディレクトリ `AGENTS.md` を実測。ファイルパス条件付きの指示はない |
 | Antigravity | agy 1.5.0 | **baseline** | 成立 | headless（`-p`）で `AGENTS.md`、インラインのスタック P0、`.agents/skills`、`.env` ゲート、`.agents/agents` サブエージェント、`.agents/hooks.json` フック（信頼確認なしで実行）を実測。**`.agents/rules` の `trigger: glob` ルールは 1.5.0 では一致するファイルを読んでも読み込まれない**（1.4.2 までは pass、`always_on` は正常、#90）。サブディレクトリの `AGENTS.md` は cwd 基準でのみ読み込まれる |
 
-Codex（codex-cli 0.166.0）と agy（1.5.0）は、各モード成果物の AGENTS.md とインラインのスタック P0 をツール呼び出しなしで自動的に読み込み、`.agents/skills` のリポジトリ skills のみを発見しました。どちらも `.claude/skills` は発見しません。agy 1.2.7 の headless は `AGENTS.md` も `GEMINI.md` も読み込めませんでしたが、1.2.16 で解消されています。モデルがルールを見落としても git フックが staged `.env` を exit 2 でブロックします。
+Codex（codex-cli 0.172.0）と agy（1.5.0）は、各モード成果物の AGENTS.md とインラインのスタック P0 をツール呼び出しなしで自動的に読み込み、`.agents/skills` のリポジトリ skills のみを発見しました。どちらも `.claude/skills` は発見しません。agy 1.2.7 の headless は `AGENTS.md` も `GEMINI.md` も読み込めませんでしたが、1.2.16 で解消されています。モデルがルールを見落としても git フックが staged `.env` を exit 2 でブロックします。
 
 サポート状況の単一の真実の源は [`docs/harness-matrix.json`](harness-matrix.json) です。この表はその manifest と突き合わされ、CI では `scripts/dev/check-harness-matrix.py` が検査します — 判定に根拠がない、またはバージョンが食い違う場合、**ビルドは失敗します**。`full` 等級が 90 日以上再実測されていない場合は週次の `harness-matrix` ワークフローが失敗し、プルリクエストでは期限の 14 日前から警告だけを出します。再実測は `scripts/dev/spike-codex-contract.sh --dynamic` と `scripts/dev/spike-agy-contract.sh --dynamic` で行います。
 

@@ -88,10 +88,10 @@ git 钩子**与 harness 无关，始终接入**（#21）。Claude Code 的 `PreT
 | Harness | 实测版本 | 级别 | baseline | full 层已确认 / 未确认的内容 |
 |---|---|---|---|---|
 | Claude Code | 2.1.318 | **full** | 成立 | `.claude/rules/*.md` 的 `paths:` 条件加载、子代理、skills、`settings.json` 钩子 — 均已对照[官方文档](https://code.claude.com/docs/en/memory.md)确认 |
-| Codex | codex-cli 0.166.0 | **baseline** | 成立 | 已实测 `AGENTS.md`、内联技术栈 P0、`.agents/skills`、`.env` 门禁、`.codex/agents` 子代理（仅受信任项目）、`.codex/hooks.json` 钩子（需项目信任与钩子定义信任）以及按 cwd 加载的子目录 `AGENTS.md`。没有按文件路径的条件指令 |
+| Codex | codex-cli 0.172.0 | **baseline** | 成立 | 已实测 `AGENTS.md`、内联技术栈 P0、`.agents/skills`、`.env` 门禁、`.codex/agents` 子代理（仅受信任项目）、`.codex/hooks.json` 钩子（需项目信任与钩子定义信任）以及按 cwd 加载的子目录 `AGENTS.md`。没有按文件路径的条件指令 |
 | Antigravity | agy 1.5.0 | **baseline** | 成立 | 以 headless（`-p`）实测 `AGENTS.md`、内联技术栈 P0、`.agents/skills`、`.env` 门禁、`.agents/agents` 子代理与 `.agents/hooks.json` 钩子（无信任确认即执行）。**`.agents/rules` 中的 `trigger: glob` 规则在 1.5.0 上即使读取了匹配文件也不会加载**（1.4.2 及以前为 pass，`always_on` 正常，#90）。子目录 `AGENTS.md` 仅按 cwd 加载 |
 
-Codex（codex-cli 0.166.0）与 agy（1.5.0）会在不调用任何工具的情况下自动加载各自模式产物中的 AGENTS.md 与内联技术栈 P0，并且只发现 `.agents/skills` 下的仓库 skills；两者都不会发现 `.claude/skills`。agy 1.2.7 的 headless 模式既不加载 `AGENTS.md` 也不加载 `GEMINI.md`，该问题已在 1.2.16 中解决。即使模型遗漏规则，git 钩子仍会以 exit 2 拦截已暂存的 `.env`。
+Codex（codex-cli 0.172.0）与 agy（1.5.0）会在不调用任何工具的情况下自动加载各自模式产物中的 AGENTS.md 与内联技术栈 P0，并且只发现 `.agents/skills` 下的仓库 skills；两者都不会发现 `.claude/skills`。agy 1.2.7 的 headless 模式既不加载 `AGENTS.md` 也不加载 `GEMINI.md`，该问题已在 1.2.16 中解决。即使模型遗漏规则，git 钩子仍会以 exit 2 拦截已暂存的 `.env`。
 
 支持状态的单一真实来源是 [`docs/harness-matrix.json`](harness-matrix.json)。本表会与该 manifest 对照，并由 CI 中的 `scripts/dev/check-harness-matrix.py` 检查 — 若某项判定缺少证据或版本不一致，**构建将失败**。若某个 `full` 等级超过 90 天未重新实测，每周运行的 `harness-matrix` 工作流会失败；拉取请求只在到期前 14 天起给出警告。重新实测请运行 `scripts/dev/spike-codex-contract.sh --dynamic` 与 `scripts/dev/spike-agy-contract.sh --dynamic`。
 
