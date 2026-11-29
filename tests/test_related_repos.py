@@ -56,6 +56,13 @@ class RelatedReposTest(unittest.TestCase):
         d = self._tmp(f"see [x]({url}) and [y]({url}/tree/main/windows) and https://github.com/old-owner/dotfiles2\n")
         self.assertEqual(run_check(d).returncode, 0)
 
+    def test_agents_yaml_mismatch_is_caught(self):
+        d = self._tmp("ok\n")
+        (d / "AGENTS.yaml").write_text("x-related_repos:\n  repos:\n  - {name: skills, url: 'https://github.com/x/skills'}\n", encoding="utf-8")
+        r = run_check(d)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("AGENTS.yaml", r.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

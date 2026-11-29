@@ -65,6 +65,14 @@ scripts/                사용자용 — install-skills.sh(스킬 전역 설치)
                         (scripts/ 전체가 설치 대상이 아니며 in-place 설치 후 self-clean)
 ```
 
+## 이 레포 메인테이너 규칙 (#197)
+
+루트 `AGENTS.md` 는 설치 때 사용자 프로젝트로 복사되는 **템플릿**이다. 이 레포에서만 통하는 사실은 거기 넣지 않고 여기와 `AGENTS.yaml`(레포 전용, 설치되지 않음)에 둔다. 구성요소·경로·명령이 바뀌면 둘을 함께 고치고 `scripts/check-agents-yaml.sh` 로 검증한다. 날짜·버전 값은 따옴표로 감싼다.
+
+- **스킬 원본은 LeeYudok/skills (#183).** `skills/`·`.claude/agents/yd-*.md`·`presets/skills/personal/.claude/agents/`·`scripts/install-skills.sh`·`tests/test_install_skills.sh` 는 [LeeYudok/skills](https://github.com/LeeYudok/skills) 의 동기화 사본이다. 여기서 고치지 않는다 — skills 리포에서 고치고 머지하면 `Sync skills` 워크플로(매일·수동)가 동기화 PR 을 연다. 로컬에서 바로 맞추려면 `scripts/sync-skills.sh`, 차이만 보려면 `--check`. 받아온 커밋은 `.skills-upstream` 에 남는다.
+- **관련 레포 주소는 `docs/related-repos.json` (#195).** dotfiles·skills 주소를 한 번만 정의한다(`AGENTS.yaml` 의 `x-related_repos` 도 같은 값). 원본을 옮기면 `url` 을 바꾸고 옛 주소를 `previous_urls` 에 넣은 뒤 `python3 scripts/dev/check-related-repos.py` 로 남은 옛 링크를 찾아 고친다. CI(`test.yml`)도 같은 검사를 돌린다.
+- **외부 스킬**은 설치·커밋하지 않는다. 후보는 `skills/EXTERNAL-SKILLS.md`.
+
 ## 주요 패턴
 
 - **P0/P1/P2 우선순위**: `common.md` + `AGENTS.md` 에 정의. P0 = 보안/시크릿/데이터 파괴, 예외 없음.
