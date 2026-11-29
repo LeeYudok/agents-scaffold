@@ -87,7 +87,7 @@ AGENTS.md 로드 항목만 2026-09-21 재측정: `claude 2.1.278` / `codex-cli 0
 
 ## skills CLI (vercel-labs/skills, `npx skills`) — 2026-11-05 실측(1.7.6, #102)
 - 레포 탐색: 루트 SKILL.md·`skills/`·`.agents/skills/`·`.claude/skills/` 등 에이전트별 컨테이너(3단계까지) + `.claude-plugin/marketplace.json`·`plugin.json` 이 선언한 플러그인의 스킬. 같은 이름은 처음 찾은 것 하나만 남는다(이 레포는 `.claude/skills` 24 + 플러그인 `yd-skills-personal` 9 = 33, 중복 0). 그 밖 경로는 루트 `skills.sh.json` 의 `paths`
-- 숨김은 frontmatter `metadata:\n  internal: true` 하나뿐 — `INSTALL_INTERNAL_SKILLS=1` 일 때만 보이고 설치된다. 이 키는 Claude Code 등록을 막지 않는다(2.1.318 `claude -p` 로 확인). 이 레포는 example-skill·review·security-precheck(스캐폴드 에이전트 의존)·개인 9개를 숨겨 기본 21개만 노출(`tests/test_skill_visibility.py`)
+- 숨김은 frontmatter `metadata:\n  internal: true` 하나뿐 — `INSTALL_INTERNAL_SKILLS=1` 일 때만 보이고 설치된다. 이 키는 Claude Code 등록을 막지 않는다(2.1.318 `claude -p` 로 확인). 이 레포는 example-skill·review·dok3-security-precheck(스캐폴드 에이전트 의존)·개인 9개를 숨겨 기본 21개만 노출(`tests/test_skill_visibility.py`)
 - 실측법: 격리 `HOME` 에서 `npx -y skills@<ver> add <로컬 클론> --list`(설치 없음). 에이전트 세션 안에서는 "Agent detected — installing non-interactively" 로 프롬프트 없이 돈다. 로컬 경로는 커밋된 클론을 줘야 실제 GitHub 설치와 같다
 - Antigravity 전역 경로: 1.7.6 은 `~/.gemini/antigravity/skills`(IDE)·`~/.gemini/antigravity-cli/skills`(CLI). `~/.gemini/config/skills` 로 바꾸는 vercel-labs/skills#1483 은 2026-11-05 main·npm 에 없음. 이 레포 `install-skills.sh` 는 `~/.gemini/config/skills`
 

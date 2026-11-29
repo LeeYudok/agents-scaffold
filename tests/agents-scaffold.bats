@@ -331,7 +331,7 @@ EOF
   [ -x "$copy/.claude/scripts/personal-layer.sh" ]   # #92: 레이어 스크립트는 산출물에 남는다
   # #61: in-place install also moves the template's skills to the .agents/skills source
   [ -L "$copy/.claude/skills" ]
-  [ -f "$copy/.agents/skills/review/SKILL.md" ]
+  [ -f "$copy/.agents/skills/dok3-review/SKILL.md" ]
   # #80: the template repo's own memory is removed and the index becomes the install template
   [ "$(find "$copy/.claude/memory" -maxdepth 1 -name '[pfr]*_*.md' | wc -l | tr -d ' ')" -eq 0 ]
   [ ! -e "$copy/.claude/memory/MEMORY.template.md" ]
@@ -403,7 +403,7 @@ EOF
   [ "$status" -eq 0 ]
 
   [ -f "$BATS_TEST_TMPDIR/.claude/skills/dok3-memory-factcheck/SKILL.md" ]
-  [ -f "$BATS_TEST_TMPDIR/.claude/skills/security-precheck/SKILL.md" ]
+  [ -f "$BATS_TEST_TMPDIR/.claude/skills/dok3-security-precheck/SKILL.md" ]
   [ -f "$BATS_TEST_TMPDIR/.claude/skills/dok3-docs-sync/SKILL.md" ]
   [ -f "$BATS_TEST_TMPDIR/.claude/workflows/README.md" ]
   [ -f "$BATS_TEST_TMPDIR/.claude/workflows/rules-audit.js" ]
@@ -449,8 +449,8 @@ EOF
       "$BATS_TEST_TMPDIR/.claude/skills/dok3-memory-factcheck/SKILL.md" >/dev/null || false
   ! diff -q "$REPO_ROOT/.claude/workflows/rules-audit.js" \
       "$BATS_TEST_TMPDIR/.claude/workflows/rules-audit.js" >/dev/null || false
-  ! diff -q "$REPO_ROOT/.claude/skills/grill-me/SKILL.md" \
-      "$BATS_TEST_TMPDIR/.claude/skills/grill-me/SKILL.md" >/dev/null || false
+  ! diff -q "$REPO_ROOT/.claude/skills/dok3-grill-me/SKILL.md" \
+      "$BATS_TEST_TMPDIR/.claude/skills/dok3-grill-me/SKILL.md" >/dev/null || false
   # knowledge_graph.py is a code file — never overlaid (no en counterpart may exist)
   [ ! -f "$REPO_ROOT/presets/lang/en/base/.claude/scripts/knowledge_graph.py" ]
 }
@@ -723,15 +723,15 @@ JSP
   t="$BATS_TEST_TMPDIR/codex"
   mkdir -p "$t"
   git -C "$t" init -q
-  mkdir -p "$t/.agents/skills/status"
-  echo 'user-owned codex skill' > "$t/.agents/skills/status/SKILL.md"
+  mkdir -p "$t/.agents/skills/dok3-status"
+  echo 'user-owned codex skill' > "$t/.agents/skills/dok3-status/SKILL.md"
   run bash "$SCRIPT" "$t" --forge github --stack go --harness codex --name codex-app --yes
   [ "$status" -eq 0 ]
   # kept: shared layers + Codex-native repository skills
   [ -f "$t/AGENTS.md" ]
   [ -f "$t/.claude/rules/go.md" ]
-  [ -f "$t/.agents/skills/review/SKILL.md" ]
-  grep -q 'user-owned codex skill' "$t/.agents/skills/status/SKILL.md"
+  [ -f "$t/.agents/skills/dok3-review/SKILL.md" ]
+  grep -q 'user-owned codex skill' "$t/.agents/skills/dok3-status/SKILL.md"
   [ -f "$t/.claude/hooks/pre-commit.sh" ]
   # dropped: Claude Code-only layers
   # #65: settings.json is the hook adapter source — kept
@@ -742,7 +742,7 @@ JSP
   [ ! -d "$t/.claude/commands" ]
   # #61: .claude/skills is a symlink to the single source .agents/skills — the user-owned skill wins
   [ -L "$t/.claude/skills" ]
-  grep -q 'user-owned codex skill' "$t/.claude/skills/status/SKILL.md"
+  grep -q 'user-owned codex skill' "$t/.claude/skills/dok3-status/SKILL.md"
   [ ! -d "$t/.claude/workflows" ]
   [ ! -e "$t/CLAUDE.md" ]
   [ ! -e "$t/GEMINI.md" ]
@@ -765,7 +765,7 @@ JSP
   run bash "$SCRIPT" "$t" --forge github --stack python --harness agy --name agy-app --yes
   [ "$status" -eq 0 ]
   [ -f "$t/AGENTS.md" ]
-  [ -f "$t/.agents/skills/review/SKILL.md" ]
+  [ -f "$t/.agents/skills/dok3-review/SKILL.md" ]
   [ -f "$t/.claude/rules/python.md" ]
   # #65: settings.json is the hook adapter source — kept
   [ -f "$t/.claude/settings.json" ]
@@ -800,13 +800,13 @@ JSP
   [ "$status" -eq 0 ]
   # re-running the installer keeps the link, makes no backup, and substitutes a base skill
   # it re-adds through the link (find does not follow the link on its own)
-  rm "$t/.agents/skills/review/SKILL.md"
+  rm "$t/.agents/skills/dok3-review/SKILL.md"
   run bash "$SCRIPT" "$t" --forge github --name ssot-app --yes
   [ "$status" -eq 0 ]
   [ -L "$t/.claude/skills" ]
   [ -z "$(ls -d "$t"/.claude/skills.pre-ssot-* 2>/dev/null)" ]
-  [ -f "$t/.agents/skills/review/SKILL.md" ]
-  run grep -l '{{PROJECT_NAME}}' "$t/.agents/skills/review/SKILL.md"
+  [ -f "$t/.agents/skills/dok3-review/SKILL.md" ]
+  run grep -l '{{PROJECT_NAME}}' "$t/.agents/skills/dok3-review/SKILL.md"
   [ "$status" -eq 1 ]
 }
 
@@ -825,8 +825,8 @@ JSP
   run bash .git/hooks/pre-commit
   [ "$status" -eq 0 ]
   # untracked caches in the copy do not block — the gate compares the index, not the working tree
-  mkdir -p .claude/skills/review/__pycache__
-  echo 'x' > .claude/skills/review/__pycache__/m.pyc
+  mkdir -p .claude/skills/dok3-review/__pycache__
+  echo 'x' > .claude/skills/dok3-review/__pycache__/m.pyc
   run bash .git/hooks/pre-commit
   [ "$status" -eq 0 ]
   # a staged drift in the copy blocks
@@ -839,18 +839,18 @@ JSP
 
 @test "pre-existing .claude/skills: unique skills migrate, a conflicting copy is backed up (#61)" {
   t="$BATS_TEST_TMPDIR/premig"
-  mkdir -p "$t/.claude/skills/my-skill" "$t/.claude/skills/status" "$t/.agents/skills/status"
+  mkdir -p "$t/.claude/skills/my-skill" "$t/.claude/skills/dok3-status" "$t/.agents/skills/dok3-status"
   git -C "$t" init -q
   echo 'mine' > "$t/.claude/skills/my-skill/SKILL.md"
-  echo 'claude status' > "$t/.claude/skills/status/SKILL.md"
-  echo 'agents status' > "$t/.agents/skills/status/SKILL.md"
+  echo 'claude status' > "$t/.claude/skills/dok3-status/SKILL.md"
+  echo 'agents status' > "$t/.agents/skills/dok3-status/SKILL.md"
   run bash "$SCRIPT" "$t" --forge github --name premig-app --yes
   [ "$status" -eq 0 ]
   [ -L "$t/.claude/skills" ]
   grep -q 'mine' "$t/.agents/skills/my-skill/SKILL.md"
-  grep -q 'agents status' "$t/.agents/skills/status/SKILL.md"
+  grep -q 'agents status' "$t/.agents/skills/dok3-status/SKILL.md"
   backup="$(ls -d "$t"/.claude/skills.pre-ssot-*)"
-  grep -q 'claude status' "$backup/status/SKILL.md"
+  grep -q 'claude status' "$backup/dok3-status/SKILL.md"
 }
 
 @test "--update migrates a pre-#61 real .claude/skills to .agents/skills + symlink (#61)" {
@@ -932,11 +932,11 @@ JSP
   run bash "$SCRIPT" "$t" --forge github --lang en --name reinstall-app --yes
   [ "$status" -eq 0 ]
   [ -L "$t/.claude/skills" ]
-  echo 'user edit' >> "$t/.agents/skills/review/SKILL.md"
-  # the lang-en overlay ships review/SKILL.md; it must not overwrite the shared source
+  echo 'user edit' >> "$t/.agents/skills/dok3-review/SKILL.md"
+  # the lang-en overlay ships dok3-review/SKILL.md; it must not overwrite the shared source
   run bash "$SCRIPT" "$t" --forge github --lang en --name reinstall-app --yes
   [ "$status" -eq 0 ]
-  grep -q 'user edit' "$t/.agents/skills/review/SKILL.md"
+  grep -q 'user edit' "$t/.agents/skills/dok3-review/SKILL.md"
 }
 
 @test "--update leaves a .claude/skills symlink to elsewhere alone (#61)" {
@@ -1325,8 +1325,8 @@ PY
   run bash "$SCRIPT" "$t" --forge github --harness all --name all-app --yes
   [ "$status" -eq 0 ]
   [ -f "$t/.claude/settings.json" ]
-  [ -f "$t/.claude/skills/review/SKILL.md" ]
-  [ -f "$t/.agents/skills/review/SKILL.md" ]
+  [ -f "$t/.claude/skills/dok3-review/SKILL.md" ]
+  [ -f "$t/.agents/skills/dok3-review/SKILL.md" ]
   [ ! -e "$t/.gemini" ]
   [ -x "$t/.git/hooks/pre-commit" ]
 
@@ -1732,7 +1732,7 @@ PY
 # --- doksam-skills 편입 (#78) ---
 
 DEFAULT_YD="dok3-agents-yaml dok3-blueprint dok3-db dok3-pg dok3-oracle dok3-sqlite dok3-go dok3-react dok3-typescript dok3-frontend-build dok3-mobile-web-planner dok3-nextjs dok3-writer-kr dok3-visual-brief"
-PERSONAL_YD="hugo-tech-blog dok3-agents-mem dok3-claude-auth-sync dok3-git-sync dok3-git-ship dok3-doksam-ui dok3-finguard dok3-sdlc-orchestrator dok3-script-editor dok3-session-recording dok3-naver-blog"
+PERSONAL_YD="dok3-hugo-tech-blog dok3-agents-mem dok3-claude-auth-sync dok3-git-sync dok3-git-ship dok3-doksam-ui dok3-finguard dok3-sdlc-orchestrator dok3-script-editor dok3-session-recording dok3-naver-blog"
 
 @test "default install ships general dok3-* skills and agents, not personal ones (#78)" {
   run "$SCRIPT" "$BATS_TEST_TMPDIR" --yes
@@ -1905,9 +1905,9 @@ personal_repo() {
   mkdir -p "$t"
   run "$SCRIPT" "$t" --lang en --harness all --yes
   [ "$status" -eq 0 ]
-  [ -z "$(find "$t/.agents/skills" -maxdepth 1 -name 'dok3-*' ! -name 'dok3-handoff' ! -name 'dok3-docs-sync' ! -name 'dok3-memory-factcheck' ! -name 'dok3-skill-evolve')" ]
+  [ -z "$(find "$t/.agents/skills" -maxdepth 1 -name 'dok3-*' ! -name 'dok3-handoff' ! -name 'dok3-docs-sync' ! -name 'dok3-memory-factcheck' ! -name 'dok3-skill-evolve' ! -name 'dok3-review' ! -name 'dok3-status' ! -name 'dok3-grill-me' ! -name 'dok3-security-precheck')" ]
   [ -z "$(find "$t/.claude/agents" "$t/.codex/agents" "$t/.agents/agents" -name 'dok3-*')" ]
-  [ -f "$t/.agents/skills/review/SKILL.md" ]
+  [ -f "$t/.agents/skills/dok3-review/SKILL.md" ]
   [[ "$output" == *"Next steps:"* ]]
   run "$SCRIPT" "$t" --update
   [[ "$output" == *"Added: 0"* ]]
@@ -1919,7 +1919,7 @@ personal_repo() {
   t3="$BATS_TEST_TMPDIR/ko-noyd"
   mkdir -p "$t3"
   run "$SCRIPT" "$t3" --no-yd-skills --yes
-  [ -z "$(find "$t3/.agents/skills" -maxdepth 1 -name 'dok3-*' ! -name 'dok3-handoff' ! -name 'dok3-docs-sync' ! -name 'dok3-memory-factcheck' ! -name 'dok3-skill-evolve')" ]
+  [ -z "$(find "$t3/.agents/skills" -maxdepth 1 -name 'dok3-*' ! -name 'dok3-handoff' ! -name 'dok3-docs-sync' ! -name 'dok3-memory-factcheck' ! -name 'dok3-skill-evolve' ! -name 'dok3-review' ! -name 'dok3-status' ! -name 'dok3-grill-me' ! -name 'dok3-security-precheck')" ]
 }
 
 # --- #106: CLI 기본기 ---

@@ -1,5 +1,5 @@
 ---
-name: hugo-tech-blog
+name: dok3-hugo-tech-blog
 description: "Write, expand, validate, and safely publish Korean Hugo technical-course chapters in the dok123 Rocky Linux blog. Use `dok3-writer-kr` for sentence-level Korean style."
 metadata:
   internal: true

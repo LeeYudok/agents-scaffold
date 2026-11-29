@@ -44,7 +44,7 @@ skills/<이름>/
 | 스킬 | 에이전트 | 설명 |
 |---|---|---|
 | `dok3-orchestrator` | — | dok3-orchestrator MCP 로 여러 저장소·여러 에이전트(Pi·Codex·Claude·Hermes·Antigravity)에 걸친 작업을 쪼개 위임하고… |
-| `hugo-tech-blog` | — | Write, expand, validate, and safely publish Korean Hugo technical-course chapters in the d… |
+| `dok3-hugo-tech-blog` | — | Write, expand, validate, and safely publish Korean Hugo technical-course chapters in the d… |
 | `dok3-agents-mem` | — | 에이전트 메모리·전역 지침·설정을 GitLab agents-mem 레포에 백업하고 되돌린다. |
 | `dok3-claude-auth-sync` | — | 한 PC 에서 claude login 으로 다시 인증한 Claude Code 로그인을, 사용자가 등록해 둔 다른 PC·서버에도 똑같이 맞춘다. |
 | `dok3-doksam-ui` | ○ | doksam 프로젝트의 UI 를 만들거나 수정할 때, 사용자가 "ui.doksam.com 참고" / "doksam-ui" / "독삼 표준 UI" 라고 말할 때, … |
@@ -60,11 +60,11 @@ skills/<이름>/
 
 | 스킬 | 에이전트 | 설명 |
 |---|---|---|
-| [grill-me](grill-me/SKILL.md) | — | 사용자가 /grill-me 를 호출하거나 아이디어·기능 요청·스펙을 구현 전에 굽고(grill)·압박 검증하고·심문해 달라고 할 때 사용. |
-| [review](review/SKILL.md) | — | 코드 변경사항 전체 리뷰. |
+| [dok3-grill-me](dok3-grill-me/SKILL.md) | — | 사용자가 /dok3-grill-me 를 호출하거나 아이디어·기능 요청·스펙을 구현 전에 굽고(grill)·압박 검증하고·심문해 달라고 할 때 사용. |
+| [dok3-review](dok3-review/SKILL.md) | — | 코드 변경사항 전체 리뷰. |
 | [search-first](search-first/SKILL.md) | — | 코드를 새로 짜기 전에 기존 솔루션(레포 내부 → 사내 미러 → 패키지 레지스트리 → MCP/스킬 → GitHub)을 먼저 검색하는 워크플로. |
-| [security-precheck](security-precheck/SKILL.md) | — | 외부 보안팀 코드 검사 전 자체 사전점검. |
-| [status](status/SKILL.md) | — | 프로젝트 상태 한눈에 보기. |
+| [dok3-security-precheck](dok3-security-precheck/SKILL.md) | — | 외부 보안팀 코드 검사 전 자체 사전점검. |
+| [dok3-status](dok3-status/SKILL.md) | — | 프로젝트 상태 한눈에 보기. |
 
 ## 작성 규약
 

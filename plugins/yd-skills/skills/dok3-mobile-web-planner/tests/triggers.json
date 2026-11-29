@@ -32,7 +32,7 @@
   {
     "query": "이 기획안 구현 전에 심문해줘",
     "should_trigger": false,
-    "expect": "grill-me"
+    "expect": "dok3-grill-me"
   },
   {
     "query": "React 컴포넌트 만들어줘",

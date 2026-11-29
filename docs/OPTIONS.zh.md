@@ -37,18 +37,18 @@
 
 ## 挑选需求打磨工具
 
-实现之前打磨需求的手段有三种，**性质各不相同，按任务挑选**。内置的只有 `grill-me`，另外两个需单独安装。
+实现之前打磨需求的手段有三种，**性质各不相同，按任务挑选**。内置的只有 `dok3-grill-me`，另外两个需单独安装。
 
-| | `grill-me` | superpowers | Ouroboros |
+| | `dok3-grill-me` | superpowers | Ouroboros |
 |---|---|---|---|
 | **范围** | 仅拷问 | 覆盖整个工作流 | 拷问 → 规格 → 执行 → 评估 循环 |
 | **状态** | 止于对话之内 | 对话 + 文件产物 | 由 MCP 服务器持久管理 |
 | **重量** | 轻 | 中 | 重 — 每个问题都会 fanout 子代理 |
-| **安装** | **内置**（`.claude/skills/grill-me/`） | 插件 [obra/superpowers](https://github.com/obra/superpowers) | 市场 [Q00/ouroboros](https://github.com/Q00/ouroboros)（附带 MCP 服务器） |
+| **安装** | **内置**（`.claude/skills/dok3-grill-me/`） | 插件 [obra/superpowers](https://github.com/obra/superpowers) | 市场 [Q00/ouroboros](https://github.com/Q00/ouroboros)（附带 MCP 服务器） |
 
 **选择标准**
 
-- 方向已定的功能，想找出规格中的漏洞 → **`grill-me`**。无需安装，一轮对话即可。
+- 方向已定的功能，想找出规格中的漏洞 → **`dok3-grill-me`**。无需安装，一轮对话即可。
 - 一张白纸需要发散再收敛，并留下文档产物 → **superpowers 的 `brainstorming`**。
 - 需求模糊的大型工作，需要**先规格化，再以循环方式执行与评估** → **Ouroboros**。会话中断后状态仍在，但 token 成本三者中最高。
 
@@ -122,8 +122,8 @@ Codex（codex-cli 0.172.0）与 agy（1.5.0）会在不调用任何工具的情�
 | `--lang en` | 10 — 工作流技能 | 7 |
 | 加上 `--with-personal-skills` | +12 | +4 |
 
-10 个工作流技能是 `review`、`status`、`search-first`、`security-precheck`、`dok3-docs-sync`、`dok3-handoff`、
-`dok3-memory-factcheck`、`dok3-skill-evolve`、`grill-me` 以及模板 `example-skill`。15 个 `dok3-*` 技能包括从
+10 个工作流技能是 `review`、`status`、`search-first`、`dok3-security-precheck`、`dok3-docs-sync`、`dok3-handoff`、
+`dok3-memory-factcheck`、`dok3-skill-evolve`、`dok3-grill-me` 以及模板 `example-skill`。15 个 `dok3-*` 技能包括从
 [LeeYudok/doksam-skills](https://github.com/LeeYudok/doksam-skills) 迁入的 13 个（DB、Go、React、TypeScript、构建、
 界面设计、韩文写作等）、依赖 CVE 检查 `dok3-cve-check`（#79）和以图为主的审批文档 `dok3-visual-brief`（#153）；它们附带的 13 个代理（`.claude/agents/dok3-*.md`）
 也一并安装（#78）。
@@ -134,7 +134,7 @@ Codex（codex-cli 0.172.0）与 agy（1.5.0）会在不调用任何工具的情�
 | `--no-yd-skills` | 不安装。`--lang en` 的默认行为，因为 `dok3-*` 技能是用韩文写的，没有英文覆盖层（#105） |
 | `--with-personal-skills` | 在技术栈预设之后再合并可选包 `presets/skills/personal/` |
 
-可选包含 12 个技能（`hugo-tech-blog`、`dok3-agents-mem`、`dok3-claude-auth-sync`、`dok3-git-sync`、`dok3-git-ship`、
+可选包含 12 个技能（`dok3-hugo-tech-blog`、`dok3-agents-mem`、`dok3-claude-auth-sync`、`dok3-git-sync`、`dok3-git-ship`、
 `dok3-doksam-ui`、`dok3-finguard`、`dok3-sdlc-orchestrator`、`dok3-orchestrator`、`dok3-script-editor`、`dok3-session-recording`、`dok3-naver-blog`）
 和 4 个代理。它们以特定的 GitLab、主机、ui.doksam.com、FinGuard 和 Hugo 博客为前提，不适用于其他环境。
 

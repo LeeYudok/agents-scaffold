@@ -18,7 +18,7 @@ COMMON = skill_dirs(ROOT, "common")
 EN = ROOT / "presets" / "lang" / "en" / "base" / ".claude" / "skills"
 PERSONAL = skill_dirs(ROOT, "personal")
 # 템플릿, 그리고 code-reviewer·security-audit·sdlc-* 에이전트가 있어야 도는 스킬
-SCAFFOLD_ONLY = {"example-skill", "review", "security-precheck"}
+SCAFFOLD_ONLY = {"example-skill", "dok3-review", "dok3-security-precheck"}
 INTERNAL = re.compile(r"^metadata:\n  internal: true$", re.M)
 
 
@@ -46,7 +46,7 @@ class SkillVisibilityTests(unittest.TestCase):
             if not is_internal(p)
         ]
         self.assertEqual(len(visible), 22, visible)  # workflow 7 + dok3-* 15
-        self.assertEqual(sum(n.startswith("dok3-") and n not in ("dok3-handoff", "dok3-docs-sync", "dok3-memory-factcheck", "dok3-skill-evolve") for n in visible), 15)
+        self.assertEqual(sum(n.startswith("dok3-") and n not in ("dok3-handoff", "dok3-docs-sync", "dok3-memory-factcheck", "dok3-skill-evolve", "dok3-review", "dok3-status", "dok3-grill-me", "dok3-security-precheck") for n in visible), 15)
         for name in visible:
             self.assertNotIn(name, SCAFFOLD_ONLY)
 

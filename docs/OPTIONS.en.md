@@ -39,18 +39,18 @@ files stay forge-neutral ("issue / PR·MR").
 ## Picking a requirements-hardening tool
 
 Three tools harden requirements before implementation, and **they differ enough that you pick per
-task.** Only `grill-me` is bundled; the other two install separately.
+task.** Only `dok3-grill-me` is bundled; the other two install separately.
 
-| | `grill-me` | superpowers | Ouroboros |
+| | `dok3-grill-me` | superpowers | Ouroboros |
 |---|---|---|---|
 | **Scope** | interrogation only | the whole workflow | interrogate → spec → run → evaluate loop |
 | **State** | stays in the conversation | conversation + file artifacts | an MCP server keeps it persistently |
 | **Weight** | light | medium | heavy — fans out a subagent per question |
-| **Install** | **bundled** (`.claude/skills/grill-me/`) | plugin, [obra/superpowers](https://github.com/obra/superpowers) | marketplace, [Q00/ouroboros](https://github.com/Q00/ouroboros) (ships an MCP server) |
+| **Install** | **bundled** (`.claude/skills/dok3-grill-me/`) | plugin, [obra/superpowers](https://github.com/obra/superpowers) | marketplace, [Q00/ouroboros](https://github.com/Q00/ouroboros) (ships an MCP server) |
 
 **How to choose**
 
-- A feature that already has direction, and you want the holes in its spec found → **`grill-me`**.
+- A feature that already has direction, and you want the holes in its spec found → **`dok3-grill-me`**.
   Nothing to install, one conversation and you're done.
 - A blank page you need to diverge and converge on, with a document to keep → **superpowers'
   `brainstorming`**.
@@ -185,8 +185,8 @@ Two further Codex constraints shape the design:
 | `--lang en` | 10 — the workflow skills | 7 |
 | with `--with-personal-skills` | +12 | +4 |
 
-The 10 workflow skills are `review`, `status`, `search-first`, `security-precheck`, `dok3-docs-sync`, `dok3-handoff`,
-`dok3-memory-factcheck`, `dok3-skill-evolve`, `grill-me` and the `example-skill` template. The 15 `dok3-*` skills are the 13 moved
+The 10 workflow skills are `review`, `status`, `search-first`, `dok3-security-precheck`, `dok3-docs-sync`, `dok3-handoff`,
+`dok3-memory-factcheck`, `dok3-skill-evolve`, `dok3-grill-me` and the `example-skill` template. The 15 `dok3-*` skills are the 13 moved
 over from [LeeYudok/doksam-skills](https://github.com/LeeYudok/doksam-skills) (DB, Go, React, TypeScript, builds,
 screen design, Korean writing, ...) plus `dok3-cve-check` for dependency CVE checks (#79) and `dok3-visual-brief` for diagram-first briefs (#153); their 13 agents
 (`.claude/agents/dok3-*.md`) travel with them (#78).
@@ -197,7 +197,7 @@ screen design, Korean writing, ...) plus `dok3-cve-check` for dependency CVE che
 | `--no-yd-skills` | Leave them out. The default for `--lang en`, because the `dok3-*` skills are written in Korean and have no English overlay (#105) |
 | `--with-personal-skills` | Also merge the opt-in bundle `presets/skills/personal/` after the stack presets |
 
-The opt-in bundle is 12 skills (`hugo-tech-blog`, `dok3-agents-mem`, `dok3-claude-auth-sync`, `dok3-git-sync`, `dok3-git-ship`,
+The opt-in bundle is 12 skills (`dok3-hugo-tech-blog`, `dok3-agents-mem`, `dok3-claude-auth-sync`, `dok3-git-sync`, `dok3-git-ship`,
 `dok3-doksam-ui`, `dok3-finguard`, `dok3-sdlc-orchestrator`, `dok3-orchestrator`, `dok3-script-editor`, `dok3-session-recording`, `dok3-naver-blog`) and
 4 agents. They assume a specific GitLab, hosts, ui.doksam.com, FinGuard and a Hugo blog, so they are not meant for other
 environments.
