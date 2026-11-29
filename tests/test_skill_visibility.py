@@ -46,7 +46,7 @@ class SkillVisibilityTests(unittest.TestCase):
             if not is_internal(p)
         ]
         self.assertEqual(len(visible), 22, visible)  # workflow 7 + dok3-* 15
-        self.assertEqual(sum(n.startswith("yd-") for n in visible), 15)
+        self.assertEqual(sum(n.startswith("dok3-") and n not in ("dok3-handoff", "dok3-docs-sync", "dok3-memory-factcheck", "dok3-skill-evolve") for n in visible), 15)
         for name in visible:
             self.assertNotIn(name, SCAFFOLD_ONLY)
 
