@@ -70,8 +70,8 @@
     {
       "id": "codex",
       "name": "Codex",
-      "cli_version": "codex-cli 0.166.0",
-      "last_measured": "2026-11-04",
+      "cli_version": "codex-cli 0.172.0",
+      "last_measured": "2026-11-29",
       "tier": "baseline",
       "trust_model": "project trust required for .codex/ layer (agents·hooks), plus per-hook definition trust",
       "instruction_budget_bytes": 32768,
@@ -115,10 +115,22 @@
         }
       },
       "docs_checked": {
-        "date": "2026-10-14",
-        "latest_version": "codex-cli 0.162.1 (npm 2026-10-09)",
+        "date": "2026-11-29",
+        "latest_version": "codex-cli 0.172.0",
         "source": "openai/codex 소스 rust-v0.162.1 (config schema·agents_md.rs·hooks discovery). developers.openai.com 은 세션 프록시 차단",
         "note": "문서·소스 대조(0.162.1) 후 0.163.0 으로 spike 재실측(2026-10-19, #73) — 판정 전부 동일"
+      },
+      "native_budget_check": {
+        "$comment": "이슈 #86 — 단일 루트 바이트(instruction_budget_bytes) 만으론 누적 예산으로 하위 지침 파일이 부분(partial)으로 잘리는지 잡지 못한다. 네이티브 시작 경로가 읽는 지침 파일의 누적 바이트 합을 실측해 예산과 대조한다. capability 는 모든 하네스 공통이라 여기 전용 필드로 둔다.",
+        "target": "루트 AGENTS.md(+ AGENTS.override.md) + cwd 기준 하위 AGENTS.md — 네이티브 시작 경로 누적 합",
+        "budget_bytes": 32768,
+        "last_measured": "2026-11-29",
+        "measurement": {
+          "file_count": 1,
+          "cumulative_bytes": 9874,
+          "verdict": "full",
+          "note": "spike-codex-contract.sh 정적 측정 (codex-cli 0.172.0, 2026-11-29): 누적 9874B / 32768B — 예산 안, 하위 파일 partial 없음"
+        }
       }
     },
     {
