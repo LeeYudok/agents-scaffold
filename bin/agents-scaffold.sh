@@ -263,14 +263,14 @@ is_repo_private() {
 }
 
 # #81: 스택 프리셋 디렉터리. presets/stacks/<s> 가 없고 옛 레이아웃 presets/<s> 가 있으면(포크가 만든 프리셋)
-#   경고하고 그것을 쓴다. 그룹 디렉터리(forge·lang·skills·stacks)는 스택이 아니다. 없으면 빈 문자열.
+#   경고하고 그것을 쓴다. 그룹 디렉터리(forge·lang·skills·stacks·agents-yaml)는 스택이 아니다. 없으면 빈 문자열.
 stack_dir() {
   local s="$1"
   if [ -d "$SRC/presets/stacks/$s" ]; then
     printf '%s' "$SRC/presets/stacks/$s"
     return 0
   fi
-  case "$s" in forge | lang | skills | stacks) return 0 ;; esac
+  case "$s" in forge | lang | skills | stacks | agents-yaml) return 0 ;; esac
   if [ -d "$SRC/presets/$s/.claude" ]; then
     echo "Warning: presets/$s uses the pre-#81 layout — move it to presets/stacks/$s" >&2
     printf '%s' "$SRC/presets/$s"

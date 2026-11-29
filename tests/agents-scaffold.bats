@@ -1419,7 +1419,7 @@ PY
 @test "stack presets live under presets/stacks; a pre-#81 presets/<stack> still installs with a warning (#81)" {
   # 모든 스택은 presets/stacks/ 아래에 있고, 그룹 디렉터리 밖에 남은 스택이 없다
   for d in "$REPO_ROOT"/presets/*/; do
-    case "$(basename "$d")" in forge|lang|skills|stacks) ;; *) echo "stray preset dir: $d"; return 1 ;; esac
+    case "$(basename "$d")" in forge|lang|skills|stacks|agents-yaml) ;; *) echo "stray preset dir: $d"; return 1 ;; esac
   done
   copy="$BATS_TEST_TMPDIR/repo-copy-oldlayout"
   cp -R "$REPO_ROOT" "$copy"
