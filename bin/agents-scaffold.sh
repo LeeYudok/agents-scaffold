@@ -843,11 +843,11 @@ run_update() {
   fi
   # #65: 훅 어댑터도 같은 규칙(생성 표시 = 어댑터 경로 문자열)
   if [ "$HARNESS" = "agy" ] || [ "$HARNESS" = "all" ] \
-    || grep -qE "hook-adapter\.py|personal-gate\.sh" "$TARGET/.agents/hooks.json" 2>/dev/null; then
+    || grep -qF "hook-adapter.py" "$TARGET/.agents/hooks.json" 2>/dev/null; then
     emit_hooks agy
   fi
   if [ "$HARNESS" = "codex" ] || [ "$HARNESS" = "all" ] \
-    || grep -qE "hook-adapter\.py|personal-gate\.sh" "$TARGET/.codex/hooks.json" 2>/dev/null; then
+    || grep -qF "hook-adapter.py" "$TARGET/.codex/hooks.json" 2>/dev/null; then
     emit_hooks codex
   fi
 
