@@ -130,7 +130,7 @@ class DocNumbersTest(unittest.TestCase):
 
     def test_stale_cli_version_fails(self):
         replace_once(
-            self.tmp / "README.ko.md", "codex-cli 0.166.0", "codex-cli 0.160.0"
+            self.tmp / "README.ko.md", "codex-cli 0.172.0", "codex-cli 0.160.0"
         )
         result = run_check(self.tmp)
         self.assertEqual(result.returncode, 1)
