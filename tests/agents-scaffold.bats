@@ -2041,3 +2041,59 @@ PY_STATE
   run bash "$SCRIPT" "$BATS_TEST_TMPDIR" --force --yes
   [ "$status" -eq 1 ]
 }
+
+# --- #199: AGENTS.yaml + scripts/check-agents-yaml.sh ---
+
+@test "fresh install ships AGENTS.yaml with the project name and the verbatim validator (#199)" {
+  run bash "$SCRIPT" "$BATS_TEST_TMPDIR" --name yaml-demo --yes
+  [ "$status" -eq 0 ]
+  grep -q "^  name: 'yaml-demo'$" "$BATS_TEST_TMPDIR/AGENTS.yaml"
+  ! grep -q '{{' "$BATS_TEST_TMPDIR/AGENTS.yaml" || false
+  grep -q 'https://github.com/LeeYudok/skills' "$BATS_TEST_TMPDIR/AGENTS.yaml"
+  [ -x "$BATS_TEST_TMPDIR/scripts/check-agents-yaml.sh" ]
+  cmp -s "$BATS_TEST_TMPDIR/scripts/check-agents-yaml.sh" \
+    "$REPO_ROOT/skills/yd-skills/skills/yd-agents-yaml/scripts/check-agents-yaml.sh"
+  grep -q 'AGENTS.yaml' "$BATS_TEST_TMPDIR/AGENTS.md"
+  if ! python3 -c 'import yaml' 2>/dev/null; then skip "PyYAML not installed"; fi
+  run "$BATS_TEST_TMPDIR/scripts/check-agents-yaml.sh"
+  [ "$status" -eq 0 ]
+}
+
+@test "en install ships the English AGENTS.yaml and it passes the validator (#199)" {
+  run bash "$SCRIPT" "$BATS_TEST_TMPDIR" --lang en --yes
+  [ "$status" -eq 0 ]
+  grep -q 'Agent instructions' "$BATS_TEST_TMPDIR/AGENTS.yaml"
+  grep -q 'AGENTS.yaml' "$BATS_TEST_TMPDIR/AGENTS.md"
+  if ! python3 -c 'import yaml' 2>/dev/null; then skip "PyYAML not installed"; fi
+  run "$BATS_TEST_TMPDIR/scripts/check-agents-yaml.sh"
+  [ "$status" -eq 0 ]
+}
+
+@test "existing AGENTS.yaml is kept by install and --update; missing validator is re-added (#199)" {
+  printf 'schema_version: %s\n# mine\n' "'1.0'" > "$BATS_TEST_TMPDIR/AGENTS.yaml"
+  cp "$BATS_TEST_TMPDIR/AGENTS.yaml" "$BATS_TEST_TMPDIR/expected.yaml"
+  run bash "$SCRIPT" "$BATS_TEST_TMPDIR" --yes
+  [ "$status" -eq 0 ]
+  cmp -s "$BATS_TEST_TMPDIR/AGENTS.yaml" "$BATS_TEST_TMPDIR/expected.yaml"
+  rm "$BATS_TEST_TMPDIR/scripts/check-agents-yaml.sh"
+  run bash "$SCRIPT" "$BATS_TEST_TMPDIR" --update --yes
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"+ scripts/check-agents-yaml.sh"* ]]
+  [ -x "$BATS_TEST_TMPDIR/scripts/check-agents-yaml.sh" ]
+  cmp -s "$BATS_TEST_TMPDIR/AGENTS.yaml" "$BATS_TEST_TMPDIR/expected.yaml"
+  [ ! -e "$BATS_TEST_TMPDIR/AGENTS.yaml.new" ]
+}
+
+@test "in-place install replaces the scaffold's own AGENTS.yaml with the template (#199)" {
+  copy="$BATS_TEST_TMPDIR/repo-copy"
+  cp -R "$REPO_ROOT" "$copy"
+  run "$copy/bin/agents-scaffold.sh" "$copy" --name inplace-demo --yes
+  [ "$status" -eq 0 ]
+  grep -q "^  name: 'inplace-demo'$" "$copy/AGENTS.yaml"
+  ! grep -q 'x-related_repos' "$copy/AGENTS.yaml" || false
+  [ -x "$copy/scripts/check-agents-yaml.sh" ]
+  [ "$(find "$copy/scripts" -type f | wc -l | tr -d ' ')" -eq 1 ]
+  if ! python3 -c 'import yaml' 2>/dev/null; then skip "PyYAML not installed"; fi
+  run "$copy/scripts/check-agents-yaml.sh"
+  [ "$status" -eq 0 ]
+}

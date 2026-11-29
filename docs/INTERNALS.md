@@ -51,10 +51,13 @@
   settings.json         hooks 와이어링 + deny 기본값
   .scaffold.json        설치 선택 기록(forge·스택·언어·하네스·스킬 묶음) — --update / --uninstall / --dry-run 이 읽는다 (#104)
 AGENTS.md               프로젝트 브레인 — 규칙 SSOT (P0/P1/P2 + 워크플로)
+AGENTS.yaml             기계 판독용 짝 — 설치 때 presets/agents-yaml/ 템플릿에서 생성, 있으면 보존 (#199)
+scripts/check-agents-yaml.sh  AGENTS.yaml 검증기 — yd-agents-yaml 스킬 사본 그대로 설치 (#199)
 presets/                프리셋 조각 (복사 덮어쓰기 방식, #81 에서 종류별로 묶음)
   stacks/<stack>/       스택별 조각 (rules + pre-commit.partial.sh + AGENTS.partial.md) — nextjs·bun·ops 등
   forge/github/         GitHub forge — gh, PR, `Closes #N` 자동 클로즈
   forge/gitlab/         GitLab forge — glab, MR, `Closes #N` 자동 클로즈(머지 후 확인)
+  agents-yaml/          설치용 AGENTS.yaml 템플릿(AGENTS.yaml 한국어·AGENTS.en.yaml 영어, 키 동일) (#199)
   lang/en/              영어 오버레이 (base/·forge/<forge>/·stacks/<stack>/) — 아래 `--lang` 참조
   skills/personal/      옵트인 스킬 12개·에이전트 4개 — `--with-personal-skills` 때만 머지 (#78)
 bin/                    agents-scaffold.sh 부트스트랩 스크립트
@@ -67,7 +70,7 @@ scripts/                사용자용 — install-skills.sh(스킬 전역 설치)
 
 ## 이 레포 메인테이너 규칙 (#197)
 
-루트 `AGENTS.md` 는 설치 때 사용자 프로젝트로 복사되는 **템플릿**이다. 이 레포에서만 통하는 사실은 거기 넣지 않고 여기와 `AGENTS.yaml`(레포 전용, 설치되지 않음)에 둔다. 구성요소·경로·명령이 바뀌면 둘을 함께 고치고 `scripts/check-agents-yaml.sh` 로 검증한다. 날짜·버전 값은 따옴표로 감싼다.
+루트 `AGENTS.md` 는 설치 때 사용자 프로젝트로 복사되는 **템플릿**이다. 이 레포에서만 통하는 사실은 거기 넣지 않고 여기와 `AGENTS.yaml`(레포 전용, 설치되지 않음 — 타깃에는 `presets/agents-yaml/` 템플릿과 검증기가 대신 깔리고, in-place 설치는 이 파일을 템플릿으로 바꾼다, #199)에 둔다. 구성요소·경로·명령이 바뀌면 둘을 함께 고치고 `scripts/check-agents-yaml.sh` 로 검증한다. 날짜·버전 값은 따옴표로 감싼다.
 
 - **스킬 원본은 LeeYudok/skills (#183).** `skills/`·`.claude/agents/yd-*.md`·`presets/skills/personal/.claude/agents/`·`scripts/install-skills.sh`·`tests/test_install_skills.sh` 는 [LeeYudok/skills](https://github.com/LeeYudok/skills) 의 동기화 사본이다. 여기서 고치지 않는다 — skills 리포에서 고치고 머지하면 `Sync skills` 워크플로(매일·수동)가 동기화 PR 을 연다. 로컬에서 바로 맞추려면 `scripts/sync-skills.sh`, 차이만 보려면 `--check`. 받아온 커밋은 `.skills-upstream` 에 남는다.
 - **관련 레포 주소는 `docs/related-repos.json` (#195).** dotfiles·skills 주소를 한 번만 정의한다(`AGENTS.yaml` 의 `x-related_repos` 도 같은 값). 원본을 옮기면 `url` 을 바꾸고 옛 주소를 `previous_urls` 에 넣은 뒤 `python3 scripts/dev/check-related-repos.py` 로 남은 옛 링크를 찾아 고친다. CI(`test.yml`)도 같은 검사를 돌린다.

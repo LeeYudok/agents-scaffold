@@ -771,8 +771,9 @@ run_update() {
     f="$STAGE/$rel"
     case "$rel" in
       "$STATE_REL") continue ;;
-      .claude/memory/MEMORY.md)
+      .claude/memory/MEMORY.md | AGENTS.yaml)
         # #80: 메모리 인덱스는 사용자 소유 — 없을 때만 템플릿을 넣고, 있으면 .new 도 만들지 않는다
+        # #199: AGENTS.yaml 도 프로젝트가 채우는 파일이라 같은 규칙
         if [ -f "$TARGET/$rel" ]; then continue; fi ;;
       .agents/skills/*)
         if [ "$ssot" -eq 0 ]; then rel=".claude/skills/${rel#.agents/skills/}"; fi ;;
@@ -800,7 +801,7 @@ run_update() {
       fi
       updated+=("$rel")
     fi
-  done < <(stage_files .claude .agents/skills AGENTS.md)
+  done < <(stage_files .claude .agents/skills AGENTS.md AGENTS.yaml scripts/check-agents-yaml.sh)
 
   if [ "$DRY_RUN" -eq 1 ]; then
     echo "== --update --dry-run: nothing was changed ==" >&2
@@ -892,7 +893,7 @@ run_uninstall() {
     case "$rel" in "$STATE_REL" | .claude/memory/*) continue ;; esac
     [ -f "$TARGET/$rel" ] || continue
     if cmp -s "$STAGE/$rel" "$TARGET/$rel"; then remove+=("$rel"); else keep+=("$rel"); fi
-  done < <(stage_files .claude .agents .codex AGENTS.md)
+  done < <(stage_files .claude .agents .codex AGENTS.md AGENTS.yaml scripts/check-agents-yaml.sh)
 
   echo "Will remove ${#remove[@]} unmodified scaffold file(s); will keep ${#keep[@]} file(s) you changed." >&2
   if [ "$DRY_RUN" -eq 1 ]; then
@@ -926,6 +927,7 @@ run_uninstall() {
   for d in .claude .agents .codex; do
     if [ -d "$TARGET/$d" ]; then find "$TARGET/$d" -depth -type d -empty -exec rmdir {} \; 2>/dev/null || true; fi
   done
+  rmdir "$TARGET/scripts" 2>/dev/null || true
 
   echo "== --uninstall summary ==" >&2
   echo "Removed: ${#remove[@]}" >&2
@@ -1015,7 +1017,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
     else
       dry_over+=("$rel")
     fi
-  done < <(stage_files .claude .agents .codex AGENTS.md)
+  done < <(stage_files .claude .agents .codex AGENTS.md AGENTS.yaml scripts/check-agents-yaml.sh)
   echo "== --dry-run: target=$TARGET forge=$FORGE stacks=[${STACKS:-none}] lang=$LANG_OPT harness=$HARNESS — nothing was changed ==" >&2
   echo "Would add: $dry_add file(s)" >&2
   echo "Already identical: $dry_same file(s)" >&2
@@ -1290,6 +1292,30 @@ if [ "$STAGE_MODE" != "1" ]; then
   wire_git_hook
 fi
 
+# 4.9) #199: AGENTS.yaml(기계 판독용 짝) + 검증기 scripts/check-agents-yaml.sh.
+#   이미 있는 AGENTS.yaml 은 프로젝트 소유라 덮어쓰지 않는다. in-place 면 이 레포 자신의 AGENTS.yaml(#197)을 템플릿으로 바꾼다.
+#   검증기는 yd-agents-yaml 스킬 사본을 그대로 쓴다(수정 금지) — 이미 있으면 보존, 갱신은 --update 소관.
+#   in-place 는 self-clean 이 scripts/·skills/ 를 지우므로 검증기를 임시로 빼 두었다가 그 뒤에 넣는다.
+VALIDATOR_STASH=""
+install_agents_yaml() {
+  local tpl="$SRC/presets/agents-yaml/AGENTS.yaml"
+  if [ "$LANG_OPT" = "en" ]; then tpl="$SRC/presets/agents-yaml/AGENTS.en.yaml"; fi
+  local validator="$SRC/skills/yd-skills/skills/yd-agents-yaml/scripts/check-agents-yaml.sh"
+  if [ -f "$tpl" ] && { [ "$INPLACE" -eq 1 ] || [ ! -e "$TARGET/AGENTS.yaml" ]; }; then
+    LC_ALL=C sed -e "s/{{PROJECT_NAME}}/$NAME_SED/g" -e "s/{{TODAY}}/$(date +%Y-%m-%d)/g" "$tpl" > "$TARGET/AGENTS.yaml"
+  fi
+  [ -f "$validator" ] || return 0
+  if [ "$INPLACE" -eq 1 ]; then
+    VALIDATOR_STASH="$(mktemp)"
+    cp "$validator" "$VALIDATOR_STASH"
+  elif [ ! -e "$TARGET/scripts/check-agents-yaml.sh" ]; then
+    mkdir -p "$TARGET/scripts"
+    cp "$validator" "$TARGET/scripts/check-agents-yaml.sh"
+    chmod +x "$TARGET/scripts/check-agents-yaml.sh"
+  fi
+}
+install_agents_yaml
+
 # 5) in-place self-clean (템플릿 흔적 제거)
 if [ "$INPLACE" -eq 1 ]; then
   echo "== self-clean: removing bin/ presets/ scripts/ skills/ harnesses/ .claude-plugin/ docs/superpowers/ docs/harness-matrix.json AGENTS.LEEYUDOK.md ==" >&2
@@ -1301,7 +1327,14 @@ if [ "$INPLACE" -eq 1 ]; then
   # AGENTS.LEEYUDOK.md 는 메인테이너 개인 레이어(#92) — 사용자 프로젝트에 남기지 않는다.
   # 사용자 자신의 AGENTS.<NAME>.md 는 템플릿에 없으므로 건드리지 않는다.
   rm -f "$TARGET/AGENTS.LEEYUDOK.md"
+  # #199: 지운 scripts/ 자리에 설치용 검증기만 되돌린다
+  if [ -n "$VALIDATOR_STASH" ]; then
+    mkdir -p "$TARGET/scripts"
+    mv -f "$VALIDATOR_STASH" "$TARGET/scripts/check-agents-yaml.sh"
+    chmod 755 "$TARGET/scripts/check-agents-yaml.sh"
+  fi
 fi
+
 
 write_state
 
@@ -1332,6 +1365,6 @@ Next steps:
   1. Fill in the empty sections of AGENTS.md (project overview, stack, commands).
   2. Check the gate: echo X=1 > .env && git add -f .env && git commit -m test   -> must print "Blocked"
      (then: git rm --cached -q .env && rm .env)
-  3. Commit the result: git add AGENTS.md .claude .agents .gitattributes && git commit -m "chore: add agents-scaffold"
+  3. Commit the result: git add AGENTS.md AGENTS.yaml scripts/check-agents-yaml.sh .claude .agents .gitattributes && git commit -m "chore: add agents-scaffold"
 Later: --update refreshes it, --uninstall removes it, --dry-run previews either.
 DONE

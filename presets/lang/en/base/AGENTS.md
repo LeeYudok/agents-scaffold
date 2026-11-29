@@ -4,6 +4,8 @@ This file is the **single source of truth (SSOT)** that AI agents (Claude Code, 
 follow when working in this repository. It is the project brain. No separate `CLAUDE.md`/`GEMINI.md` pointer files are shipped —
 Claude Code (v2.1.277+), Codex and Antigravity (agy) all read this file natively.
 
+**Machine-readable facts live in [`AGENTS.yaml`](AGENTS.yaml)** — the component graph (`nodes`/`edges`), `commands`, `secret_files` (paths and key names only), `policies`, `known_issues` and so on. Read it before you start, and update it **together with** this file whenever components, paths, commands or environment variables change. If the two disagree, check the actual code and filesystem and fix both. Validate with `scripts/check-agents-yaml.sh` after editing. Always quote date and version values.
+
 This file must be **self-contained** — the P0/P1 tiers below are readable here without loading any
 other file. The only `@` import allowed here is the memory index (see "Memory path override" below):
 harnesses that expand imports auto-load the index, and the rest read it as a path pointer.
