@@ -1,0 +1,43 @@
+{
+  "agents-scaffold": {
+    "PostToolUse": [
+      {
+        "matcher": "replace_file_content|multi_replace_file_content|sed_file|write_to_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel 2>/dev/null || echo ..)/.claude/hooks/hook-adapter.py\" run agy PostToolUse 'Edit|Write' '${CLAUDE_PROJECT_DIR}/.claude/hooks/post-edit-format.sh'",
+            "timeout": 20
+          }
+        ]
+      },
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel 2>/dev/null || echo ..)/.claude/hooks/hook-adapter.py\" run agy PostToolUse 'Bash' '${CLAUDE_PROJECT_DIR}/.claude/hooks/post-test-notify.sh'",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "run_command|replace_file_content|multi_replace_file_content|sed_file|write_to_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel 2>/dev/null || echo ..)/.claude/hooks/hook-adapter.py\" run agy PostToolUse 'Bash|Edit|Write' '${CLAUDE_PROJECT_DIR}/.claude/hooks/observe-lite.sh'",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 \"$(git rev-parse --show-toplevel 2>/dev/null || echo ..)/.claude/hooks/hook-adapter.py\" run agy Stop '' '${CLAUDE_PROJECT_DIR}/.claude/hooks/stop-memory-remind.sh'",
+        "timeout": 15
+      }
+    ]
+  }
+}
