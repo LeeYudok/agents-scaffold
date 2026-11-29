@@ -429,14 +429,14 @@ EOF
   mkdir -p "$t"
   run bash "$SCRIPT" "$t" --forge github --name ds-ko --yes
   [ "$status" -eq 0 ]
-  grep -q '^name: docs-sync$' "$t/.claude/skills/dok3-docs-sync/SKILL.md"
+  grep -q '^name: dok3-docs-sync$' "$t/.claude/skills/dok3-docs-sync/SKILL.md"
   grep -q '다국어' "$t/.claude/skills/dok3-docs-sync/SKILL.md"
 
   t2="$BATS_TEST_TMPDIR/dsen"
   mkdir -p "$t2"
   run bash "$SCRIPT" "$t2" --forge github --lang en --name ds-en --yes
   [ "$status" -eq 0 ]
-  grep -q '^name: docs-sync$' "$t2/.claude/skills/dok3-docs-sync/SKILL.md"
+  grep -q '^name: dok3-docs-sync$' "$t2/.claude/skills/dok3-docs-sync/SKILL.md"
   grep -q 'parallel-language' "$t2/.claude/skills/dok3-docs-sync/SKILL.md"
 }
 
