@@ -9,12 +9,12 @@ name: skills-ts-claims
 on:
   pull_request:
     paths:
-      - "skills/yd-skills/skills/yd-typescript/**"
+      - "skills/yd-typescript/**"
       - ".github/workflows/skills-ts-claims.yml"
   push:
     branches: [main]
     paths:
-      - "skills/yd-skills/skills/yd-typescript/**"
+      - "skills/yd-typescript/**"
       - ".github/workflows/skills-ts-claims.yml"
 
 jobs:
@@ -36,6 +36,6 @@ jobs:
           node --version
           bun --version
           python3 -m unittest discover \
-            -s skills/yd-skills/skills/yd-typescript/tests \
-            -t skills/yd-skills/skills/yd-typescript/tests -v 2>&1 | tee out.txt
+            -s skills/yd-typescript/tests \
+            -t skills/yd-typescript/tests -v 2>&1 | tee out.txt
           ! grep -qi skipped out.txt

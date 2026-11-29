@@ -1,72 +1,108 @@
 #!/usr/bin/env python3
-"""skills/ 단일 원본(SSOT)과 플러그인 디렉터리 계약을 검증한다 (#82, 구조 개편 2/3).
+"""플러그인 사본(plugins/<묶음>/skills/)을 skills.yaml 그룹에서 만들고 드리프트를 검사한다.
 
-스킬 원본은 skills/{core,yd-skills/skills,yd-skills-personal/skills}/ 한 곳뿐이며
-plugins/, .claude/skills/, presets/skills/personal/.claude/skills/ 중복 디렉터리는 두지 않는다.
+스킬 원본은 LeeYudok/skills 의 skills/<이름>/ 이고 이 리포의 skills/ 는 그 동기화 사본이다(#183).
+그룹은 skills.yaml 에 있다(skills#272). 플러그인 매니페스트(plugins/<묶음>/.claude-plugin 등)도
+동기화되고, 플러그인 안의 skills/ 만 이 스크립트가 만든다 — 플러그인 안에는 심링크를 두지 않는다.
+
+  yd-skills          ← common 그룹
+  yd-skills-personal ← personal 그룹
 
 사용:
-  python3 scripts/dev/build-plugins.py --check
-  python3 scripts/dev/build-plugins.py
+  python3 scripts/dev/build-plugins.py --check   # 차이가 있으면 1
+  python3 scripts/dev/build-plugins.py           # 다시 만든다
 """
 
 from __future__ import annotations
 
 import argparse
+import filecmp
+import shutil
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SKILL_ROOTS = (
-    ROOT / "skills" / "core",
-    ROOT / "skills" / "yd-skills" / "skills",
-    ROOT / "skills" / "yd-skills-personal" / "skills",
-)
+PLUGINS = {"yd-skills": "common", "yd-skills-personal": "personal"}
 FORBIDDEN_DUPES = (
-    ROOT / "plugins",
     ROOT / ".claude" / "skills",
     ROOT / "presets" / "skills" / "personal" / ".claude" / "skills",
 )
+IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store", "node_modules")
 
 
-def check() -> list[str]:
-    errors: list[str] = []
-    for dupe in FORBIDDEN_DUPES:
-        if dupe.exists() or dupe.is_symlink():
-            errors.append(f"[DUPLICATE] 중복 디렉터리/링크가 남아 있다: {dupe.relative_to(ROOT)}")
-
-    seen: dict[str, Path] = {}
-    for root in SKILL_ROOTS:
-        if not root.is_dir():
-            errors.append(f"[MISSING] 스킬 루트가 없다: {root.relative_to(ROOT)}")
+def load_groups(path: Path) -> dict[str, list[str]]:
+    groups: dict[str, list[str]] = {}
+    cur = None
+    for ln in path.read_text(encoding="utf-8").splitlines():
+        ln = ln.split("#", 1)[0].rstrip()
+        if not ln:
             continue
-        for skill_md in sorted(root.glob("*/SKILL.md")):
-            name = skill_md.parent.name
-            if name in seen:
-                errors.append(
-                    f"[COLLISION] 스킬 이름 중복 '{name}': {seen[name].relative_to(ROOT)} vs {skill_md.parent.relative_to(ROOT)}"
-                )
-            else:
-                seen[name] = skill_md.parent
+        if not ln.startswith(" ") and ln.endswith(":"):
+            cur = ln[:-1].strip()
+            groups[cur] = []
+        elif ln.lstrip().startswith("- ") and cur:
+            groups[cur].append(ln.lstrip()[2:].strip())
+    return groups
 
-    for plugin in ("yd-skills", "yd-skills-personal"):
-        pdir = ROOT / "skills" / plugin
-        for p in pdir.rglob("*"):
-            if p.is_symlink():
-                errors.append(f"[SYMLINK] 플러그인 안에 심링크 금지: {p.relative_to(ROOT)}")
+
+def build(dest_root: Path, groups: dict[str, list[str]]) -> None:
+    for plugin, group in PLUGINS.items():
+        out = dest_root / plugin / "skills"
+        if out.exists():
+            shutil.rmtree(out)
+        out.mkdir(parents=True)
+        for name in groups.get(group, []):
+            shutil.copytree(ROOT / "skills" / name, out / name, ignore=IGNORE, symlinks=False)
+
+
+def diff_tree(a: Path, b: Path) -> list[str]:
+    cmp = filecmp.dircmp(a, b, ignore=["__pycache__", ".DS_Store", "node_modules"])
+    out = [f"+ {a / n}" for n in cmp.left_only] + [f"- {b / n}" for n in cmp.right_only]
+    out += [f"~ {a / n}" for n in cmp.diff_files]
+    for sub in cmp.common_dirs:
+        out += diff_tree(a / sub, b / sub)
+    return out
+
+
+def check(groups: dict[str, list[str]]) -> list[str]:
+    errors = [f"[DUPLICATE] 중복 디렉터리/링크가 남아 있다: {d.relative_to(ROOT)}"
+              for d in FORBIDDEN_DUPES if d.exists() or d.is_symlink()]
+    folders = {p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")}
+    listed = [n for names in groups.values() for n in names]
+    if set(listed) != folders or len(listed) != len(set(listed)):
+        errors.append(f"[MANIFEST] skills.yaml 과 skills/ 가 다르다: "
+                      f"목록에만 {sorted(set(listed) - folders)}, 폴더에만 {sorted(folders - set(listed))}")
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        build(Path(tmp), groups)
+        for plugin in PLUGINS:
+            want, have = Path(tmp) / plugin / "skills", ROOT / "plugins" / plugin / "skills"
+            if not have.is_dir():
+                errors.append(f"[MISSING] {have.relative_to(ROOT)} 가 없다 — build-plugins.py 를 돌린다")
+                continue
+            for p in have.rglob("*"):
+                if p.is_symlink():
+                    errors.append(f"[SYMLINK] 플러그인 안에 심링크 금지: {p.relative_to(ROOT)}")
+            d = diff_tree(want, have)
+            if d:
+                errors.append(f"[DRIFT] {have.relative_to(ROOT)} 가 원본과 다르다 ({len(d)}건) — build-plugins.py 를 돌린다")
     return errors
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("--check", action="store_true")
-    ap.parse_args(argv)
-    errors = check()
+    args = ap.parse_args(argv)
+    groups = load_groups(ROOT / "skills.yaml")
+    if not args.check:
+        build(ROOT / "plugins", groups)
+    errors = check(groups)
     if errors:
         for e in errors:
             print(e, file=sys.stderr)
         return 1
-    total = sum(len(list(r.glob("*/SKILL.md"))) for r in SKILL_ROOTS if r.is_dir())
-    print(f"OK: skills/ 단일 원본 {total}개 스킬 계약 통과 (중복 0)")
+    total = sum(len(groups.get(g, [])) for g in PLUGINS.values())
+    print(f"OK: 플러그인 사본 {total}개 스킬 (common·personal) 원본과 같음")
     return 0
 
 
