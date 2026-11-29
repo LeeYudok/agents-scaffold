@@ -10,10 +10,13 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CORE = ROOT / "skills" / "core"
-YD = ROOT / "skills" / "yd-skills" / "skills"
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "dev"))
+from skill_groups import skill_dirs  # noqa: E402
+SCAFFOLD = {d.name: d for d in skill_dirs(ROOT, "scaffold", templates=True)}
+COMMON = skill_dirs(ROOT, "common")
 EN = ROOT / "presets" / "lang" / "en" / "base" / ".claude" / "skills"
-PERSONAL = ROOT / "skills" / "yd-skills-personal" / "skills"
+PERSONAL = skill_dirs(ROOT, "personal")
 # 템플릿, 그리고 code-reviewer·security-audit·sdlc-* 에이전트가 있어야 도는 스킬
 SCAFFOLD_ONLY = {"example-skill", "review", "security-precheck"}
 INTERNAL = re.compile(r"^metadata:\n  internal: true$", re.M)
@@ -31,16 +34,15 @@ def is_internal(path: Path) -> bool:
 class SkillVisibilityTests(unittest.TestCase):
     def test_scaffold_only_and_personal_skills_are_internal(self):
         for name in SCAFFOLD_ONLY:
-            self.assertTrue(is_internal(CORE / name / "SKILL.md"), f"core/{name}")
+            self.assertTrue(is_internal(SCAFFOLD[name] / "SKILL.md"), f"scaffold/{name}")
             self.assertTrue(is_internal(EN / name / "SKILL.md"), f"en/{name}")
-        for skill in sorted(PERSONAL.glob("*/SKILL.md")):
+        for skill in (d / "SKILL.md" for d in PERSONAL):
             self.assertTrue(is_internal(skill), skill)
 
     def test_general_skills_stay_visible(self):
         visible = [
             p.parent.name
-            for root in (CORE, YD)
-            for p in sorted(root.glob("*/SKILL.md"))
+            for p in sorted(d / "SKILL.md" for d in [*SCAFFOLD.values(), *COMMON])
             if not is_internal(p)
         ]
         self.assertEqual(len(visible), 22, visible)  # workflow 7 + yd-* 15

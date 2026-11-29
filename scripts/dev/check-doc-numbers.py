@@ -60,11 +60,10 @@ def load_facts(root: Path) -> dict:
     stacks = sorted(
         p.name for p in (root / "presets" / "stacks").iterdir() if p.is_dir()
     )
-    skills = sorted(
-        p.parent.name
-        for r in (root / "skills" / "core", root / "skills" / "yd-skills" / "skills")
-        for p in r.glob("*/SKILL.md")
-    )
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from skill_groups import skill_dirs
+
+    skills = sorted(d.name for d in skill_dirs(root, "scaffold", "common", templates=True))
     yd = [s for s in skills if s.startswith("yd-")]
     matrix = json.loads(
         (root / "docs" / "harness-matrix.json").read_text(encoding="utf-8")
