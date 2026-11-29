@@ -24,3 +24,8 @@ dist/
 
 # 전역 스킬 설치 원천 — scripts/install-skills.sh 가 매번 다시 만든다 (#78)
 .skills-dist/
+
+# 레포 자체의 에이전트 메모리는 개인 정보라 커밋하지 않는다 — 배포용 README·템플릿만 추적 (#207)
+.claude/memory/*
+!.claude/memory/README.md
+!.claude/memory/MEMORY.template.md
