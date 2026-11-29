@@ -242,7 +242,10 @@ substitute_placeholders() {
   for f in "$@"; do
     [ -f "$f" ] || continue
     # #78: dok3-* 스킬(doksam-skills 출신)은 자기 템플릿에 {{PROJECT_NAME}} 자리표시자를 쓴다 — 치환하면 스킬이 깨진다
-    case "$f" in */skills/dok3-*/*) continue ;; esac
+    case "$f" in
+      */skills/dok3-review/* | */skills/dok3-status/* | */skills/dok3-grill-me/* | */skills/dok3-security-precheck/*) ;;  # scaffold 그룹은 치환한다
+      */skills/dok3-*/*) continue ;;
+    esac
     # 바이너리는 건너뜀 — macOS sed 가 illegal byte sequence 로 전체를 죽인다 (#37/#39 일반화)
     LC_ALL=C grep -Iq . "$f" || continue
     # LC_ALL=C: 한국어 베이스(UTF-8 멀티바이트)를 C 로케일 sed 에서도 바이트 단위로 안전 처리
