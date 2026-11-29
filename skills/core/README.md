@@ -56,7 +56,7 @@ doksam-skills 의 `yd-handoff`·`yd-doc-sync`·`yd-memory-factcheck`·`yd-skill-
 **옵트인 12개** — 메인테이너 환경(특정 GitLab·호스트·ui.doksam.com·FinGuard·Hugo 블로그)을 전제한다. 원본은 이 레포의
 `presets/skills/personal/.claude/skills/` 이고, 설치할 때 `--with-personal-skills` 를 줘야 들어간다.
 `yd-sdlc-orchestrator`·`yd-finguard`·`yd-doksam-ui`·`yd-script-editor`(에이전트 동봉), `yd-agents-mem`·
-`yd-git-ship`·`yd-git-sync`·`yd-claude-auth-sync`·`yd-session-recording`·`yd-naver-blog`·`yd-a2a-orchestrator`·`hugo-tech-blog`.
+`yd-git-ship`·`yd-git-sync`·`yd-claude-auth-sync`·`yd-session-recording`·`yd-naver-blog`·`dok3-orchestrator`·`hugo-tech-blog`.
 
 ## 작성 규약
 

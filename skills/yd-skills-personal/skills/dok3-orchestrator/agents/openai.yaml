@@ -1,0 +1,3 @@
+interface:
+  display_name: "Dok3 Orchestrator"
+  short_description: "dok3 MCP로 에이전트에 작업을 위임하고 결과를 검증한다"
