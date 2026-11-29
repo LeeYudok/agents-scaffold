@@ -1,0 +1,19 @@
+{
+  "_comment": "이 레포 밖에 원본이 있는 관련 레포의 단일 정의 (#195). 원본을 옮기면 url 을 새 주소로 바꾸고 옛 주소를 previous_urls 에 넣은 뒤 scripts/dev/check-related-repos.py 로 남은 옛 링크를 찾는다. retired_paths 는 이 레포에서 빼낸 옛 로컬 경로다.",
+  "repos": [
+    {
+      "name": "dotfiles",
+      "url": "https://github.com/LeeYudok/dotfiles",
+      "role": "메인테이너 머신 셸 환경(zsh·starship·statusline·Windows Git)의 원본",
+      "previous_urls": [],
+      "retired_paths": ["dotfiles/"]
+    },
+    {
+      "name": "skills",
+      "url": "https://github.com/LeeYudok/skills",
+      "role": "에이전트 스킬 원본. 이 레포의 skills/ 는 동기화 사본",
+      "previous_urls": [],
+      "retired_paths": []
+    }
+  ]
+}
