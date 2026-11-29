@@ -101,7 +101,7 @@ agents-scaffold/bin/agents-scaffold.sh --uninstall . --dry-run # preview removal
 |---|---|
 | **プロンプトではなく git で強制** | `.git/hooks/pre-commit` が、ステージングされた `.env` をブロックし、選択したスタックのビルド・型・lint チェックを実行します。どの AI ツールを使っても、人が手でコミットしても同じように掛かります。worktree、submodule、`core.hooksPath` を使うリポジトリでもフックを接続します。 |
 | **ソースは 1 つ、エージェントは 3 つ** | `AGENTS.md` が単一の真実の源(SSOT)で、Claude Code・Codex・Antigravity のすべてがネイティブに読みます。スキルは `.agents/skills/` に一度だけ置き、Codex のサブエージェント(`.codex/agents/*.toml`)と Antigravity のルール・サブエージェント・フックは `.claude/` から生成します。 |
-| **想定ではなく実測** | ハーネスに関する主張はすべて [docs/harness-matrix.json](docs/harness-matrix.json) の実測値です。Claude Code 2.1.318 は **full** ティア、Codex(codex-cli 0.166.0)と Antigravity(agy 1.5.0)は **baseline** ティアです。baseline ではゲートと `AGENTS.md` は成立し、paths スコープのルールは届きません。full ティアの実測の有効期限が切れると CI が失敗します。 |
+| **想定ではなく実測** | ハーネスに関する主張はすべて [docs/harness-matrix.json](docs/harness-matrix.json) の実測値です。Claude Code 2.1.318 は **full** ティア、Codex(codex-cli 0.172.0)と Antigravity(agy 1.5.0)は **baseline** ティアです。baseline ではゲートと `AGENTS.md` は成立し、paths スコープのルールは届きません。full ティアの実測の有効期限が切れると CI が失敗します。 |
 | **スタックプリセット 13 種** | Next.js、Spring Boot、Java web(JSP)、Bun、Python、Go、Rust、Ruby on Rails、.NET、PHP Laravel、Android、Flutter、ops — それぞれがルールを追加し、ops 以外は build/lint/test ゲートも追加します。forge は GitHub か GitLab、出力は韓国語か英語。 |
 | **paths スコープのルール** | ルールはエージェントがマッチするファイルを触っている間だけロードされるため、すべての規約を先頭ロードせずコンテキストがスリムに保たれます。 |
 | **すぐ使えるスキル** | 英語インストールにはワークフロースキル 10 個(review、status、handoff、docs-sync、セキュリティ事前点検 など)が入ります。韓国語インストールには `yd-*` 専門スキル 15 個が加わり、合計 25 個です。[スキル](#スキル)を参照。 |

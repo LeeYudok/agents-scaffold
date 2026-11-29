@@ -30,6 +30,35 @@ bash "$REPO_ROOT/bin/agents-scaffold.sh" "$WORK" --forge github --stack python \
 
 # ---- 정적 측정 -------------------------------------------------------------
 agents_bytes=$(wc -c < "$WORK/AGENTS.md" | tr -d ' ')
+# 네이티브 시작 경로가 읽는 지침 파일들의 누적 바이트 합 (#86).
+# Codex 는 루트 AGENTS.md(+ override)와 cwd 기준 하위 AGENTS.md 를 네이티브로 읽는다.
+# 이슈 #86 지적: 단일 루트 바이트만 보면 누적 예산으로 하위 파일이 부분(partial)으로
+# 잘리는지를 잡지 못한다. 그래서 시작 경로 파일의 합을 재고, 지침 예산 상한과 대조한다.
+native_ag_files=0
+native_ag_bytes=0
+# 루트 AGENTS.md(+ AGENTS.override.md)와 하위 AGENTS.md 를 네이티브 시작 경로 후보로 본다.
+for f in "$WORK/AGENTS.md" "$WORK/AGENTS.override.md"; do
+  if [ -f "$f" ]; then
+    native_ag_files=$((native_ag_files + 1))
+    native_ag_bytes=$((native_ag_bytes + $(wc -c < "$f" | tr -d ' ')))
+  fi
+done
+# 하위 AGENTS.md — 스파이크 산출물의 스택 하위 디렉터리(예: src, docs)에 있을 수 있다.
+# 네이티브 시작 경로가 재귀적으로 읽는 하위 지침을 측정한다.
+while IFS= read -r f; do
+  native_ag_files=$((native_ag_files + 1))
+  native_ag_bytes=$((native_ag_bytes + $(wc -c < "$f" | tr -d ' ')))
+done < <(find "$WORK" -mindepth 2 -name 'AGENTS.md' -not -path '*/.git/*' 2>/dev/null)
+# 지침 예산 상한 (Codex instruction budget — 매트릭스 instruction_budget_bytes 와 일치).
+BUDGET_BYTES=32768
+# 누적 합이 상한을 넘으면 시작 경로 파일이 부분(partial)으로 잘릴 수 있다. 넘지 않으면 FULL.
+if [ "$native_ag_bytes" -gt "$BUDGET_BYTES" ]; then
+  native_budget_verdict="partial"
+  native_budget_note="누적 ${native_ag_bytes}B (파일 ${native_ag_files}개) 가 예산 ${BUDGET_BYTES}B 를 넘는다 — 하위 파일이 부분으로 잘릴 수 있음"
+else
+  native_budget_verdict="full"
+  native_budget_note="누적 ${native_ag_bytes}B (파일 ${native_ag_files}개) 가 예산 ${BUDGET_BYTES}B 안이다"
+fi
 has_agents_skills=$([ -d "$WORK/.agents/skills" ] && echo true || echo false)
 has_claude_skills=$([ -d "$WORK/.claude/skills" ] && echo true || echo false)
 has_codex_dir=$([ -d "$WORK/.codex" ] && echo true || echo false)
@@ -249,6 +278,13 @@ cat <<JSON
   "static": {
     "agents_md_bytes": $agents_bytes,
     "agents_md_budget_bytes": 32768,
+    "native_budget": {
+      "file_count": $native_ag_files,
+      "cumulative_bytes": $native_ag_bytes,
+      "budget_bytes": $BUDGET_BYTES,
+      "verdict": "$native_budget_verdict",
+      "note": "$native_budget_note"
+    },
     "has_agents_skills_dir": $has_agents_skills,
     "has_claude_skills_dir": $has_claude_skills,
     "has_codex_dir": $has_codex_dir,
