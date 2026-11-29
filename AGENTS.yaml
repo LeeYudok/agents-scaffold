@@ -40,8 +40,8 @@ nodes:
   path: presets/agents-yaml
 - id: agents-yaml-validator
   type: synced-copy
-  label: '설치되는 scripts/check-agents-yaml.sh 원본 — yd-agents-yaml 스킬 사본, 수정 금지 (#199)'
-  path: skills/yd-agents-yaml/scripts/check-agents-yaml.sh
+  label: '설치되는 scripts/check-agents-yaml.sh 원본 — dok3-agents-yaml 스킬 사본, 수정 금지 (#199)'
+  path: skills/dok3-agents-yaml/scripts/check-agents-yaml.sh
 - id: base-claude
   type: template
   label: '설치되는 .claude/ 기본 트리(에이전트·훅·규칙·메모리 골격)'
@@ -101,7 +101,7 @@ commands:
     build: scripts/dev/build-plugins.py
 
 policies:
-- {id: skills-ssot, rule: 'skills/·.claude/agents/yd-*.md·scripts/install-skills.sh 는 LeeYudok/skills 사본. 원본에서 고치고 Sync skills PR 로 받는다', source: docs/INTERNALS.md}
+- {id: skills-ssot, rule: 'skills/·.claude/agents/dok3-*.md·scripts/install-skills.sh 는 LeeYudok/skills 사본. 원본에서 고치고 Sync skills PR 로 받는다', source: docs/INTERNALS.md}
 - {id: related-repos, rule: '관련 레포 주소는 docs/related-repos.json 한 곳. 옮기면 url 교체+옛 주소를 previous_urls 에, check-related-repos.py 로 남은 링크 정리', source: docs/INTERNALS.md}
 - {id: template-agents-md, rule: '루트 AGENTS.md 는 설치 템플릿. 이 레포 전용 서술을 넣지 않는다', source: docs/INTERNALS.md}
 - {id: installed-agents-yaml, rule: '타깃에 깔리는 AGENTS.yaml 은 presets/agents-yaml/ 템플릿(ko·en 키 동일). 이 파일(루트 AGENTS.yaml)은 설치하지 않는다', source: docs/INTERNALS.md}

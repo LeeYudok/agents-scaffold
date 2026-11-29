@@ -5,7 +5,7 @@ metadata:
   type: reference
 ---
 
-`yd-mobile-web-planner` 산출물(스토리보드 HTML) 렌더 품질을 눈으로 검수할 때 쓰는 로컬 파이프라인 (2026-07-28 실증):
+`dok3-mobile-web-planner` 산출물(스토리보드 HTML) 렌더 품질을 눈으로 검수할 때 쓰는 로컬 파이프라인 (2026-07-28 실증):
 
 1. **서빙**: `mongoose -d <산출물 디렉터리> -l http://0.0.0.0:8899` — claude-in-chrome 확장은 `file://` URL을 거부하고, 확장 자체가 미연결인 경우도 잦다.
 2. **슬라이드 추출**: 전체 문서를 `'<div class="ppt-slide">'` 로 split 해서 head(공통 CSS/mermaid) + 대상 슬라이드 1장만 담은 단독 HTML을 만든다 — 슬라이드별 스크린샷용.

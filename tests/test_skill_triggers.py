@@ -60,18 +60,18 @@ class RunnerTests(unittest.TestCase):
     def test_dry_run_builds_one_case_per_query(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
-            self.assertEqual(runner.main(["--dry-run", "--out", str(out), "--skill", "yd-cve-check"]), 0)
+            self.assertEqual(runner.main(["--dry-run", "--out", str(out), "--skill", "dok3-cve-check"]), 0)
             plugin = out / "plugin"
             cases = sorted(p.name for p in (plugin / "evals").iterdir())
-            self.assertEqual(len(cases), len(runner.load_triggers("yd-cve-check")))
+            self.assertEqual(len(cases), len(runner.load_triggers("dok3-cve-check")))
             # 스킬끼리 경쟁해야 하므로 플러그인에는 노출 스킬이 전부 들어간다
             self.assertEqual(sorted(p.name for p in (plugin / "skills").iterdir()), runner.visible_skills())
             self.assertFalse(list(plugin.rglob("triggers.json")), "질문 자료가 평가 대상에 섞이면 안 된다")
             grader = (plugin / "evals" / cases[0] / "graders" / "trigger.md").read_text(encoding="utf-8")
             self.assertIn("type: tool_used", grader)
             pattern = re.search(r"input_match: '(.*)'", grader).group(1)
-            self.assertRegex('{"skill": "yd-cve-check"}', pattern)
-            self.assertRegex('{"skill":"yd-trigger-eval:yd-cve-check"}', pattern)
+            self.assertRegex('{"skill": "dok3-cve-check"}', pattern)
+            self.assertRegex('{"skill":"yd-trigger-eval:dok3-cve-check"}', pattern)
             self.assertNotRegex('{"skill": "yd-cve-check-extra"}', pattern)
             prompt = (plugin / "evals" / cases[0] / "prompt.md").read_text(encoding="utf-8")
             self.assertIn("allowed_tools: [Skill]", prompt)

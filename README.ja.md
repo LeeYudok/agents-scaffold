@@ -104,10 +104,10 @@ agents-scaffold/bin/agents-scaffold.sh --uninstall . --dry-run # preview removal
 | **想定ではなく実測** | ハーネスに関する主張はすべて [docs/harness-matrix.json](docs/harness-matrix.json) の実測値です。Claude Code 2.1.318 は **full** ティア、Codex(codex-cli 0.172.0)と Antigravity(agy 1.5.0)は **baseline** ティアです。baseline ではゲートと `AGENTS.md` は成立し、paths スコープのルールは届きません。full ティアの実測の有効期限が切れると CI が失敗します。 |
 | **スタックプリセット 13 種** | Next.js、Spring Boot、Java web(JSP)、Bun、Python、Go、Rust、Ruby on Rails、.NET、PHP Laravel、Android、Flutter、ops — それぞれがルールを追加し、ops 以外は build/lint/test ゲートも追加します。forge は GitHub か GitLab、出力は韓国語か英語。 |
 | **paths スコープのルール** | ルールはエージェントがマッチするファイルを触っている間だけロードされるため、すべての規約を先頭ロードせずコンテキストがスリムに保たれます。 |
-| **すぐ使えるスキル** | 英語インストールにはワークフロースキル 10 個(review、status、handoff、docs-sync、セキュリティ事前点検 など)が入ります。韓国語インストールには `yd-*` 専門スキル 15 個が加わり、合計 25 個です。[スキル](#スキル)を参照。 |
+| **すぐ使えるスキル** | 英語インストールにはワークフロースキル 10 個(review、status、handoff、docs-sync、セキュリティ事前点検 など)が入ります。韓国語インストールには `dok3-*` 専門スキル 15 個が加わり、合計 25 個です。[スキル](#スキル)を参照。 |
 | **閉域網と Windows に対応** | オフラインバンドルはネットワークなしでインストールでき、Windows は Git Bash と `.cmd` ランチャーで動きます([docs/OFFLINE_INSTALL.en.md](docs/OFFLINE_INSTALL.en.md))。 |
 | **元に戻せる** | `--dry-run` は書き込む内容を事前に見せ、`--update` はあなたの編集を上書きせず、`--uninstall` は手を付けていないファイルを取り除きます。 |
-| **自己改善** | `skill-evolve` / `agent-evolve` が実際のミスを、それを起こしたスキルやエージェントの「Learned warnings」に変えます。 |
+| **自己改善** | `dok3-skill-evolve` / `agent-evolve` が実際のミスを、それを起こしたスキルやエージェントの「Learned warnings」に変えます。 |
 | **テスト済み** | インストーラーの bats リグレッションテスト 169 個、スキルごとの契約テスト、ドキュメントのリンクチェッカー。すべて CI で実行。 |
 
 ## インストール直後に起きること
@@ -155,10 +155,10 @@ Blocked: a .env-type file is staged. Commit is not allowed.
 
 | インストール | スキル数 | 内容 |
 |---|---|---|
-| `--lang en` | 10 | ワークフロースキル: `review`、`status`、`search-first`、`security-precheck`、`docs-sync`、`handoff`、`memory-factcheck`、`skill-evolve`、`grill-me`、そしてテンプレートの `example-skill` |
-| `--lang ko`(デフォルト) | 26 | 上記 10 個に `yd-*` 専門スキル 15 個: PostgreSQL、Oracle、SQLite、リレーショナル設計、Go、React、TypeScript、Vite/pnpm ビルド、画面設計、韓国語ライティング、図解中心の決裁文書、依存関係の CVE 点検 |
+| `--lang en` | 10 | ワークフロースキル: `review`、`status`、`search-first`、`security-precheck`、`dok3-docs-sync`、`dok3-handoff`、`dok3-memory-factcheck`、`dok3-skill-evolve`、`grill-me`、そしてテンプレートの `example-skill` |
+| `--lang ko`(デフォルト) | 26 | 上記 10 個に `dok3-*` 専門スキル 15 個: PostgreSQL、Oracle、SQLite、リレーショナル設計、Go、React、TypeScript、Vite/pnpm ビルド、画面設計、韓国語ライティング、図解中心の決裁文書、依存関係の CVE 点検 |
 
-`yd-*` スキルは韓国語で書かれているため、英語インストールには入りません。`--with-yd-skills` で英語インストールに追加でき、
+`dok3-*` スキルは韓国語で書かれているため、英語インストールには入りません。`--with-yd-skills` で英語インストールに追加でき、
 `--no-yd-skills` で韓国語インストールから外せます。スキルはスキャフォールドなしでも単独でインストールできます —
 Claude Code / Codex のプラグインとして、または `npx skills add LeeYudok/agents-scaffold` で。
 詳細は [docs/SKILLS.en.md](docs/SKILLS.en.md)(英語)にあります。
@@ -172,7 +172,7 @@ Claude Code / Codex のプラグインとして、または `npx skills add LeeY
 | ルールが強制される場所 | プロンプトの中。モデルは無視できる | そのエージェントのセッション内。フックと権限設定で強制する。セッションの外で作られたコミットは検査されない | `.git/hooks/pre-commit`。どのエージェントにも属さない。人がコミットしても実行される |
 | 迂回できるか | 迂回するものがない | そのランタイムの外で作業すればよい | できる — `git commit --no-verify`。最後の砦は CI に置く。スキャフォールドは CI をインストールしない |
 | 1 つのリポジトリに複数のエージェント | ツールごとに 1 ファイル、手作業で揃える | 多くは 1 ベンダーのみ | 1 つの `AGENTS.md` を 3 つがネイティブに読み、アダプターは生成される。Codex と Antigravity は baseline ティア |
-| インストールしてアップグレードし続けるもの | なし | プラグイン、パッケージ、CLI | 常駐するものはなし。リポジトリにコミットされるファイルはおよそ 60 個(英語)から 190 個(韓国語、`yd-*` スキル込み) |
+| インストールしてアップグレードし続けるもの | なし | プラグイン、パッケージ、CLI | 常駐するものはなし。リポジトリにコミットされるファイルはおよそ 60 個(英語)から 190 個(韓国語、`dok3-*` スキル込み) |
 | 新しいバージョンの取り込み | ファイルを自分で編集する | ベンダーの更新チャネル | `--update`。変更したファイルはそのまま残り、新しい版が `<file>.new` として書き出されるので自分でマージする |
 | オフライン/閉域網インストール | ファイル 1 つなので問題ない | レジストリやマーケットプレイスに届くかどうか次第 | オフラインバンドル |
 

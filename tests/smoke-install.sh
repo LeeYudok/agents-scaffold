@@ -40,7 +40,7 @@ ok "installer exits 0"
 
 # --- 2) 산출물 ---
 for f in AGENTS.md .claude/hooks/pre-commit.sh .claude/rules/python.md .claude/rules/bun.md \
-  .claude/skills/handoff/SKILL.md .git/hooks/pre-commit; do
+  .claude/skills/dok3-handoff/SKILL.md .git/hooks/pre-commit; do
   [ -f "$T/$f" ] || die "installed file exists: $f" "$(ls -la "$T" "$T/.claude" 2>&1)"
 done
 ok "core files installed"

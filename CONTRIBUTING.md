@@ -29,7 +29,7 @@ the section below and the issues labeled
 
    The writing checker uses Go 1.22+ and the standard library only. Its Python entry
    point delegates to the Go binary; set `CHECK_WRITING_BIN` to use an already built binary.
-   Run `gofmt -l .`, `go vet ./...` and `go test ./...` in `.claude/skills/yd-writer-kr/go`
+   Run `gofmt -l .`, `go vet ./...` and `go test ./...` in `.claude/skills/dok3-writer-kr/go`
    when changing the writing checker. Build artifacts belong in the user cache,
    not in the skill or plugin payload.
 
@@ -59,7 +59,7 @@ the section below and the issues labeled
   notes for this repo. They are never installed (#80). Any other repo-only file you add under `.claude/` must be
   registered in `is_repo_private()` in `bin/agents-scaffold.sh`.
 - **Skill plugins** (`plugins/`, `.claude-plugin/marketplace.json`): `plugins/*/skills/` is generated. After changing a
-  `yd-*` skill or handoff/docs-sync/memory-factcheck/skill-evolve, run `python3 scripts/dev/build-plugins.py` and commit
+  `dok3-*` skill or dok3-handoff/dok3-docs-sync/dok3-memory-factcheck/dok3-skill-evolve, run `python3 scripts/dev/build-plugins.py` and commit
   the copies with the change (#82; CI fails on drift).
 - **Maintainer scripts** (`scripts/dev/`): CI and measurement tools. `scripts/` itself holds only user-facing tools.
 - **Skill triggers** (`.claude/skills/<name>/tests/triggers.json`): a new visible skill needs at least three queries that

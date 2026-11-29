@@ -1,5 +1,5 @@
 # doksam-skills 에서 이식 (agents-scaffold #78) — 경로는 skills/ 원본 기준 (#185).
-# yd-go-expert 의 단언을 Go 1.26 툴체인으로 재현한다 (이슈 #201).
+# dok3-go 의 단언을 Go 1.26 툴체인으로 재현한다 (이슈 #201).
 #
 # 기존 test.yml 은 러너 기본 Go 를 쓰므로 1.25+/1.26+ 단언(wg.Go, errors.AsType)은
 # 건너뛰어진다. 이 잡은 Go 를 고정해 깔고, 건너뜀이 하나라도 있으면 실패시킨다 —
@@ -9,12 +9,12 @@ name: skills-go-claims
 on:
   pull_request:
     paths:
-      - "skills/yd-go-expert/**"
+      - "skills/dok3-go/**"
       - ".github/workflows/skills-go-claims.yml"
   push:
     branches: [main]
     paths:
-      - "skills/yd-go-expert/**"
+      - "skills/dok3-go/**"
       - ".github/workflows/skills-go-claims.yml"
 
 jobs:
@@ -30,6 +30,6 @@ jobs:
         run: |
           go version
           python3 -m unittest discover \
-            -s skills/yd-go-expert/tests \
-            -t skills/yd-go-expert/tests -v 2>&1 | tee out.txt
+            -s skills/dok3-go/tests \
+            -t skills/dok3-go/tests -v 2>&1 | tee out.txt
           ! grep -qi skipped out.txt

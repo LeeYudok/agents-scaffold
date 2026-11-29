@@ -1,5 +1,5 @@
 # doksam-skills 에서 이식 (agents-scaffold #78) — 경로는 skills/ 원본 기준 (#185).
-# yd-oracle-expert 의 단언을 실제 Oracle 에서 재현한다.
+# dok3-oracle 의 단언을 실제 Oracle 에서 재현한다.
 #
 # stdlib 전용인 test.yml 에 Oracle 컨테이너를 끌어들이면 스킬 하나 때문에 전체
 # 파이프라인이 이미지 내려받기와 DB 기동 시간에 묶인다. 그래서 잡을 분리했다.
@@ -10,12 +10,12 @@ name: skills-oracle
 on:
   pull_request:
     paths:
-      - "skills/yd-oracle-expert/**"
+      - "skills/dok3-oracle/**"
       - ".github/workflows/skills-oracle.yml"
   push:
     branches: [main]
     paths:
-      - "skills/yd-oracle-expert/**"
+      - "skills/dok3-oracle/**"
       - ".github/workflows/skills-oracle.yml"
 
 jobs:
@@ -46,10 +46,10 @@ jobs:
         env:
           YD_ORACLE_SQLPLUS: docker exec -i ydora-verify sqlplus -S -L system/verify@//localhost/FREEPDB1
         run: |
-          python3 skills/yd-oracle-expert/scripts/verify_oracle_claims.py
+          python3 skills/dok3-oracle/scripts/verify_oracle_claims.py
           python3 -m unittest discover \
-            -s skills/yd-oracle-expert/tests \
-            -t skills/yd-oracle-expert/tests -v 2>&1 | tee test.log
+            -s skills/dok3-oracle/tests \
+            -t skills/dok3-oracle/tests -v 2>&1 | tee test.log
           ! grep -q 'skipped' test.log
       - name: Stop Oracle
         if: always()
