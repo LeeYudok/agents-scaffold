@@ -28,7 +28,7 @@ common:
 # personal — doksam 환경 전용 옵트인(--personal). 짝 에이전트: presets/skills/personal/.claude/agents/<이름>.md
 personal:
   - dok3-orchestrator
-  - hugo-tech-blog
+  - dok3-hugo-tech-blog
   - dok3-agents-mem
   - dok3-claude-auth-sync
   - dok3-doksam-ui
@@ -42,8 +42,8 @@ personal:
 
 # scaffold — agents-scaffold 프로젝트 설치 전용({{PROJECT_NAME}} 치환). 전역 설치하지 않는다
 scaffold:
-  - grill-me
-  - review
+  - dok3-grill-me
+  - dok3-review
   - search-first
-  - security-precheck
-  - status
+  - dok3-security-precheck
+  - dok3-status

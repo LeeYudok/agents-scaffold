@@ -141,9 +141,9 @@ Blocked: a .env-type file is staged. Commit is not allowed.
   P2（推荐）— 在 `AGENTS.md` 中只写一次，凡是工具能强制的地方就强制执行。
 - **Claude Code 权限规则**：生成的 `settings.json` 拒绝读取或编辑 `.env` 文件、`rm -rf` 和 force push，
   并在执行 `git reset --hard` 和 `git push --force-with-lease` 之前先询问。
-- **一键命令**：`/review`（代码评审 + 安全审计）、`/status`、`/knowledge-graph`
+- **一键命令**：`/dok3-review`（代码评审 + 安全审计）、`/dok3-status`、`/knowledge-graph`
   （文档链接检查器）、`/sonar`。
-- **需求打磨，三种方式任选**：内置的 **`grill-me`**，或按场景选用两个外部工具 →
+- **需求打磨，三种方式任选**：内置的 **`dok3-grill-me`**，或按场景选用两个外部工具 →
   [挑选需求打磨工具](docs/OPTIONS.zh.md#挑选需求打磨工具)。
 - **跨会话留存的记忆**：项目经验持续沉淀在 `.claude/memory/` 下，下次会话自动加载，
   并与团队共享。
@@ -153,7 +153,7 @@ Blocked: a .env-type file is staged. Commit is not allowed.
 
 | 安装方式 | 技能数 | 内容 |
 |---|---|---|
-| `--lang en` | 10 | 工作流技能：`review`、`status`、`search-first`、`security-precheck`、`dok3-docs-sync`、`dok3-handoff`、`dok3-memory-factcheck`、`dok3-skill-evolve`、`grill-me`，以及模板 `example-skill` |
+| `--lang en` | 10 | 工作流技能：`review`、`status`、`search-first`、`dok3-security-precheck`、`dok3-docs-sync`、`dok3-handoff`、`dok3-memory-factcheck`、`dok3-skill-evolve`、`dok3-grill-me`，以及模板 `example-skill` |
 | `--lang ko`（默认） | 26 | 上述 10 个加上 15 个 `dok3-*` 专家技能：PostgreSQL、Oracle、SQLite、关系型设计、Go、React、TypeScript、Vite/pnpm 构建、界面设计、韩文写作、以图为主的审批文档、依赖 CVE 检查 |
 
 `dok3-*` 技能是用韩文写的，所以英文安装不包含它们。`--with-yd-skills` 可以把它们加进英文安装，

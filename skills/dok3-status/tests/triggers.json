@@ -27,7 +27,7 @@
   {
     "query": "이 PR 리뷰해줘",
     "should_trigger": false,
-    "expect": "review"
+    "expect": "dok3-review"
   },
   {
     "query": "청사진으로 구현 현황표 만들어줘",

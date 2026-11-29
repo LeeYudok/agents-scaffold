@@ -37,18 +37,18 @@
 
 ## 要件を鍛えるツールの選び方
 
-実装前に要件を鍛える手段は 3 つあり、**性格が異なるのでタスクごとに選びます**。同梱されるのは `grill-me` だけで、残る 2 つは別途インストールします。
+実装前に要件を鍛える手段は 3 つあり、**性格が異なるのでタスクごとに選びます**。同梱されるのは `dok3-grill-me` だけで、残る 2 つは別途インストールします。
 
-| | `grill-me` | superpowers | Ouroboros |
+| | `dok3-grill-me` | superpowers | Ouroboros |
 |---|---|---|---|
 | **範囲** | 尋問のみ | ワークフロー全般 | 尋問 → 仕様 → 実行 → 評価のループ |
 | **状態** | 会話の中で完結 | 会話 + ファイル成果物 | MCP サーバーが永続管理 |
 | **重さ** | 軽い | 中 | 重い — 質問ごとにサブエージェントを fanout |
-| **導入** | **同梱**(`.claude/skills/grill-me/`) | プラグイン [obra/superpowers](https://github.com/obra/superpowers) | マーケットプレイス [Q00/ouroboros](https://github.com/Q00/ouroboros)(MCP サーバー同梱) |
+| **導入** | **同梱**(`.claude/skills/dok3-grill-me/`) | プラグイン [obra/superpowers](https://github.com/obra/superpowers) | マーケットプレイス [Q00/ouroboros](https://github.com/Q00/ouroboros)(MCP サーバー同梱) |
 
 **選ぶ基準**
 
-- 方向性が決まった機能の仕様に穴がないか調べたい → **`grill-me`**。インストール不要、会話 1 回で終わります。
+- 方向性が決まった機能の仕様に穴がないか調べたい → **`dok3-grill-me`**。インストール不要、会話 1 回で終わります。
 - 白紙のアイデアを発散・収束させ、成果物(ドキュメント)も残したい → **superpowers の `brainstorming`**。
 - 要件が曖昧な大きめの作業を**仕様化し、実行と評価までループで回したい** → **Ouroboros**。セッションが切れても状態は残りますが、トークンコストは 3 つの中で最大です。
 
@@ -122,8 +122,8 @@ Codex 側の制約がもう 2 点、設計に効いてきます。
 | `--lang en` | 10 — ワークフロースキル | 7 |
 | `--with-personal-skills` を追加 | +12 | +4 |
 
-ワークフロースキル 10 個は `review`・`status`・`search-first`・`security-precheck`・`dok3-docs-sync`・`dok3-handoff`・
-`dok3-memory-factcheck`・`dok3-skill-evolve`・`grill-me` と、テンプレートの `example-skill` です。`dok3-*` 15 個は
+ワークフロースキル 10 個は `review`・`status`・`search-first`・`dok3-security-precheck`・`dok3-docs-sync`・`dok3-handoff`・
+`dok3-memory-factcheck`・`dok3-skill-evolve`・`dok3-grill-me` と、テンプレートの `example-skill` です。`dok3-*` 15 個は
 [LeeYudok/doksam-skills](https://github.com/LeeYudok/doksam-skills) から移した 13 個(DB・Go・React・TypeScript・ビルド・
 画面設計・韓国語ライティングなど)と、依存関係の CVE 点検 `dok3-cve-check`(#79)、図解中心の決裁文書 `dok3-visual-brief`(#153)です。付属するエージェント 13 個
 (`.claude/agents/dok3-*.md`)も一緒にインストールされます(#78)。
@@ -134,7 +134,7 @@ Codex 側の制約がもう 2 点、設計に効いてきます。
 | `--no-yd-skills` | 入れない。`--lang en` のデフォルト。`dok3-*` スキルは韓国語で書かれており、英語オーバーレイがないため(#105) |
 | `--with-personal-skills` | オプトインバンドル `presets/skills/personal/` もスタックプリセットの後にマージする |
 
-オプトインバンドルはスキル 12 個(`hugo-tech-blog`・`dok3-agents-mem`・`dok3-claude-auth-sync`・`dok3-git-sync`・`dok3-git-ship`・
+オプトインバンドルはスキル 12 個(`dok3-hugo-tech-blog`・`dok3-agents-mem`・`dok3-claude-auth-sync`・`dok3-git-sync`・`dok3-git-ship`・
 `dok3-doksam-ui`・`dok3-finguard`・`dok3-sdlc-orchestrator`・`dok3-orchestrator`・`dok3-script-editor`・`dok3-session-recording`・`dok3-naver-blog`)と
 エージェント 4 個です。特定の GitLab・ホスト・ui.doksam.com・FinGuard・Hugo ブログを前提とするため、他の環境向けではありません。
 

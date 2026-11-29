@@ -42,15 +42,15 @@ curl -fsSL https://raw.githubusercontent.com/leeyudok/agents-scaffold/main/bin/a
 
 Installed by both `--lang en` and `--lang ko`. The tenth skill, `example-skill`, is a template to copy.
 
-- [review](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/review): code review of the full change set — code-reviewer then security-audit agents
-- [status](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/status): one-shot project status — git, build, tests, issues, branches
+- [dok3-review](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-review): code review of the full change set — code-reviewer then security-audit agents
+- [dok3-status](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-status): one-shot project status — git, build, tests, issues, branches
 - [search-first](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/search-first): search existing solutions (repo, mirrors, registries, MCP/skills, GitHub) before writing new code
-- [security-precheck](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/security-precheck): self-check before an external security audit, split findings into issues and fix in parallel
+- [dok3-security-precheck](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-security-precheck): self-check before an external security audit, split findings into issues and fix in parallel
 - [dok3-docs-sync](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-docs-sync): find and fix docs that drifted from code, config and paths, multilingual pairs together
 - [dok3-handoff](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-handoff): end a session and hand it to the next one through a tracker issue (or HANDOFF.md without a forge)
 - [dok3-memory-factcheck](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-memory-factcheck): audit agent memory against code, DB, issues and files; correct stale entries
 - [dok3-skill-evolve](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-skill-evolve): turn a real agent mistake into a "Learned warnings" rule in the skill that made it
-- [grill-me](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/grill-me): pressure-test an idea or spec with hard questions before implementation
+- [dok3-grill-me](https://github.com/LeeYudok/agents-scaffold/tree/main/skills/dok3-grill-me): pressure-test an idea or spec with hard questions before implementation
 
 ## Skills (`dok3-*` expert set, Korean only)
 
@@ -81,7 +81,7 @@ Installed by `--lang ko` (the default) or with `--with-yd-skills`.
 - dok3-orchestrator: coordinate multi-repo work across the A2A/ACP agent pool with a coordinator lease, task DAG, worktree isolation and verification evidence
 - dok3-doksam-ui, dok3-sdlc-orchestrator, dok3-script-editor, dok3-session-recording: maintainer-specific UI standard, SDLC orchestration, narration editing and session recording
 - dok3-naver-blog: post to a Naver blog with Playwright MCP — body paste, tags, category create/reorder/move, publish on confirmation
-- hugo-tech-blog: write and revise Hugo tech-blog posts, with content checks and dok3-writer-kr delegation
+- dok3-hugo-tech-blog: write and revise Hugo tech-blog posts, with content checks and dok3-writer-kr delegation
 
 ## Optional
 

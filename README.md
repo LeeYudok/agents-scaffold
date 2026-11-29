@@ -140,9 +140,9 @@ One minute after install, the agent behaves like a teammate who knows the rules 
   P2 (recommended) — written once in `AGENTS.md`, enforced where a tool can enforce them.
 - **Permission rules for Claude Code**: the generated `settings.json` denies reading or editing `.env` files,
   `rm -rf` and force pushes, and asks before `git reset --hard` and `git push --force-with-lease`.
-- **One-shot commands**: `/review` (code review + security audit), `/status`, `/knowledge-graph`
+- **One-shot commands**: `/dok3-review` (code review + security audit), `/dok3-status`, `/knowledge-graph`
   (doc link checker), `/sonar`.
-- **Requirements hardening, your pick of three**: the bundled **`grill-me`**, or two external tools depending on
+- **Requirements hardening, your pick of three**: the bundled **`dok3-grill-me`**, or two external tools depending on
   the job → [Picking a requirements-hardening tool](docs/OPTIONS.en.md#picking-a-requirements-hardening-tool).
 - **Memory that survives sessions**: project learnings accumulate under `.claude/memory/`, load automatically
   next session, and are shared with the team.
@@ -153,7 +153,7 @@ One minute after install, the agent behaves like a teammate who knows the rules 
 
 | Install | Skills | What they are |
 |---|---|---|
-| `--lang en` | 10 | Workflow skills: `review`, `status`, `search-first`, `security-precheck`, `dok3-docs-sync`, `dok3-handoff`, `dok3-memory-factcheck`, `dok3-skill-evolve`, `grill-me`, and the `example-skill` template |
+| `--lang en` | 10 | Workflow skills: `review`, `status`, `search-first`, `dok3-security-precheck`, `dok3-docs-sync`, `dok3-handoff`, `dok3-memory-factcheck`, `dok3-skill-evolve`, `dok3-grill-me`, and the `example-skill` template |
 | `--lang ko` (default) | 26 | The same 10 plus 15 `dok3-*` expert skills: PostgreSQL, Oracle, SQLite, relational design, Go, React, TypeScript, Vite/pnpm builds, screen design, Korean writing, diagram-first briefs, dependency CVE checks |
 
 The `dok3-*` skills are written in Korean, so an English install leaves them out. `--with-yd-skills` adds them to an

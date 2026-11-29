@@ -1,6 +1,6 @@
 ---
-name: grill-me
-description: Use when the user invokes /grill-me or asks to have an idea, feature request, or spec grilled, stress-tested, interrogated, or challenged before implementation. Opt-in alternative to superpowers:brainstorming — the user picks one or the other per task.
+name: dok3-grill-me
+description: Use when the user invokes /dok3-grill-me or asks to have an idea, feature request, or spec grilled, stress-tested, interrogated, or challenged before implementation. Opt-in alternative to superpowers:brainstorming — the user picks one or the other per task.
 user-invocable: true
 ---
 

@@ -142,9 +142,9 @@ Blocked: a .env-type file is staged. Commit is not allowed.
   P2(권장). `AGENTS.md` 에 한 번 적고, 도구로 강제할 수 있는 곳에서는 강제한다.
 - **Claude Code 권한 규칙**: 생성된 `settings.json` 이 `.env` 읽기·수정, `rm -rf`, force push 를 거부하고,
   `git reset --hard` 와 `git push --force-with-lease` 는 실행 전에 묻는다.
-- **명령 한 번으로**: `/review`(코드리뷰+보안감사), `/status`,
+- **명령 한 번으로**: `/dok3-review`(코드리뷰+보안감사), `/dok3-status`,
   `/knowledge-graph`(문서 링크 검사), `/sonar`.
-- **요구사항 다지기는 셋 중 골라서**: 동봉된 **`grill-me`** 외에 외부 도구 둘을 상황에
+- **요구사항 다지기는 셋 중 골라서**: 동봉된 **`dok3-grill-me`** 외에 외부 도구 둘을 상황에
   맞게 붙일 수 있다 → [요구사항 다지기 도구 고르기](docs/OPTIONS.md#요구사항-다지기-도구-고르기).
 - **세션이 끝나도 기억**: `.claude/memory/` 에 프로젝트에서 배운 것이 쌓여 다음 세션에 자동
   로드되고 팀과 공유된다.
@@ -155,7 +155,7 @@ Blocked: a .env-type file is staged. Commit is not allowed.
 
 | 설치 | 스킬 | 내용 |
 |---|---|---|
-| `--lang en` | 10 | 워크플로 스킬: `review`, `status`, `search-first`, `security-precheck`, `dok3-docs-sync`, `dok3-handoff`, `dok3-memory-factcheck`, `dok3-skill-evolve`, `grill-me`, 그리고 `example-skill` 템플릿 |
+| `--lang en` | 10 | 워크플로 스킬: `review`, `status`, `search-first`, `dok3-security-precheck`, `dok3-docs-sync`, `dok3-handoff`, `dok3-memory-factcheck`, `dok3-skill-evolve`, `dok3-grill-me`, 그리고 `example-skill` 템플릿 |
 | `--lang ko` (기본) | 26 | 위 10개에 `dok3-*` 전문 스킬 15개: PostgreSQL, Oracle, SQLite, 관계형 설계, Go, React, TypeScript, Vite/pnpm 빌드, 화면설계, 한국어 글쓰기, 그림 중심 결재 문서, 의존성 CVE 점검 |
 
 `dok3-*` 스킬은 한국어로 쓰여 있어서 영어 설치에는 넣지 않는다. `--with-yd-skills` 는 영어 설치에 넣고,

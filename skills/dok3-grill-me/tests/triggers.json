@@ -1,6 +1,6 @@
 [
   {
-    "query": "grill-me 로 이 기능 아이디어 검증해줘",
+    "query": "dok3-grill-me 로 이 기능 아이디어 검증해줘",
     "should_trigger": true
   },
   {
@@ -22,7 +22,7 @@
   {
     "query": "이 PR 코드 리뷰해줘",
     "should_trigger": false,
-    "expect": "review"
+    "expect": "dok3-review"
   },
   {
     "query": "화면설계서 만들어줘",

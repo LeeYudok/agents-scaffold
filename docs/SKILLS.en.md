@@ -11,8 +11,8 @@ Which skills an install gets, and how to install the skills without the scaffold
 | `--lang ko` (default) | 25 | 20 | The workflow skills in Korean plus 15 `dok3-*` expert skills and their 13 agents |
 | either, with `--with-personal-skills` | +12 | +4 | skills tied to the maintainer's environment |
 
-**The 10 workflow skills**: `review`, `status`, `search-first`, `security-precheck`, `dok3-docs-sync`, `dok3-handoff`,
-`dok3-memory-factcheck`, `dok3-skill-evolve`, `grill-me`, and `example-skill` — a template to copy when you write your own.
+**The 10 workflow skills**: `review`, `status`, `search-first`, `dok3-security-precheck`, `dok3-docs-sync`, `dok3-handoff`,
+`dok3-memory-factcheck`, `dok3-skill-evolve`, `dok3-grill-me`, and `example-skill` — a template to copy when you write your own.
 
 **The 15 `dok3-*` expert skills**: `dok3-pg`, `dok3-oracle`, `dok3-sqlite`, `dok3-db`,
 `dok3-go`, `dok3-react`, `dok3-typescript`, `dok3-frontend-build`, `dok3-cve-check`, `dok3-mobile-web-planner`,
@@ -60,7 +60,7 @@ npx skills add LeeYudok/agents-scaffold --skill dok3-cve-check -a claude-code
 INSTALL_INTERNAL_SKILLS=1 npx skills add LeeYudok/agents-scaffold  # also the scaffold-only and personal ones
 ```
 
-The 22 are the 7 workflow skills that run on their own plus the 15 `dok3-*` skills. `review` and `security-precheck`
+The 22 are the 7 workflow skills that run on their own plus the 15 `dok3-*` skills. `review` and `dok3-security-precheck`
 need the scaffold's subagents and `example-skill` is a template, so the three are hidden from the CLI
 (`metadata.internal`) and come with the installer. `.claude/skills/` holds the Korean originals; the English
 versions of the workflow skills come with a `--lang en` install.

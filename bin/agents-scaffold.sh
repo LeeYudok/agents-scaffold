@@ -1021,8 +1021,9 @@ if [ -z "$WITH_YD" ]; then
   if [ "$LANG_OPT" = "en" ]; then WITH_YD=0; else WITH_YD=1; fi
 fi
 is_yd_payload() {
-  # 워크플로 4종(handoff·docs-sync·memory-factcheck·skill-evolve)은 영어판이 있어 빼지 않는다
-  case "$1" in .claude/skills/dok3-handoff/* | .claude/skills/dok3-docs-sync/* | .claude/skills/dok3-memory-factcheck/* | .claude/skills/dok3-skill-evolve/*) return 1 ;; esac
+  # 영어판이 있는 워크플로 스킬(handoff·docs-sync·memory-factcheck·skill-evolve·review·status·grill-me·security-precheck)은 빼지 않는다
+  case "$1" in .claude/skills/dok3-handoff/* | .claude/skills/dok3-docs-sync/* | .claude/skills/dok3-memory-factcheck/* | .claude/skills/dok3-skill-evolve/* \
+    | .claude/skills/dok3-review/* | .claude/skills/dok3-status/* | .claude/skills/dok3-grill-me/* | .claude/skills/dok3-security-precheck/*) return 1 ;; esac
   case "$1" in .claude/skills/dok3-*/* | .claude/agents/dok3-*.md) return 0 ;; esac
   return 1
 }
