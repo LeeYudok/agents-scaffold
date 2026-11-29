@@ -64,7 +64,8 @@ def load_facts(root: Path) -> dict:
     from skill_groups import skill_dirs
 
     skills = sorted(d.name for d in skill_dirs(root, "scaffold", "common", templates=True))
-    yd = [s for s in skills if s.startswith("yd-")]
+    # 한국어 전용 전문 스킬 = dok3-* 중 영어판이 있는 워크플로 4종을 뺀 것 (skills#277)
+    yd = [s for s in skills if s.startswith("dok3-") and s not in ("dok3-handoff", "dok3-docs-sync", "dok3-memory-factcheck", "dok3-skill-evolve")]
     matrix = json.loads(
         (root / "docs" / "harness-matrix.json").read_text(encoding="utf-8")
     )
