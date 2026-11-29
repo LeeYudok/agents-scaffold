@@ -51,10 +51,13 @@
   settings.json               フック配線 + デフォルト deny ルール
   .scaffold.json              インストール時の選択(forge・スタック・言語・ハーネス・スキルセット)— --update / --uninstall / --dry-run が読む (#104)
 AGENTS.md                 プロジェクトの頭脳 — ルール SSOT(P0/P1/P2 + ワークフロー)
+AGENTS.yaml               機械可読の対 — presets/agents-yaml/ テンプレートから生成、既存なら保持 (#199)
+scripts/check-agents-yaml.sh  AGENTS.yaml 検証器 — yd-agents-yaml スキルのコピーをそのまま設置 (#199)
 presets/                  プリセット断片(コピー上書きモデル、#81 で種類別にまとめた)
   stacks/<stack>/         スタック別断片(rules + pre-commit.partial.sh + AGENTS.partial.md)— nextjs・bun・ops など
   forge/github/           GitHub forge — gh、PR、`Closes #N` 自動クローズ
   forge/gitlab/           GitLab forge — glab、MR、`Closes #N` 自動クローズ(マージ後に確認)
+  agents-yaml/            インストール用 AGENTS.yaml テンプレート(韓国語 AGENTS.yaml・英語 AGENTS.en.yaml、キー同一) (#199)
   lang/en/                英語オーバーレイ(base/・forge/<forge>/・stacks/<stack>/)— 後述の `--lang` を参照
   skills/personal/        オプトインバンドル: スキル 12 個 + エージェント 4 個、`--with-personal-skills` 時のみマージ(#78)
 bin/                      agents-scaffold.sh ブートストラップスクリプト
