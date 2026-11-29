@@ -46,6 +46,40 @@ def warn(msgs):
             print(f"WARN: {m}", file=sys.stderr)
 
 
+def check_native_budget(h, today, max_age, errors, warnings):
+    """코드스 전용 네이티브 예산 검사 (이슈 #86).
+
+    이슈가 "선택적 진단"이라 스키마 오류는 실패, 오래된 측정은 경고만 낸다.
+    (tier=baseline 공통 만료와 독립 — 진단이 오래됐다고 CI 를 막지 않는다.)
+    capability 는 모든 하네스 공통이라 여기 전용 필드로 둔다.
+    """
+    hid = h.get("id", "<no id>")
+    nbc = h.get("native_budget_check")
+    if nbc is None:
+        return
+    for key in ("target", "budget_bytes", "last_measured", "measurement"):
+        if key not in nbc:
+            errors.append(f"{hid}.native_budget_check: 필수 키 누락 '{key}'")
+    if not DATE_RE.match(nbc.get("last_measured", "")):
+        errors.append(f"{hid}.native_budget_check: last_measured 형식 오류 '{nbc.get('last_measured')}'")
+        return
+    if not isinstance(nbc.get("measurement"), dict):
+        errors.append(f"{hid}.native_budget_check: measurement 가 객체가 아니다")
+        return
+    mv = nbc["measurement"].get("verdict")
+    if mv not in {"full", "partial", "unverified", "inconclusive"}:
+        errors.append(f"{hid}.native_budget_check: 알 수 없는 verdict '{mv}'")
+    if not nbc["measurement"].get("note"):
+        errors.append(f"{hid}.native_budget_check: measurement.note 가 비어 있다 — 근거 없는 판정 금지")
+    nbc_date = datetime.strptime(nbc["last_measured"], "%Y-%m-%d").date()
+    nbc_age = (today - nbc_date).days
+    if nbc_age > max_age:
+        warnings.append(
+            f"{hid}.native_budget_check: 마지막 실측이 {nbc_age}일 전이다 "
+            f"(한도 {max_age}일). 재측정하고 갱신할 것"
+        )
+
+
 def main(argv):
     today = date.today()
     if "--today" in argv:
@@ -88,6 +122,9 @@ def main(argv):
                 errors.append(f"{hid}.{name}: 알 수 없는 verdict '{c.get('verdict')}'")
             if not c.get("evidence"):
                 errors.append(f"{hid}.{name}: evidence 가 비어 있다 — 근거 없는 판정 금지")
+
+        # 코드스 전용 네이티브 예산 검사 (이슈 #86)
+        check_native_budget(h, today, max_age, errors, warnings)
 
         if h.get("tier") == "full":
             if age > max_age:
