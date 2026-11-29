@@ -49,6 +49,9 @@ def collect_files():
     """List of scan-target files as [(relative path, type)]."""
     files = []
     for root_doc, typ in ROOT_DOCS:
+        # Codex 처럼 AGENTS.override.md 가 있으면 그것이 이 레포의 루트 지침이다(AGENTS.md 는 템플릿일 수 있다)
+        if root_doc == "AGENTS.md" and os.path.exists(os.path.join(REPO, "AGENTS.override.md")):
+            root_doc = "AGENTS.override.md"
         p = os.path.join(REPO, root_doc)
         if os.path.exists(p):
             files.append((root_doc, typ))
