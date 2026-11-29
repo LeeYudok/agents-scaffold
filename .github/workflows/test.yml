@@ -170,6 +170,10 @@ jobs:
       - name: Check numbers stated in the docs
         run: python3 scripts/dev/check-doc-numbers.py
 
+      # 관련 레포(dotfiles·skills) 주소는 docs/related-repos.json 한 곳에 둔다 — 옛 주소·제거된 경로 링크가 남으면 실패 (#195)
+      - name: Check related repo links
+        run: python3 scripts/dev/check-related-repos.py
+
   # macOS 시스템 bash 3.2 (#107). 설치기와 훅은 3.2 에서 돌아야 한다 — ubuntu 의 bash 5 로는
   # 빈 배열 참조·연관 배열 같은 3.2 비호환이 드러나지 않는다.
   macos:
