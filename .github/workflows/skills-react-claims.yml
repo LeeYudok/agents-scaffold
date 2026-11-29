@@ -9,12 +9,12 @@ name: skills-react-claims
 on:
   pull_request:
     paths:
-      - "skills/yd-skills/skills/yd-react-expert/**"
+      - "skills/yd-react-expert/**"
       - ".github/workflows/skills-react-claims.yml"
   push:
     branches: [main]
     paths:
-      - "skills/yd-skills/skills/yd-react-expert/**"
+      - "skills/yd-react-expert/**"
       - ".github/workflows/skills-react-claims.yml"
 
 jobs:
@@ -32,6 +32,6 @@ jobs:
         run: |
           node --version
           python3 -m unittest discover \
-            -s skills/yd-skills/skills/yd-react-expert/tests \
-            -t skills/yd-skills/skills/yd-react-expert/tests -v 2>&1 | tee out.txt
+            -s skills/yd-react-expert/tests \
+            -t skills/yd-react-expert/tests -v 2>&1 | tee out.txt
           ! grep -qi skipped out.txt
