@@ -51,10 +51,13 @@
   settings.json               钩子接线 + 默认 deny 规则
   .scaffold.json              安装时的选择（forge、技术栈、语言、harness、技能包）— 供 --update / --uninstall / --dry-run 读取（#104）
 AGENTS.md                 项目大脑 —— 规则 SSOT（P0/P1/P2 + 工作流）
+AGENTS.yaml               机器可读的配套文件 —— 由 presets/agents-yaml/ 模板生成，已存在则保留 (#199)
+scripts/check-agents-yaml.sh  AGENTS.yaml 校验器 —— 原样复制 yd-agents-yaml 技能中的脚本 (#199)
 presets/                  预设片段（复制覆盖模型，#81 起按类型分组）
   stacks/<stack>/         各技术栈片段（规则 + pre-commit.partial.sh + AGENTS.partial.md）—— nextjs、bun、ops 等
   forge/github/           GitHub forge —— gh、PR、`Closes #N` 自动关闭
   forge/gitlab/           GitLab forge —— glab、MR、`Closes #N` 自动关闭（合并后需确认）
+  agents-yaml/            可安装的 AGENTS.yaml 模板（韩文 AGENTS.yaml、英文 AGENTS.en.yaml，键相同）(#199)
   lang/en/                英文覆盖层（base/、forge/<forge>/、stacks/<stack>/）—— 见下文 `--lang`
   skills/personal/        可选包：12 个技能 + 4 个 agent，仅在 `--with-personal-skills` 时合并（#78）
 bin/                      agents-scaffold.sh 引导脚本

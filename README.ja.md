@@ -79,7 +79,7 @@ echo X=1 > .env && git add -f .env && git commit -m test
 git rm --cached -q .env && rm .env
 
 # 3. commit what was installed
-git add AGENTS.md .claude .agents .gitattributes && git commit -m "chore: add agents-scaffold"
+git add AGENTS.md AGENTS.yaml scripts/check-agents-yaml.sh .claude .agents .gitattributes && git commit -m "chore: add agents-scaffold"
 
 # later
 agents-scaffold/bin/agents-scaffold.sh --update .              # refresh; a file you changed gets <file>.new beside it
@@ -108,7 +108,7 @@ agents-scaffold/bin/agents-scaffold.sh --uninstall . --dry-run # preview removal
 | **閉域網と Windows に対応** | オフラインバンドルはネットワークなしでインストールでき、Windows は Git Bash と `.cmd` ランチャーで動きます([docs/OFFLINE_INSTALL.en.md](docs/OFFLINE_INSTALL.en.md))。 |
 | **元に戻せる** | `--dry-run` は書き込む内容を事前に見せ、`--update` はあなたの編集を上書きせず、`--uninstall` は手を付けていないファイルを取り除きます。 |
 | **自己改善** | `skill-evolve` / `agent-evolve` が実際のミスを、それを起こしたスキルやエージェントの「Learned warnings」に変えます。 |
-| **テスト済み** | インストーラーの bats リグレッションテスト 165 個、スキルごとの契約テスト、ドキュメントのリンクチェッカー。すべて CI で実行。 |
+| **テスト済み** | インストーラーの bats リグレッションテスト 169 個、スキルごとの契約テスト、ドキュメントのリンクチェッカー。すべて CI で実行。 |
 
 ## インストール直後に起きること
 

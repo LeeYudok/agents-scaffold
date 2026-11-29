@@ -1,0 +1,37 @@
+# AGENTS.md 의 기계 판독용 짝 — 구성요소 그래프, 명령, 시크릿 위치, 정책.
+# 시크릿 값은 넣지 않는다 — 파일 경로와 환경변수 키 이름만 적는다.
+# 날짜·버전은 따옴표로 감싼다('2026-01-31', '1.10') — 안 그러면 YAML 이 타입을 바꾼다.
+# 구성요소·경로·명령·환경변수가 바뀌면 AGENTS.md 와 함께 고치고 scripts/check-agents-yaml.sh 를 돌린다.
+# 이 레포 고유 섹션은 x- 접두사로 추가한다(검증기는 수정하지 않는다).
+schema_version: '1.0'
+
+meta:
+  name: '{{PROJECT_NAME}}'
+  description: '이 저장소가 무엇인지 한 줄로'
+  updated: '{{TODAY}}'
+
+nodes:
+- id: agents-md
+  type: doc
+  label: '에이전트 지침 (사람용 SSOT)'
+  path: AGENTS.md
+- id: agents-yaml-check
+  type: script
+  label: 'AGENTS.yaml 검증기 (yd-agents-yaml 스킬 사본, 수정 금지)'
+  path: scripts/check-agents-yaml.sh
+
+edges:
+- {from: agents-yaml-check, to: agents-md, rel: validates_companion_of}
+
+commands:
+  checks:
+    agents_yaml: scripts/check-agents-yaml.sh
+
+policies:
+- {id: agents-yaml-sync, rule: '구성요소·경로·명령·환경변수가 바뀌면 AGENTS.md 와 AGENTS.yaml 을 함께 고치고 scripts/check-agents-yaml.sh 를 돌린다', source: AGENTS.md}
+- {id: skills-ssot, rule: '공용 스킬의 원본은 https://github.com/LeeYudok/skills 다. 로컬 사본(.agents/skills·.claude/skills)을 고치지 말고 원본에서 고친 뒤 agents-scaffold --update 로 받는다', source: AGENTS.md}
+
+known_issues: []
+
+docs:
+- {path: AGENTS.md, what: '에이전트 지침 (사람용 SSOT)'}
