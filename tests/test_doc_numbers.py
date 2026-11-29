@@ -36,7 +36,8 @@ def copy_inputs(dst: Path) -> None:
     for stack in (ROOT / "presets" / "stacks").iterdir():
         if stack.is_dir():
             (dst / "presets" / "stacks" / stack.name).mkdir(parents=True)
-    for rel in (Path("skills") / "core", Path("skills") / "yd-skills" / "skills"):
+    shutil.copy(ROOT / "skills.yaml", dst / "skills.yaml")
+    for rel in (Path("skills"), Path("templates")):
         for skill in (ROOT / rel).glob("*/SKILL.md"):
             target = dst / rel / skill.parent.name
             target.mkdir(parents=True)

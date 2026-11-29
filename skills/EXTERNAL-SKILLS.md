@@ -19,4 +19,5 @@
 | [`obra/superpowers`](https://github.com/obra/superpowers) | MIT | 브레인스토밍 → 계획 → 실행, TDD, 체계적 디버깅, 서브에이전트 위임, 코드리뷰, 완료 전 검증, 브랜치 마무리, worktree (스킬 15개) | 플러그인판은 SessionStart 훅으로 `using-superpowers` 를 매 세션 주입하므로 스킬만 설치한다. `using-git-worktrees`·`finishing-a-development-branch` 는 레포 규칙(worktree 는 병렬 충돌 때만, merge commit)이 우선한다 |
 | [`obra/superpowers-lab`](https://github.com/obra/superpowers-lab) | 미확인 | superpowers 실험 스킬 | 미검토 |
 | [`skainguyen1412/antigravity-superpowers`](https://github.com/skainguyen1412/antigravity-superpowers) | 미확인 | superpowers 의 Antigravity 이식판 | 미검토 |
+| [`pbakaus/impeccable`](https://github.com/pbakaus/impeccable) | Apache-2.0 | 프론트엔드 UI 디자인·리디자인·critique·audit·polish, AI 생성 UI 티 잡기 | **예외: 맥 전역 설치 중**(`~/.agents/skills/impeccable`, 2026-11-30 4.12.0). 갱신은 `npx skills update impeccable -g -y`. 실행 파일(engine)을 GitHub Releases 에서 따로 받는다 |
 | [`affaan-m/ECC`](https://github.com/affaan-m/ECC) | MIT | 스킬 314·에이전트 71·커맨드 98 | 설치하지 않는다. 내부 미러 클론의 `skills/<이름>/SKILL.md` 를 읽어 그 세션에서만 따른다 |

@@ -24,8 +24,9 @@ while [[ $# -gt 0 ]]; do
 done
 
 # 동기화 대상. skills 리포와 이 리포가 같은 상대 경로를 쓴다.
-PATHS=(skills .claude/agents presets/skills/personal/.claude/agents
-       scripts/install-skills.sh tests/test_install_skills.sh)
+# skills/ 는 skills/<이름>/ 로 평탄하고 그룹은 skills.yaml 에 있다(skills#272).
+PATHS=(skills skills.yaml templates plugins .claude/agents presets/skills/personal/.claude/agents
+       scripts/install-skills.sh tests/test_install_skills.sh tests/test_skills_manifest.py)
 
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/sync-skills.XXXXXX")"
 trap 'rm -rf "$tmp"' EXIT
@@ -48,6 +49,9 @@ for p in "${PATHS[@]}"; do
     # .claude/agents 는 이 리포 고유 에이전트(code-reviewer 등)도 담는다 — yd-* 만 맞춘다.
     if [[ "$p" == ".claude/agents" ]]; then
       filter=(--include='yd-*.md' --exclude='*')
+    elif [[ "$p" == "plugins" ]]; then
+      # plugins/<묶음>/skills/ 는 scripts/dev/build-plugins.py 가 만드는 사본이라 지우지 않는다
+      filter=(--exclude='/*/skills/' --exclude='.DS_Store')
     else
       filter=(--exclude='__pycache__/' --exclude='*.pyc' --exclude='.DS_Store')
     fi

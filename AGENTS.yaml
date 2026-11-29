@@ -41,7 +41,7 @@ nodes:
 - id: agents-yaml-validator
   type: synced-copy
   label: '설치되는 scripts/check-agents-yaml.sh 원본 — yd-agents-yaml 스킬 사본, 수정 금지 (#199)'
-  path: skills/yd-skills/skills/yd-agents-yaml/scripts/check-agents-yaml.sh
+  path: skills/yd-agents-yaml/scripts/check-agents-yaml.sh
 - id: base-claude
   type: template
   label: '설치되는 .claude/ 기본 트리(에이전트·훅·규칙·메모리 골격)'
@@ -52,11 +52,11 @@ nodes:
   path: presets
 - id: skills-copy
   type: synced-copy
-  label: 'LeeYudok/skills 동기화 사본. 직접 수정 금지'
+  label: 'LeeYudok/skills 동기화 사본(skills/<이름>/ 평탄, 그룹은 skills.yaml). 직접 수정 금지'
   path: skills
 - id: plugins
   type: generated
-  label: '플러그인 마켓플레이스 매니페스트. 소스는 skills/yd-skills·yd-skills-personal'
+  label: '플러그인 마켓플레이스 매니페스트. 소스는 plugins/yd-skills·yd-skills-personal (skills/ 사본은 scripts/dev/build-plugins.py 가 생성)'
   path: .claude-plugin/marketplace.json
 - id: sync-skills
   type: script

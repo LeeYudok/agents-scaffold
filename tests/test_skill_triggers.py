@@ -12,9 +12,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CORE = ROOT / "skills" / "core"
-YD = ROOT / "skills" / "yd-skills" / "skills"
-PERSONAL = ROOT / "skills" / "yd-skills-personal" / "skills"
+SKILLS = ROOT / "skills"  # skills/<이름>/ 평탄 (skills#272)
 MIN_PER_SIDE = 3
 
 spec = importlib.util.spec_from_file_location("eval_skill_triggers", ROOT / "scripts" / "dev" / "eval-skill-triggers.py")
@@ -23,7 +21,7 @@ spec.loader.exec_module(runner)
 
 
 def all_skill_names() -> set[str]:
-    return {p.parent.name for root in (CORE, YD, PERSONAL) for p in root.glob("*/SKILL.md")}
+    return {p.parent.name for p in SKILLS.glob("*/SKILL.md")}
 
 
 class TriggerDataTests(unittest.TestCase):

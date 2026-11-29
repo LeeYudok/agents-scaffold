@@ -2052,7 +2052,7 @@ PY_STATE
   grep -q 'https://github.com/LeeYudok/skills' "$BATS_TEST_TMPDIR/AGENTS.yaml"
   [ -x "$BATS_TEST_TMPDIR/scripts/check-agents-yaml.sh" ]
   cmp -s "$BATS_TEST_TMPDIR/scripts/check-agents-yaml.sh" \
-    "$REPO_ROOT/skills/yd-skills/skills/yd-agents-yaml/scripts/check-agents-yaml.sh"
+    "$REPO_ROOT/skills/yd-agents-yaml/scripts/check-agents-yaml.sh"
   grep -q 'AGENTS.yaml' "$BATS_TEST_TMPDIR/AGENTS.md"
   if ! python3 -c 'import yaml' 2>/dev/null; then skip "PyYAML not installed"; fi
   run "$BATS_TEST_TMPDIR/scripts/check-agents-yaml.sh"
