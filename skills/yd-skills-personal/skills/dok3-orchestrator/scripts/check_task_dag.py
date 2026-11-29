@@ -14,6 +14,10 @@ DAG 형식(최소):
     {
       "coordinator": {"agent": "codex", "term": 7},
       "pool": ["codex-glm"],
+      "availability": {
+        "claude": {"availability": "limited", "resume_at": "2026-11-23T02:00:00+09:00",
+                    "status_reason": "한도 도달", "coordinator_capable": true}
+      },
       "tasks": [
         {"id": "t1", "owner": "codex-glm", "reviewer": "claude",
          "repo": "dok3search", "branch": "batch/codex-glm-20261122-ab12cd34",
@@ -35,6 +39,7 @@ import hashlib
 import json
 import re
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 STATES = ("todo", "working", "blocked", "done", "failed")
@@ -44,6 +49,8 @@ ACTIVE_STATES = ("todo", "working", "blocked")
 TERMINAL_STATES = ("done", "failed")
 #: 실패 재배정 상한 — 최초 시도 1회 + 재배정 3회.
 MAX_ATTEMPTS = 4
+#: 에이전트 가용성 값 (SKILL.md §3, references/a2a-acp-contract.md §2).
+AVAILABILITIES = ("available", "limited", "unavailable", "unknown")
 TODO_WORDS = ("추가 예정", "미구현", "TODO", "FIXME")
 SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 MERGE_EVIDENCE_RES = (
@@ -232,6 +239,44 @@ def check_pool(data: dict, tasks: list[dict], errors: list[str]) -> None:
             errors.append(f"pool: {a} 가 작업을 끝냈는데 풀에 반환되지 않았다")
 
 
+def check_availability(data: dict, tasks: list[dict], errors: list[str]) -> None:
+    """에이전트 가용성 지도와 풀·지휘자 교차 판정을 검사한다 (SKILL.md §3, contract §2).
+
+    `availability` 는 선택이다. 있으면 작업 `state`(활동 상태)와 분리된 가용성 축을
+    정의한다 — `available`·`limited`·`unavailable`·`unknown`. `resume_at`이 과거면
+    자동으로 `available`로 바꾸지 않고 `확인 필요`로 남긴다. `unavailable`·재개 시각이
+    남은 `limited`는 풀에 넣지 않아야 하고, `coordinator_capable: false` 는 지휘자가 될 수 없다.
+    """
+    av = data.get("availability")
+    if av is None:
+        return
+    if not isinstance(av, dict):
+        errors.append("availability 는 에이전트 ID → 상태 객체 매핑이어야 한다")
+        return
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    for agent, st in av.items():
+        if not isinstance(st, dict):
+            errors.append(f"availability: {agent} 상태가 객체가 아니다")
+            continue
+        avail = st.get("availability", "available")
+        if avail not in AVAILABILITIES:
+            errors.append(
+                f"availability: {agent} 가용성은 {'·'.join(AVAILABILITIES)} 중 하나여야 한다"
+            )
+        resume_at = st.get("resume_at")
+        if avail == "unavailable" or (avail == "limited" and resume_at and resume_at > now):
+            # 재개 시각이 남은 limited 나 unavailable 은 새 작업을 받을 수 없다.
+            if agent in (data.get("pool") or []):
+                errors.append(
+                    f"availability: {agent} 가 지금 작업을 받을 수 없는데 풀(pool)에 있다 — "
+                    "가용해진 뒤에 넣는다"
+                )
+        if not st.get("coordinator_capable", True) and data.get("coordinator", {}).get("agent") == agent:
+            errors.append(
+                f"availability: {agent} 는 coordinator_capable 이 false 인데 지휘자로 잡혔다"
+            )
+
+
 def check(data: dict) -> list[str]:
     errors: list[str] = []
     if not isinstance(data, dict):
@@ -248,6 +293,7 @@ def check(data: dict) -> list[str]:
         check_task(i, t, seen, errors)
         if isinstance(t.get("id"), str):
             seen.add(t["id"])
+    check_availability(data, tasks, errors)
     check_pool(data, tasks, errors)
     check_dependencies(tasks, errors)
     check_worktree_isolation(tasks, errors)

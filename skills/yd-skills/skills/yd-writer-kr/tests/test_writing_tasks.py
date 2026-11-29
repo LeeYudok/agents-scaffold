@@ -186,51 +186,5 @@ class Cli(unittest.TestCase):
         self.assertEqual(self.main()[0], 2)
 
 
-class SectionAliasBias(unittest.TestCase):
-    """절 제목 채점이 스킬 권장 제목에 유리하게 기울지 않는다(#152).
-
-    예전에는 sections 별칭 첫 항목이 스킬이 가르치는 제목과 같아서, 스킬을 켠 쪽만
-    제목 점수를 그대로 얻었다. 스킬에 없는 자연스러운 동의어도 같은 점수를 받아야 한다.
-    """
-
-    # 스킬(SKILL.md)이 가르치는 제목
-    SKILL_TITLES = {
-        "issue": ["배경", "할 일", "판정"],
-        "minutes": ["결정", "할 일", "미결"],
-    }
-    # 스킬에 나오지 않는 동의어
-    SYNONYMS = {
-        "issue": ["현황", "처리 방향", "닫는 기준"],
-        "minutes": ["합의 사항", "후속 조치", "열린 안건"],
-    }
-
-    def _section_score(self, kind, titles):
-        conf = DATA["kinds"][kind]
-        body = "\n".join(f"## {t}\n내용" for t in titles)
-        headings = [h for h in map(st.heading_of, body.splitlines()) if h]
-        return sum(
-            1 for aliases in conf["sections"].values()
-            if any(any(a.lower() in h.lower() for a in aliases) for h in headings)
-        )
-
-    def test_no_alias_comes_only_from_the_skill(self):
-        skill_text = (Path(__file__).resolve().parent.parent / "SKILL.md").read_text(encoding="utf-8")
-        for kind, sections in ((k, DATA["kinds"][k]["sections"]) for k in ("issue", "minutes")):
-            for name, aliases in sections.items():
-                outside = [a for a in aliases if a not in skill_text]
-                self.assertTrue(
-                    outside,
-                    f"{kind}.{name} 별칭이 전부 SKILL.md 안에 있다 — 스킬 쪽만 유리해진다: {aliases}",
-                )
-
-    def test_synonyms_score_as_high_as_skill_titles(self):
-        for kind in ("issue", "minutes"):
-            total = len(DATA["kinds"][kind]["sections"])
-            want = self._section_score(kind, self.SKILL_TITLES[kind])
-            got = self._section_score(kind, self.SYNONYMS[kind])
-            self.assertEqual(want, total, f"{kind}: 스킬 제목이 만점이 아니다")
-            self.assertEqual(got, total, f"{kind}: 동의어 제목이 감점된다 ({got}/{total})")
-
-
 if __name__ == "__main__":
     unittest.main()

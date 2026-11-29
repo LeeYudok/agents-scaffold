@@ -264,6 +264,46 @@ class TaskDag(unittest.TestCase):
             code, out, _ = run(["hash", f.name])
         self.assertEqual((code, out.strip()), (0, hashlib.sha256(b"abc").hexdigest()))
         self.assertEqual(run(["hash", "/no/such/path"])[0], 2)
+    def test_availability_map_valid_passes(self):
+        d = good()
+        d["availability"] = {
+            "claude": {"availability": "limited", "resume_at": "2099-01-01T00:00:00+09:00",
+                        "status_reason": "한도 도달", "coordinator_capable": True},
+        }
+        self.assertEqual(m.check(d), [])
+
+    def test_invalid_availability_value_is_failure(self):
+        d = good()
+        d["availability"] = {"claude": {"availability": "busy"}}
+        self.assertTrue(any("가용성은" in e for e in m.check(d)))
+
+    def test_limited_with_future_resume_in_pool_is_failure(self):
+        d = good()
+        d["availability"] = {
+            "codex-glm": {"availability": "limited", "resume_at": "2099-01-01T00:00:00+09:00"},
+        }
+        self.assertTrue(any("풀(pool)에 있다" in e for e in m.check(d)))
+
+    def test_past_resume_limited_in_pool_passes(self):
+        # resume_at 이 지나면 자동 available 로 바꾸지 않고 확인 필요 — 풀에 있어도 위반 아님.
+        d = good()
+        d["availability"] = {
+            "codex-glm": {"availability": "limited", "resume_at": "2020-01-01T00:00:00+09:00"},
+        }
+        self.assertEqual(m.check(d), [])
+
+    def test_unavailable_coordinator_capable_false_is_failure(self):
+        d = good()
+        d["coordinator"] = {"agent": "claude", "term": 7}
+        d["availability"] = {"claude": {"availability": "available", "coordinator_capable": False}}
+        self.assertTrue(any("지휘자로 잡혔다" in e for e in m.check(d)))
+
+    def test_unavailable_agent_in_pool_is_failure(self):
+        d = good()
+        d["availability"] = {
+            "codex-glm": {"availability": "unavailable", "status_reason": "한도 도달"},
+        }
+        self.assertTrue(any("풀(pool)에 있다" in e for e in m.check(d)))
 
 
 if __name__ == "__main__":
