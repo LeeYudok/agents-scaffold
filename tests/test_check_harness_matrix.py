@@ -88,5 +88,80 @@ class ExpiryTests(unittest.TestCase):
         self.assertIn("미래", proc.stderr)
 
 
+# 네이티브 예산 검사 (이슈 #86) — 검사기를 모듈로 로드해 단위 테스트한다.
+def load_checker():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("cm", str(CHECK))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+@unittest.skipUnless(
+    any(h["id"] == "codex" and "native_budget_check" in h for h in MANIFEST["harnesses"]),
+    "codex 네이티브 예산 검사 필드가 없으면 검사 대상이 없다",
+)
+class NativeBudgetCheckTests(unittest.TestCase):
+    def setUp(self):
+        self.cm = load_checker()
+        self.today = date.fromisoformat("2026-11-29")
+        self.max_age = MAX_AGE
+        # 실제 codex 하네스를 기준 견본으로 쓴다.
+        self.codex = next(h for h in MANIFEST["harnesses"] if h["id"] == "codex")
+
+    def _check(self, h):
+        errors, warnings = [], []
+        self.cm.check_native_budget(h, self.today, self.max_age, errors, warnings)
+        return errors, warnings
+
+    def test_valid_codex_native_budget_passes(self):
+        errors, warnings = self._check(self.codex)
+        self.assertEqual(errors, [])
+        self.assertEqual(warnings, [])  # last_measured 가 오늘 이라 경고 없음
+
+    def test_missing_required_key_is_failure(self):
+        import copy
+
+        h = copy.deepcopy(self.codex)
+        del h["native_budget_check"]["measurement"]
+        errors, _ = self._check(h)
+        self.assertTrue(any("필수 키 누락 'measurement'" in e for e in errors))
+
+    def test_bad_last_measured_format_is_failure(self):
+        import copy
+
+        h = copy.deepcopy(self.codex)
+        h["native_budget_check"]["last_measured"] = "2026/11/29"
+        errors, _ = self._check(h)
+        self.assertTrue(any("형식 오류" in e for e in errors))
+
+    def test_empty_measurement_note_is_failure(self):
+        import copy
+
+        h = copy.deepcopy(self.codex)
+        h["native_budget_check"]["measurement"]["note"] = ""
+        errors, _ = self._check(h)
+        self.assertTrue(any("note 가 비어 있다" in e for e in errors))
+
+    def test_stale_measurement_warns_not_fails(self):
+        import copy
+
+        h = copy.deepcopy(self.codex)
+        h["native_budget_check"]["last_measured"] = (
+            date.fromisoformat("2026-11-29") - timedelta(days=MAX_AGE + 1)
+        ).isoformat()
+        errors, warnings = self._check(h)
+        # 진단이라 오래된 측정은 경고만 — 실패 아님.
+        self.assertEqual(errors, [])
+        self.assertTrue(any("마지막 실측이" in w for w in warnings))
+
+    def test_absent_native_budget_check_is_ignored(self):
+        # 필드가 없으면(다른 하네스 등) 경고·오류 없이 조용히 지나간다.
+        errors, warnings = self._check({})
+        self.assertEqual(errors, [])
+        self.assertEqual(warnings, [])
+
+
 if __name__ == "__main__":
     unittest.main()
