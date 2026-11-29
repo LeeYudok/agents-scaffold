@@ -1,0 +1,112 @@
+# agents-scaffold 레포 전용 기계 판독 사실 (#197). 설치 대상이 아니다 — 설치기는 AGENTS.md 만 복사한다.
+# 루트 AGENTS.md 는 사용자 프로젝트로 복사되는 템플릿이라, 이 레포 메인테이너용 서술은 docs/INTERNALS.md 에 둔다.
+# 시크릿 값은 넣지 않는다. 날짜·버전은 따옴표로 감싼다. 고친 뒤 scripts/check-agents-yaml.sh 를 돌린다.
+schema_version: '1.0'
+
+meta:
+  name: agents-scaffold
+  description: 'Claude Code·Codex·Antigravity 용 AGENTS.md·규칙·스킬·훅·스택 프리셋을 설치하는 스캐폴드'
+  owner: LeeYudok
+  updated: '2026-11-30'
+  repo_url: 'https://github.com/LeeYudok/agents-scaffold'
+  tracker: github
+  issue_tracker_url: 'https://github.com/LeeYudok/agents-scaffold/issues'
+  issue_rule: '이슈 먼저, 브랜치·커밋·PR 에 #N. PR 본문 Closes #N'
+  branch_strategy:
+    main: '배포 기준. 직접 커밋 금지, force push 금지(브랜치 보호)'
+    work: 'batch/<agent>-<YYYYMMDD>-<8자리 hex> -> PR -> merge commit(squash 금지)'
+  maintainer_doc: docs/INTERNALS.md
+
+environments:
+  local:
+    toolchain: {bash: '3.2+ (macOS 시스템 bash 호환)', python: '3 stdlib', bats: 'tests/*.bats'}
+  ci:
+    runner: 'GitHub Actions'
+    workflows: [.github/workflows/test.yml, .github/workflows/sync-skills.yml, .github/workflows/skills-agents-yaml.yml]
+
+nodes:
+- id: installer
+  type: bash-cli
+  label: '설치기 (agents-scaffold)'
+  path: bin/agents-scaffold.sh
+- id: template-agents-md
+  type: template
+  label: '설치되는 AGENTS.md 템플릿(ko). en 은 presets/lang/en/base/AGENTS.md'
+  path: AGENTS.md
+- id: base-claude
+  type: template
+  label: '설치되는 .claude/ 기본 트리(에이전트·훅·규칙·메모리 골격)'
+  path: .claude
+- id: presets
+  type: template
+  label: '스택·포지·언어·개인 스킬 프리셋'
+  path: presets
+- id: skills-copy
+  type: synced-copy
+  label: 'LeeYudok/skills 동기화 사본. 직접 수정 금지'
+  path: skills
+- id: plugins
+  type: generated
+  label: '플러그인 마켓플레이스 매니페스트. 소스는 skills/yd-skills·yd-skills-personal'
+  path: .claude-plugin/marketplace.json
+- id: sync-skills
+  type: script
+  label: 'skills 사본 동기화'
+  path: scripts/sync-skills.sh
+- id: related-repos
+  type: registry
+  label: '관련 레포 주소 단일 정의'
+  path: docs/related-repos.json
+- id: skills-repo
+  type: external-repo
+  label: 'LeeYudok/skills — 스킬 원본(SSOT)'
+- id: dotfiles-repo
+  type: external-repo
+  label: 'LeeYudok/dotfiles — 메인테이너 머신 셸 환경 원본'
+
+edges:
+- {from: installer, to: template-agents-md, rel: copies}
+- {from: installer, to: base-claude, rel: copies}
+- {from: installer, to: presets, rel: merges}
+- {from: sync-skills, to: skills-repo, rel: pulls_from}
+- {from: sync-skills, to: skills-copy, rel: writes}
+- {from: related-repos, to: skills-repo, rel: defines_url}
+- {from: related-repos, to: dotfiles-repo, rel: defines_url}
+
+commands:
+  tests:
+    bats: 'bats tests/*.bats'
+    python: "python3 -m unittest discover -s tests -p 'test_*.py'"
+    install_skills: tests/test_install_skills.sh
+  checks:
+    agents_yaml: scripts/check-agents-yaml.sh
+    related_repos: scripts/dev/check-related-repos.py
+    doc_numbers: scripts/dev/check-doc-numbers.py
+    harness_matrix: scripts/dev/check-harness-matrix.py
+  skills:
+    sync: scripts/sync-skills.sh
+    sync_check: 'scripts/sync-skills.sh --check'
+  plugins:
+    build: scripts/dev/build-plugins.py
+
+policies:
+- {id: skills-ssot, rule: 'skills/·.claude/agents/yd-*.md·scripts/install-skills.sh 는 LeeYudok/skills 사본. 원본에서 고치고 Sync skills PR 로 받는다', source: docs/INTERNALS.md}
+- {id: related-repos, rule: '관련 레포 주소는 docs/related-repos.json 한 곳. 옮기면 url 교체+옛 주소를 previous_urls 에, check-related-repos.py 로 남은 링크 정리', source: docs/INTERNALS.md}
+- {id: template-agents-md, rule: '루트 AGENTS.md 는 설치 템플릿. 이 레포 전용 서술을 넣지 않는다', source: docs/INTERNALS.md}
+- {id: external-skills, rule: '외부 스킬은 설치·커밋하지 않고 skills/EXTERNAL-SKILLS.md 목록만 참고', source: skills/EXTERNAL-SKILLS.md}
+- {id: agents-yaml-sync, rule: '구성요소·경로·명령이 바뀌면 AGENTS.yaml 과 docs/INTERNALS.md 를 함께 고치고 scripts/check-agents-yaml.sh', source: docs/INTERNALS.md}
+
+known_issues:
+- {id: actions-pr-permission, summary: 'Sync skills 가 PR 을 못 열던 문제 — Actions 의 PR 생성 허용을 켜서 해소(2026-11-29)', source: .github/workflows/sync-skills.yml, files: [.github/workflows/sync-skills.yml]}
+
+# related-repos.json 과 같은 값이어야 한다 — check-related-repos.py 가 대조한다.
+x-related_repos:
+  source: docs/related-repos.json
+  repos:
+  - {name: skills, url: 'https://github.com/LeeYudok/skills', role: '스킬 원본(SSOT)'}
+  - {name: dotfiles, url: 'https://github.com/LeeYudok/dotfiles', role: '머신 셸 환경 원본'}
+
+docs:
+- {path: docs/INTERNALS.md, what: '메인테이너 규칙과 내부 구조 (사람용)'}
+- {path: docs/SKILLS.md, what: '스킬 설치 안내'}
+- {path: skills/EXTERNAL-SKILLS.md, what: '외부 스킬 후보 목록'}

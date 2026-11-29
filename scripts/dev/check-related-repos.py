@@ -7,6 +7,7 @@
   1. 옛 주소      previous_urls(원본을 옮기기 전 주소)를 가리키는 링크가 남아 있다. 원본을 옮기면
                   url 을 새 주소로 바꾸고 옛 주소를 previous_urls 에 넣는다.
   2. 제거된 경로  상대 링크가 retired_paths(예: 레포에서 빼낸 dotfiles/)를 가리킨다.
+  3. AGENTS.yaml  x-related_repos 의 name·url 쌍이 이 정의와 같다(있을 때만, #197).
 
 대상: git 이 추적하는 *.md, docs/*.html, docs/llms.txt. 과거 기록인 .claude/memory/ 는 본문 문구만
 이라 검사하지 않는다.
@@ -45,6 +46,14 @@ def check(root: Path) -> list:
     registry = json.loads((root / "docs" / "related-repos.json").read_text(encoding="utf-8"))
     repos = {r["name"]: r for r in registry["repos"]}
     errors = []
+    yml = root / "AGENTS.yaml"
+    if yml.is_file():
+        pairs = dict(re.findall(r"\{name: *([\w.-]+), *url: *'([^']+)'", yml.read_text(encoding="utf-8")))
+        for name, repo in repos.items():
+            if pairs.get(name) != repo["url"]:
+                errors.append(f"AGENTS.yaml: x-related_repos {name} = {pairs.get(name)} → {repo['url']}")
+        for name in pairs.keys() - repos.keys():
+            errors.append(f"AGENTS.yaml: x-related_repos {name} 는 docs/related-repos.json 에 없다")
     for rel in tracked_files(root):
         path = root / rel
         if not path.is_file():
