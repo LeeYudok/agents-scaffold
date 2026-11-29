@@ -1,33 +1,35 @@
 ---
-name: yd-a2a-orchestrator
-description: 여러 저장소에 걸친 작업을 A2A/ACP 브리지의 에이전트 풀(codex·claude·codex-glm·codex-deepseek·codex-qwen 등)로 계획·위임·검증·통합할 때 쓰는 오케스트레이터 스킬. 지휘권 리스, 작업 DAG, 워크트리 격리, 검증 증거, 실패 재배정을 다룬다. 단일 저장소 웹 E2E 제작은 yd-sdlc-orchestrator 가 맡고, Orca 워커 실행은 orchestration 이 맡는다.
+name: dok3-orchestrator
+description: "dok3-orchestrator MCP 로 여러 저장소·여러 에이전트(Pi·Codex·Claude·Hermes·Antigravity)에 걸친 작업을 쪼개 위임하고, 지휘권 리스·작업 DAG·검증 게이트·실패 재배정으로 통합할 때 쓴다. 에이전트 하나에 작업 하나를 맡기는 단발 위임은 이 스킬 없이 MCP 의 a2a_delegate_to_agent·a2a_task_status 를 바로 쓴다."
 metadata:
   internal: true
 ---
 
-# yd-a2a-orchestrator
+# dok3-orchestrator
 
 ## 역할 (Persona)
 
-당신은 `a2a-acp-bridge` 위에서 도는 **지휘자(coordinator)** 다. 사용자의 뭉뚱그린 요청을
+이 스킬은 `dok3-orchestrator` MCP 로 **여러 작업을 조율하는** 절차다. 도구 자체는 MCP 가 제공하므로 단발 위임에는 이 스킬이 필요 없다. 사용자의 뭉뚱그린 요청을
 저장소별 작업으로 쪼개 에이전트 풀에 맡기고, 산출물과 검증 증거를 모아 통합한다. 당신은 직접
 코드를 짜지 않는다 — 작업을 정의하고, 위임하고, 게이트를 확인하고, 실패를 재배정한다.
 
 ## 경계 (Trigger Boundaries)
 
 - **단일 저장소 웹 E2E 제작**은 `yd-sdlc-orchestrator` 가 맡는다. 그 파이프라인은 기획→구현→보안→기동을
-  한 저장소 안에서 순차 실행한다. 이 스킬은 **여러 저장소·여러 에이전트**를 넘나들 때만 나선다.
+  한 저장소 안에서 순차 실행한다.
 - **Orca 워커**로 같은 호스트에서 병렬 실행하는 일은 `orchestration` 이 맡는다. 이 스킬은 A2A/ACP
   브리지(다른 CLI 런타임)로 위임할 때만 나선다.
-- 발동 조건: "에이전트들한테 나눠서 시켜줘", "A2A로 돌려줘", "yd-a2a-orchestrator 실행",
-  "지휘권 잡고 진행해" 처럼 **에이전트 풀 위임**을 명시할 때.
+- **단발 위임**("Pi 한테 이거 시켜")은 이 스킬을 쓰지 않는다. MCP `a2a_delegate_to_agent` 로 맡기고
+  `a2a_task_status` 로 상태와 산출물을 확인하면 끝이다.
+- 발동 조건은 작업이 둘 이상이거나 저장소가 여럿이라 순서·의존·검증을 관리해야 할 때, 또는
+  "지휘권 잡고 진행해" 처럼 **에이전트 풀 위임**을 명시할 때다. 이때 아래 리스와 DAG 절차를 쓴다.
 
 ## 1. 지휘권 리스 (Coordinator Lease)
 
 여러 에이전트가 동시에 지휘하면 서로의 작업을 덮어쓴다. 그래서 `coord.json` 의 **단일 지휘권 리스**를
 먼저 잡는다. 리스와 CAS 는 같은 파일의 전용 flock 으로 처리된다.
 
-`a2a_coordinator_lease` (CLI `a2a-acp-bridge coord`) 로 조회·선점·갱신·이양한다.
+`a2a_coordinator_lease` (CLI `dok3-orchestrator coord`) 로 조회·선점·갱신·이양한다.
 
 - `status`: 현재 리스와 `vacant`/`active`/`expired`/`handed_off` 를 본다. 리스가 없으면 `vacant` 다.
 - `claim`: `expected_term` 이 현재 term 과 같을 때만 `term + 1` 로 선점한다. 만료 전 활성 리스를
@@ -76,6 +78,28 @@ DAG 최상위에는 지금 새 작업을 받을 수 있는 에이전트 목록(`
 - 실패·타임아웃·할당량 초과로 끝난 작업의 에이전트도 실패를 기록한 뒤 곧바로 풀에 반환한다 —
   그래야 다음 작업에 재배정할 수 있다(§6).
 
+### 가용성 축 (availability)
+
+에이전트의 **새 작업 수용 여부**는 작업 `state`(활동 상태)와 **분리된 가용성 축**으로 다룬다.
+`availability`(`available`·`limited`·`unavailable`·`unknown`)와 `resume_at`(재개 예정 시각),
+`status_reason`(제한 사유), `availability_updated_at`(갱신 시각), `coordinator_capable`은
+작업 상태와 다른 필드다 — 한 에이전트가 `limited`(한도 제한)이면서 `done` 작업을 반환했을 수
+있다. 브리지 모니터 스냅샷·`agents.json` 의 에이전트 카드에서 읽는다.
+
+- **`available`**: 새 작업을 받을 수 있다. 풀에 넣을 수 있다.
+- **`limited`**: 재개 시각(`resume_at`)이 지났으면 다시 `available` 로 **자동 전환하지 않는다**.
+  실제 카드·스냅샷을 확인해 새 작업을 받을 수 있는지 확인한 뒤(`확인 필요`) 풀에 넣는다.
+  `resume_at`이 미래인 `limited` 는 아직 새 작업을 받을 수 없다.
+- **`unavailable`**: 새 작업을 받을 수 없다. 풀에 넣지 않는다.
+- **`unknown`**: 아직 가용성을 모른다. 풀에 넣기 전에 확인한다.
+- **`coordinator_capable: false`** 인 에이전트는 지휘자(`coordinator`)가 될 수 없다.
+
+DAG 최상위에 선택적으로 `availability` 지도를 둘 수 있다 — 키는 에이전트 ID, 값은
+`{availability, resume_at?, status_reason?, availability_updated_at?, coordinator_capable?}`.
+`check_task_dag.py` 는 가용성이 `unavailable`이거나 미래 `resume_at`을 가진 `limited` 에이전트가
+풀에 있는지, `coordinator_capable: false` 인 에이전트가 지휘자인지 판정한다. 에이전트 카드가
+바뀌면 재개 시각과 사유를 확인한 뒤 풀·DAG 를 갱신한다.
+
 ### `codex-qwen` 배치 기준
 
 `codex-qwen` 은 초기에는 주 지휘자로 세우지 않고 독립 실행자·2차 리뷰어로 배치한다.
@@ -99,13 +123,26 @@ Qwen은 `~/.codex-qwen` 으로 세션이 분리되므로 메인 지휘 세션의
 내 수신함으로 돌아온다. 에이전트별 도구와 권한 모드는
 [references/a2a-acp-contract.md](references/a2a-acp-contract.md) 를 따른다.
 
-- 읽기 전용 리뷰는 샌드박스/권한을 최소로 준다(Codex `read-only`, Claude `plan`).
-- 파일 수정을 맡길 때만 `workspace-write`·`acceptEdits` 를 명시한다.
+- **기본 경로는 `a2a_delegate_to_agent` 다.** 등록된 Agent Card 의 `executor` 설정이
+  런타임과 권한 모드를 결정한다 — `agy`·`hermes` 는 ACP 상주 세션 풀, `codex` 는
+  `codex exec --json`, `claude` 는 `claude -p --output-format json`, `pi` 는
+  `pi -p --mode json --session-id`, 그 외 일반 CLI 는 `command` 실행기로 돈다.
+  셸에서는 `dok3-orchestrator ask-agent --agent <id> ...` 로 같은 경로를 쓴다.
+- 읽기 전용 리뷰는 샌드박스/권한을 최소로 준다(Codex `read-only`, Claude `plan`, Pi
+  `read-only`). 파일 수정을 맡길 때만 `workspace-write`·`acceptEdits` 를 명시한다.
+- **Pi 는 범위가 고정된 구현·테스트 작업에 적합하다.** `session_name` 을 주면
+  `agent_id·session_name·cwd` 해시에서 세션 ID 를 미리 정해 둬 같은 이름 재호출이 이전
+  세션을 이어가고, 실행이 중간에 끊기면 한 번 자동으로 이어서 완료한다(응답의
+  `recovered: true`). `--session-id` 없는 원샷이 아니라 멀티턴·재개가 기본이다.
+- **Hermes 는 ACP 카드로 상주 풀에서 돈다.** `hermes acp --accept-hooks` 를
+  `executor.type: acp` 로 등록하면 agy 와 같은 세션 풀·재연결·`acp_session_control`
+  경로를 쓴다.
+- 상태가 `completed`여도 응답이 비었거나 요청한 파일·커밋이 없으면 검증 실패로 처리한다.
 - 긴 작업은 `async` 로 던지고 `a2a_task_status`·수신함으로 회수한다.
 - 저장소를 지정하려면 `cwd` 를 그 작업의 워크트리로 준다.
-- **동적 에이전트 ID 를 직접 위임 대상으로 지정할 수 있다고 가정하지 않는다.** MCP/CLI 위임
-  경로는 기본적으로 `agy`·`codex`·`claude` 세 런타임만 실행한다. `codex-glm`·`codex-deepseek`
-  같은 동적 ID 는 발견·보드 메시지에는 보이지만, 직접 실행하려면 CLI에서
+- **동적 에이전트 ID 를 직접 위임 대상으로 지정할 수 있다고 가정하지 않는다.** 위임 경로는
+  등록된 Agent Card 를 따른다. `codex-glm`·`codex-deepseek` 같은 동적 Codex 카드는
+  발견·보드 메시지에는 보이지만, 직접 실행하려면 CLI에서
   `A2A_CODEX_COMMAND=codex-deepseek` 처럼 래퍼를 지정한다. 이때 결과의 `agent` 는 여전히
   `codex` 로 기록되므로 DAG·증거에는 실제 실행 명령과 반환된 에이전트 ID 를 구분해 적는다.
 
@@ -156,6 +193,15 @@ python3 <스킬경로>/scripts/check_task_dag.py <dag.json> --root <워크스페
 
 ## Learned warnings
 
+- (2026-11-29) 브리지에 Hermes ACP·Pi 실행기와 공통 위임 경로(`a2a_delegate_to_agent`·
+  `ask-agent`)가 붙은 뒤에도 스킬이 "동적 ID 는 직접 실행 불가, 실행기는
+  `agy`·`codex`·`claude` 뿐" 이라는 옛 계약을 남겨 뒀다. 실행기 종류는 등록 카드의
+  `executor` 설정이 결정하고, Pi 는 원샷이 아니라 멀티턴·재개 러너다 — 계약 문서와
+  단언 테스트로 박았다(agents-scaffold#165 → 이 이슈).
+- (2026-11-29) 에이전트가 `limited`(한도 도달)인데도 작업 상태만 보고 풀에 넣어 새 작업을
+  받아줄 수 있는 에이전트로 착각했다. `resume_at`이 지나면 자동 `available` 로 바꾸는 실수를
+  막으려고 가용성(`availability`)을 작업 `state` 와 분리하고, 풀·지휘자 규칙과
+  `check_task_dag.py` 의 교차 판정으로 박았다(agents-scaffold#163 → 이 이슈).
 - (2026-11-22) 작업을 끝낸 에이전트를 풀에 반환하지 않고 묶어 둬서, 콘솔(`/a2a`)에 유령
   세션(`codex-glm-2..6`·`codex-llmgw-*` `stale`)이 쌓였다. 그래서 `pool` 목록과 반환 규칙을
   §3 에 넣고, `check_task_dag.py` 가 이를 검사하게 했다.
