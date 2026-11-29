@@ -23,7 +23,7 @@ import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SKILL_ROOTS = (REPO / "skills" / "core", REPO / "skills" / "yd-skills" / "skills")
+SKILL_ROOTS = (REPO / "skills", REPO / "templates")  # skills#272 평탄화. 개인 스킬은 internal 이라 걸러진다
 INTERNAL = re.compile(r"^metadata:\n  internal: true$", re.M)
 PLUGIN_NAME = "yd-trigger-eval"
 

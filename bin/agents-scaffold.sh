@@ -281,23 +281,43 @@ stack_dir() {
 payload_target_rel() {
   case "$1" in
     .claude/memory/MEMORY.template.md) printf '%s' ".claude/memory/MEMORY.md" ;;
-    skills/core/*) printf '%s' ".claude/skills/${1#skills/core/}" ;;
-    skills/yd-skills/skills/*) printf '%s' ".claude/skills/${1#skills/yd-skills/skills/}" ;;
-    skills/yd-skills-personal/skills/*) printf '%s' ".claude/skills/${1#skills/yd-skills-personal/skills/}" ;;
+    skills/*) printf '%s' ".claude/skills/${1#skills/}" ;;
     *) printf '%s' "$1" ;;
   esac
 }
 
-# 소스 .claude/ + skills/{core,yd-skills/skills} 파일 목록(상대경로, NUL 구분). git 소스면 tracked 만(#39), 아니면(tarball) 전부.
+# skills.yaml 의 그룹 하나에 속한 스킬 이름(줄 단위). 스킬은 skills/<이름>/ 로 평탄하다 (skills#272).
+skill_group() {
+  [ -f "$SRC/skills.yaml" ] || return 0
+  awk -v g="$1" '
+    { sub(/#.*/, ""); sub(/[ \t]+$/, "") }
+    /^[^ ].*:$/ { cur = substr($0, 1, length($0) - 1); next }
+    cur == g && /^[ ]+- / { sub(/^[ ]+- /, ""); print }
+  ' "$SRC/skills.yaml"
+}
+
+# skills/<이름>/... 경로의 그룹(scaffold|common|personal). README 등 스킬 폴더 밖이면 빈 값.
+skill_group_of() {
+  local rest="${1#skills/}" name g
+  case "$rest" in */*) name="${rest%%/*}" ;; *) return 0 ;; esac
+  for g in scaffold common personal; do
+    if skill_group "$g" | grep -qxF "$name"; then printf '%s' "$g"; return 0; fi
+  done
+}
+
+# 소스 .claude/ + skills/README.md + scaffold·common 그룹 스킬 파일 목록(상대경로, NUL 구분).
+# git 소스면 tracked 만(#39), 아니면(tarball) 전부.
 list_claude_files() {
+  local d dirs=(.claude skills/README.md)
+  while IFS= read -r d; do [ -n "$d" ] && dirs+=("skills/$d"); done < <(skill_group scaffold; skill_group common)
   if git -C "$SRC" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    git -C "$SRC" ls-files -z -- .claude skills/core skills/yd-skills/skills
+    git -C "$SRC" ls-files -z -- "${dirs[@]}"
   else
-    local d dirs=()
-    for d in .claude skills/core skills/yd-skills/skills; do
-      [ -d "$SRC/$d" ] && dirs+=("$d")
+    local have=()
+    for d in "${dirs[@]}"; do
+      [ -e "$SRC/$d" ] && have+=("$d")
     done
-    [ "${#dirs[@]}" -gt 0 ] && (cd "$SRC" && find "${dirs[@]}" -type f ! -path '*/__pycache__/*' ! -name '*.pyc' -print0)
+    [ "${#have[@]}" -gt 0 ] && (cd "$SRC" && find "${have[@]}" -type f ! -path '*/__pycache__/*' ! -name '*.pyc' -print0)
   fi
 }
 
@@ -655,10 +675,11 @@ resolve_recorded_options() {
     if [ "$LANG_OPT" = "en" ]; then WITH_YD=0; else WITH_YD=1; fi
   fi
   # #78: 옵트인 묶음은 타깃에 그 스킬이 하나라도 있으면 함께 본다
-  if [ "$WITH_PERSONAL" -eq 0 ] && [ -d "$SRC/skills/yd-skills-personal/skills" ]; then
-    for d in "$SRC/skills/yd-skills-personal/skills"/*/; do
-      if target_has_skill "$(basename "$d")"; then WITH_PERSONAL=1; break; fi
-    done
+  if [ "$WITH_PERSONAL" -eq 0 ]; then
+    while IFS= read -r d; do
+      [ -n "$d" ] || continue
+      if target_has_skill "$d"; then WITH_PERSONAL=1; break; fi
+    done < <(skill_group personal)
   fi
   NAME_SED="$(sed_escape_replacement "$NAME")"
 }
@@ -1067,12 +1088,13 @@ else
     tr="$(payload_target_rel "$bf")"
     if is_repo_private "$bf"; then rm -f "$TARGET/$bf"; continue; fi
     case "$bf" in
-      skills/core/*)
-        [ -e "$TARGET/$tr" ] || { mkdir -p "$TARGET/$(dirname "$tr")"; cp "$SRC/$bf" "$TARGET/$tr"; }
-        ;;
-      skills/yd-skills/skills/*)
-        if [ "$WITH_YD" = "1" ] && [ ! -e "$TARGET/$tr" ]; then
-          mkdir -p "$TARGET/$(dirname "$tr")"; cp "$SRC/$bf" "$TARGET/$tr"
+      skills/*)
+        if [ "$(skill_group_of "$bf")" = "common" ]; then
+          if [ "$WITH_YD" = "1" ] && [ ! -e "$TARGET/$tr" ]; then
+            mkdir -p "$TARGET/$(dirname "$tr")"; cp "$SRC/$bf" "$TARGET/$tr"
+          fi
+        else
+          [ -e "$TARGET/$tr" ] || { mkdir -p "$TARGET/$(dirname "$tr")"; cp "$SRC/$bf" "$TARGET/$tr"; }
         fi
         ;;
       *)
@@ -1159,18 +1181,19 @@ for s in "${STACK_ARR[@]:-}"; do
   merge_preset "$(stack_dir "$s")"
 done
 
-# 2b-2) #78: 옵트인 스킬 묶음. skills/yd-skills-personal/skills 를 .claude/skills 로 복사하고 agents 는 preset 에서 머지한다.
+# 2b-2) #78: 옵트인 스킬 묶음. skills.yaml 의 personal 그룹을 .claude/skills 로 복사하고 agents 는 preset 에서 머지한다.
 if [ "$WITH_PERSONAL" -eq 1 ]; then
-  if [ -d "$SRC/skills/yd-skills-personal/skills" ]; then
+  while IFS= read -r pname; do
+    [ -n "$pname" ] && [ -d "$SRC/skills/$pname" ] || continue
     while IFS= read -r f; do
-      rel=".claude/skills/${f#"$SRC/skills/yd-skills-personal/skills/"}"
+      rel=".claude/skills/${f#"$SRC/skills/"}"
       if [ -L "$TARGET/.claude/skills" ] && [ -e "$TARGET/$rel" ]; then
         continue
       fi
       mkdir -p "$TARGET/$(dirname "$rel")"
       cp "$f" "$TARGET/$rel"
-    done < <(find "$SRC/skills/yd-skills-personal/skills" -type f ! -path '*/__pycache__/*' ! -name '*.pyc')
-  fi
+    done < <(find "$SRC/skills/$pname" -type f ! -path '*/__pycache__/*' ! -name '*.pyc')
+  done < <(skill_group personal)
   merge_preset "$SRC/$PERSONAL_PRESET"
   echo "== personal skills merged ($PERSONAL_PRESET) ==" >&2
 fi
@@ -1300,7 +1323,7 @@ VALIDATOR_STASH=""
 install_agents_yaml() {
   local tpl="$SRC/presets/agents-yaml/AGENTS.yaml"
   if [ "$LANG_OPT" = "en" ]; then tpl="$SRC/presets/agents-yaml/AGENTS.en.yaml"; fi
-  local validator="$SRC/skills/yd-skills/skills/yd-agents-yaml/scripts/check-agents-yaml.sh"
+  local validator="$SRC/skills/yd-agents-yaml/scripts/check-agents-yaml.sh"
   if [ -f "$tpl" ] && { [ "$INPLACE" -eq 1 ] || [ ! -e "$TARGET/AGENTS.yaml" ]; }; then
     LC_ALL=C sed -e "s/{{PROJECT_NAME}}/$NAME_SED/g" -e "s/{{TODAY}}/$(date +%Y-%m-%d)/g" "$tpl" > "$TARGET/AGENTS.yaml"
   fi
