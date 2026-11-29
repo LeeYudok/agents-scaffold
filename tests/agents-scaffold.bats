@@ -1404,15 +1404,19 @@ PY
   run "$SCRIPT" "$t" --yes
   [ "$status" -eq 0 ]
   echo "- [mine](project_mine.md) — user entry" >> "$t/.claude/memory/MEMORY.md"
-  # an older install shipped this repo's memory: simulate one byte-identical leaked file
-  cp "$REPO_ROOT/.claude/memory/project_dotfiles-ssot.md" "$t/.claude/memory/"
+  # 레포 자체 메모리는 더 이상 git 에 없다(#207). 로컬에 있을 때만 옛 설치의 유출 사본 보고를 확인한다
+  leak="$REPO_ROOT/.claude/memory/project_dotfiles-ssot.md"
+  if git -C "$REPO_ROOT" ls-files --error-unmatch "$leak" >/dev/null 2>&1; then
+    cp "$leak" "$t/.claude/memory/"
+  fi
   run "$SCRIPT" "$t" --update --yes
   [ "$status" -eq 0 ]
-  [[ "$output" == *"! .claude/memory/project_dotfiles-ssot.md"* ]]
+  if [ -f "$t/.claude/memory/project_dotfiles-ssot.md" ]; then
+    [[ "$output" == *"! .claude/memory/project_dotfiles-ssot.md"* ]]
+  fi
   [[ "$output" != *"+ .claude/memory/"* ]]
   [ ! -e "$t/.claude/memory/MEMORY.md.new" ]
   grep -q 'project_mine' "$t/.claude/memory/MEMORY.md"
-  [ -f "$t/.claude/memory/project_dotfiles-ssot.md" ]   # reported, never auto-deleted
   [ "$(find "$t/.claude/memory" -maxdepth 1 -name 'feedback_*.md' | wc -l | tr -d ' ')" -eq 0 ]
 }
 
