@@ -32,6 +32,10 @@ Claude Code(v2.1.277+)·Codex·Antigravity(agy) 모두 이 파일을 네이티�
 
 @.claude/memory/MEMORY.md
 
+## 관련 레포 주소는 docs/related-repos.json (#195)
+
+이 레포 밖에 원본이 있는 레포([LeeYudok/dotfiles](https://github.com/LeeYudok/dotfiles)·[LeeYudok/skills](https://github.com/LeeYudok/skills))의 주소는 `docs/related-repos.json` 에 한 번만 정의한다. 원본을 옮기면 `url` 을 바꾸고 옛 주소를 `previous_urls` 에 넣은 뒤 `python3 scripts/dev/check-related-repos.py` 로 남은 옛 링크를 찾아 고친다. CI(`test.yml`)도 같은 검사를 돌린다.
+
 ## 스킬 원본은 LeeYudok/skills (#183)
 
 `skills/`·`.claude/agents/yd-*.md`·`presets/skills/personal/.claude/agents/`·`scripts/install-skills.sh`·`tests/test_install_skills.sh` 는 [LeeYudok/skills](https://github.com/LeeYudok/skills) 의 동기화 사본이다. 여기서 직접 고치지 않는다 — skills 리포에서 고치고 머지하면 `Sync skills` 워크플로(매일·수동)가 동기화 PR 을 연다. 로컬에서 바로 맞추려면 `scripts/sync-skills.sh`, 차이만 보려면 `--check`. 받아온 커밋은 `.skills-upstream` 에 남는다.
