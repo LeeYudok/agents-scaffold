@@ -33,6 +33,10 @@ Memory index:
 
 @.claude/memory/MEMORY.md
 
+## Skill source
+
+Shared skills under `.claude/skills/`·`.agents/skills/` (`yd-*` and others) come from [LeeYudok/skills](https://github.com/LeeYudok/skills). Do not edit the copies in this project; open an issue or PR there and pull updates from it. Candidate external skills are listed in that repo's `skills/EXTERNAL-SKILLS.md`.
+
 ## .claude/ infrastructure
 
 Overview in [.claude/README.md](.claude/README.md); each subdirectory README carries the
