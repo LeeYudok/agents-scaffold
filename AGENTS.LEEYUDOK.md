@@ -39,7 +39,7 @@
 
 ## 작업 환경
 
-`dotfiles/install.sh` 로 맞춘 macOS 머신의 실측값이다. 다시 뽑으려면 `dotfiles/scripts/versions.sh --md` 를 실행해 이 표를 바꾼다.
+[LeeYudok/dotfiles](https://github.com/LeeYudok/dotfiles) 의 `install.sh` 로 맞춘 macOS 머신의 실측값이다. 다시 뽑으려면 그 레포의 `scripts/versions.sh --md` 를 실행해 이 표를 바꾼다.
 버전이 다른 머신에서는 이 표가 아니라 그 머신의 출력이 맞다.
 
 측정: 2026-11-04, macOS(Apple Silicon)
