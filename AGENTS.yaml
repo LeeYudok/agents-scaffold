@@ -97,6 +97,7 @@ commands:
   skills:
     sync: scripts/sync-skills.sh
     sync_check: 'scripts/sync-skills.sh --check'
+    sync_stage: 'scripts/sync-skills.sh --stage'
   plugins:
     build: scripts/dev/build-plugins.py
 
