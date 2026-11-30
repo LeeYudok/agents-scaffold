@@ -38,6 +38,8 @@ Claude Code(v2.1.277+)·Codex·Antigravity(agy) 모두 이 파일을 네이티�
 
 `.claude/skills/`·`.agents/skills/` 의 공용 스킬(`dok3-*` 등)은 [LeeYudok/skills](https://github.com/LeeYudok/skills) 가 원본이다. 이 프로젝트의 사본을 고치지 말고 그 레포에 이슈·PR 을 올리고, 업데이트는 그 레포에서 받는다. 외부 스킬 후보는 그 레포의 `skills/EXTERNAL-SKILLS.md`.
 
+`Sync skills` 워크플로는 `scripts/sync-skills.sh --stage`로 스킬 파일과 `skills.yaml`을 함께 스테이징한다. PR을 열기 전에 스킬 폴더와 설치 목록이 일치하는지 검증한다.
+
 ## .claude/ 인프라
 
 개요는 [.claude/README.md](.claude/README.md), 각 하위 디렉터리 README 에 작성 골격과
