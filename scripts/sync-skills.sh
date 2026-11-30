@@ -2,10 +2,11 @@
 # LeeYudok/skills(스킬 SSOT)를 이 리포의 같은 경로에 동기화한다 (#183).
 # 이 리포의 skills/ 등은 사본이다 — 스킬은 LeeYudok/skills 에서 고친다.
 #
-# 사용: scripts/sync-skills.sh [--ref <branch|tag|sha>] [--source <로컬 skills 클론>] [--check]
+# 사용: scripts/sync-skills.sh [--ref <branch|tag|sha>] [--source <로컬 skills 클론>] [--check|--stage]
 #   --ref     받을 ref (기본 main)
 #   --source  네트워크 대신 로컬 클론을 쓴다 (그 클론의 작업 트리가 아니라 --ref 커밋을 쓴다)
 #   --check   바꾸지 않고 차이 유무만 종료코드로 알린다 (0=같음, 1=다름)
+#   --stage   깨끗한 체크아웃에서 동기화한 경로와 기준 커밋을 함께 스테이징한다
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -13,15 +14,29 @@ URL="https://github.com/LeeYudok/skills.git"
 REF="main"
 SOURCE=""
 CHECK=0
+STAGE=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --ref)    REF="$2"; shift 2 ;;
     --source) SOURCE="$2"; shift 2 ;;
     --check)  CHECK=1; shift ;;
-    -h|--help) sed -n 2,9p "$0"; exit 0 ;;
+    --stage)  STAGE=1; shift ;;
+    -h|--help) sed -n 2,10p "$0"; exit 0 ;;
     *) echo "오류: 알 수 없는 옵션 '$1'" >&2; exit 2 ;;
   esac
 done
+
+if [[ $STAGE -eq 1 ]]; then
+  if [[ $CHECK -eq 1 ]]; then
+    echo '오류: --check 와 --stage 는 함께 사용할 수 없다' >&2
+    exit 2
+  fi
+  status="$(git -C "$ROOT" status --porcelain)"
+  if [[ -n "$status" ]]; then
+    echo '오류: --stage 에는 깨끗한 체크아웃이 필요하다' >&2
+    exit 2
+  fi
+fi
 
 # 동기화 대상. skills 리포와 이 리포가 같은 상대 경로를 쓴다.
 # skills/ 는 skills/<이름>/ 로 평탄하고 그룹은 skills.yaml 에 있다(skills#272).
@@ -77,6 +92,9 @@ if [[ $CHECK -eq 1 ]]; then
   exit 1
 fi
 printf '%s\n' "$sha" > "$ROOT/.skills-upstream"
+if [[ $STAGE -eq 1 ]]; then
+  git -C "$ROOT" add -A -- "${PATHS[@]}" .skills-upstream
+fi
 if [[ $changed -eq 1 ]]; then
   echo "반영 — LeeYudok/skills@${sha:0:12}"
 else
