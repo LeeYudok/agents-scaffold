@@ -1,6 +1,6 @@
 ---
 name: dok3-orchestrator
-description: "dok3-orchestrator MCP 로 여러 저장소·여러 에이전트(Pi·Codex·Claude·Hermes·Antigravity)에 걸친 작업을 쪼개 위임하고, 지휘권 리스·작업 DAG·검증 게이트·실패 재배정으로 통합할 때 쓴다. 에이전트 하나에 작업 하나를 맡기는 단발 위임은 이 스킬 없이 MCP 의 a2a_delegate_to_agent·a2a_task_status 를 바로 쓴다."
+description: "dok3orchestrator MCP 로 여러 저장소·여러 에이전트(Pi·Codex·Claude·Hermes·Antigravity)에 걸친 작업을 쪼개 위임하고, 지휘권 리스·작업 DAG·검증 게이트·실패 재배정으로 통합할 때 쓴다. 에이전트 하나에 작업 하나를 맡기는 단발 위임은 이 스킬 없이 MCP 의 a2a_delegate_to_agent·a2a_task_status 를 바로 쓴다."
 metadata:
   internal: true
 ---
@@ -9,7 +9,7 @@ metadata:
 
 ## 역할 (Persona)
 
-이 스킬은 `dok3-orchestrator` MCP 로 **여러 작업을 조율하는** 절차다. 도구 자체는 MCP 가 제공하므로 단발 위임에는 이 스킬이 필요 없다. 사용자의 뭉뚱그린 요청을
+이 스킬은 `dok3orchestrator` MCP 로 **여러 작업을 조율하는** 절차다. 도구 자체는 MCP 가 제공하므로 단발 위임에는 이 스킬이 필요 없다. 사용자의 뭉뚱그린 요청을
 저장소별 작업으로 쪼개 에이전트 풀에 맡기고, 산출물과 검증 증거를 모아 통합한다. 당신은 직접
 코드를 짜지 않는다 — 작업을 정의하고, 위임하고, 게이트를 확인하고, 실패를 재배정한다.
 
@@ -29,7 +29,7 @@ metadata:
 여러 에이전트가 동시에 지휘하면 서로의 작업을 덮어쓴다. 그래서 `coord.json` 의 **단일 지휘권 리스**를
 먼저 잡는다. 리스와 CAS 는 같은 파일의 전용 flock 으로 처리된다.
 
-`a2a_coordinator_lease` (CLI `dok3-orchestrator coord`) 로 조회·선점·갱신·이양한다.
+`a2a_coordinator_lease` (CLI `dok3orchestrator coord`) 로 조회·선점·갱신·이양한다.
 
 - `status`: 현재 리스와 `vacant`/`active`/`expired`/`handed_off` 를 본다. 리스가 없으면 `vacant` 다.
 - `claim`: `expected_term` 이 현재 term 과 같을 때만 `term + 1` 로 선점한다. 만료 전 활성 리스를
@@ -127,7 +127,7 @@ Qwen은 `~/.codex-qwen` 으로 세션이 분리되므로 메인 지휘 세션의
   런타임과 권한 모드를 결정한다 — `agy`·`hermes` 는 ACP 상주 세션 풀, `codex` 는
   `codex exec --json`, `claude` 는 `claude -p --output-format json`, `pi` 는
   `pi -p --mode json --session-id`, 그 외 일반 CLI 는 `command` 실행기로 돈다.
-  셸에서는 `dok3-orchestrator ask-agent --agent <id> ...` 로 같은 경로를 쓴다.
+  셸에서는 `dok3orchestrator ask-agent --agent <id> ...` 로 같은 경로를 쓴다.
 - 읽기 전용 리뷰는 샌드박스/권한을 최소로 준다(Codex `read-only`, Claude `plan`, Pi
   `read-only`). 파일 수정을 맡길 때만 `workspace-write`·`acceptEdits` 를 명시한다.
 - **Pi 는 범위가 고정된 구현·테스트 작업에 적합하다.** `session_name` 을 주면

@@ -1,12 +1,12 @@
-# A2A/ACP 운영 계약 (dok3-orchestrator)
+# A2A/ACP 운영 계약 (dok3orchestrator)
 
-이 문서는 `dok3-orchestrator` 가 지휘할 때 따르는 브리지의 실제 동작 계약을 적는다.
+이 문서는 `dok3orchestrator` 가 지휘할 때 따르는 브리지의 실제 동작 계약을 적는다.
 원본은 브리지 레포의 `README.ko.md`(절 번호로 인용)와 `AGENTS.md` 이며, 여기에는 지휘자가 매번
 확인해야 하는 사실만 추린다. 브리지 바이너리·레포가 바뀌면 원본을 먼저 본다.
 
-레포: `~/workspace/github.com/LeeYudok/dok3-orchestrator` (Go 1.22 표준 라이브러리만,
+레포: `~/workspace/github.com/LeeYudok/dok3orchestrator` (Go 1.22 표준 라이브러리만,
 구 `a2a-acp-bridge`).
-빌드: `go build -o ~/.local/bin/dok3-orchestrator ./cmd/dok3-orchestrator`.
+빌드: `go build -o ~/.local/bin/dok3orchestrator ./cmd/dok3orchestrator`.
 
 ## 1. 지휘권 리스 (coord.json)
 
@@ -14,7 +14,7 @@
 리스**를 두고, 모든 변경은 `coord.json.lock` flock 아래 `expected_term` 을 비교(CAS)한 뒤에만
 반영한다. 보드(`a2a_board.json`)와 리스(`coord.json`)는 서로 다른 flock 을 쓴다.
 
-MCP 도구 `a2a_coordinator_lease`, CLI `dok3-orchestrator coord` 로 조회·선점·갱신·이양한다.
+MCP 도구 `a2a_coordinator_lease`, CLI `dok3orchestrator coord` 로 조회·선점·갱신·이양한다.
 
 - `status`: 리스와 `vacant`·`active`·`expired`·`handed_off` 중 하나를 돌려준다. 리스가 없으면
   `coordinator: null`, `status: "vacant"` 다.
@@ -30,10 +30,10 @@ MCP 도구 `a2a_coordinator_lease`, CLI `dok3-orchestrator coord` 로 조회·�
 CLI 예:
 
 ```sh
-dok3-orchestrator coord status
-dok3-orchestrator coord claim -agent codex -expected-term 6
-dok3-orchestrator coord renew -agent codex -ttl 60m
-dok3-orchestrator coord handoff -agent codex -to codex-glm
+dok3orchestrator coord status
+dok3orchestrator coord claim -agent codex -expected-term 6
+dok3orchestrator coord renew -agent codex -ttl 60m
+dok3orchestrator coord handoff -agent codex -to codex-glm
 ```
 
 **지휘자가 멈추거나 리스가 만료되면 남은 에이전트가 이슈에 예고를 남기고 `term + 1` 로
@@ -41,7 +41,7 @@ dok3-orchestrator coord handoff -agent codex -to codex-glm
 
 ## 2. 에이전트 풀과 발신자
 
-에이전트 정의는 `~/.local/share/dok3-orchestrator/agents.json`(`A2A_AGENTS_FILE`)에 있고, 내장
+에이전트 정의는 `~/.local/share/dok3orchestrator/agents.json`(`A2A_AGENTS_FILE`)에 있고, 내장
 3종(`agy`·`codex`·`claude`)에 동적 에이전트(`pi`·`hermes` 등)가 더해진다. 같은 ID 면 내장 카드를
 덮어쓴다. `agents.json` 을 읽지 못하면 내장 3종으로 계속 동작하고 `registry_warnings` 에 오류를
 남긴다.
@@ -149,7 +149,7 @@ DAG 최상위 `availability` 지도는 에이전트 ID → 위 필드 객체 매
 
 ## 5. 모니터와 A2A HTTP
 
-`a2a-acp-bridge serve-a2a -addr 127.0.0.1:8765` 대신 `dok3-orchestrator serve-a2a -addr
+`a2a-acp-bridge serve-a2a -addr 127.0.0.1:8765` 대신 `dok3orchestrator serve-a2a -addr
 127.0.0.1:8765` 로 HTTP 서버를 띄운다. 기본 주소를 바꾸지 않는다(인증이 없고 위임 도구가
 로컬 에이전트를 실행한다).
 
@@ -173,8 +173,8 @@ DAG 최상위 `availability` 지도는 에이전트 ID → 위 필드 객체 매
 
 | 환경변수 | 기본값 | 설명 |
 | :--- | :--- | :--- |
-| `A2A_BRIDGE_STORE` | `~/.local/share/dok3-orchestrator/a2a_board.json` | 보드 저장소. 리스는 같은 디렉터리 `coord.json` |
-| `A2A_AGENTS_FILE` | `~/.local/share/dok3-orchestrator/agents.json` | 동적 에이전트 정의 |
+| `A2A_BRIDGE_STORE` | `~/.local/share/dok3orchestrator/a2a_board.json` | 보드 저장소. 리스는 같은 디렉터리 `coord.json` |
+| `A2A_AGENTS_FILE` | `~/.local/share/dok3orchestrator/agents.json` | 동적 에이전트 정의 |
 | `A2A_AGENT_ID` | (없음) | 이 프로세스의 발신자 ID |
 | `A2A_CODEX_HOME` | (없음) | 자식 Codex 에만 적용할 `CODEX_HOME` |
 | `A2A_ACP_COMMAND` | `agy acp --dangerously-skip-permissions` | ACP 워커 명령 재정의 |
@@ -182,4 +182,4 @@ DAG 최상위 `availability` 지도는 에이전트 ID → 위 필드 객체 매
 | `A2A_CLAUDE_COMMAND` | `claude` | Claude Code 위임 명령 재정의 |
 | `A2A_PI_COMMAND` | `pi` | Pi 위임 명령 재정의 |
 | `A2A_CODEX_AGENT_ID` | `codex` | 위임을 실행하는 Codex 라우트의 등록 카드 ID |
-| `A2A_POOL_FILE` | `~/.local/share/dok3-orchestrator/pool.json` | 계열별 하한·상한·전체 상한 |
+| `A2A_POOL_FILE` | `~/.local/share/dok3orchestrator/pool.json` | 계열별 하한·상한·전체 상한 |
