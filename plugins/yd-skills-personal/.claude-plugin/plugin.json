@@ -1,12 +1,12 @@
 {
   "name": "yd-skills-personal",
-  "description": "agents-scaffold 의 옵트인 스킬 — 메인테이너 환경 전용(dok3-hugo-tech-blog·git-sync·git-ship·claude-auth-sync·finguard·doksam-ui·script-editor·sdlc-orchestrator·session-recording·agents-mem·naver-blog·dok3-orchestrator). 한국어 전용.",
+  "description": "agents-scaffold 의 옵트인 스킬 — 메인테이너 환경 전용(dok3-hugo-tech-blog·git-sync·git-ship·claude-auth-sync·finguard·doksam-ui·script-editor·sdlc-orchestrator·session-recording·agents-mem·naver-blog·dok3-orchestrator·thesis). 한국어 전용.",
   "author": {
     "name": "LeeYudok"
   },
   "homepage": "https://github.com/LeeYudok/agents-scaffold",
   "repository": "https://github.com/LeeYudok/agents-scaffold",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "keywords": [
     "skills",
     "korean"

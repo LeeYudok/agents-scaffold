@@ -1,0 +1,3 @@
+interface:
+  display_name: "dok3-시스템구성도작성"
+  short_description: "참조 이미지와 요구사항으로 편집 가능한 시스템 구성도 SVG 작성"
