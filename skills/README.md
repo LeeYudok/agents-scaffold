@@ -12,7 +12,7 @@ skills/<이름>/
 
 새 스킬은 리포의 `templates/example-skill/` 을 복제해 만들고 `skills.yaml` 에 이름을 더한다.
 
-## common — 기본 설치 (20개)
+## common — 기본 설치 (22개)
 
 | 스킬 | 에이전트 | 설명 |
 |---|---|---|
@@ -31,8 +31,10 @@ skills/<이름>/
 | [dok3-oracle](dok3-oracle/SKILL.md) | ○ | Oracle Database 에서 SQL·PL/SQL 을 작성하거나 PostgreSQL 에서 옮겨 올 때, 빈 문자열 NULL·DATE 시각·VARCHAR2 바이… |
 | [dok3-pentest-report-kr](dok3-pentest-report-kr/SKILL.md) | — | 모의해킹·침투테스트·취약점 점검 결과(개별 finding 목록이나 보안 점검 도구의 findings JSON)를 한국어 종합 보안 점검 보고서로 조립한다. |
 | [dok3-pg](dok3-pg/SKILL.md) | ○ | PostgreSQL 고유 동작(timestamptz·numeric·실행계획·잠금을 잡는 ALTER·CREATE INDEX CONCURRENTLY·VACUUM·직렬… |
+| [dok3-privacy-gate](dok3-privacy-gate/SKILL.md) | — | 공개 전 Git 변경과 텍스트에서 인증정보, 개인 PC 경로, 내부 호스트·IP를 검사한다. 자동 검사에는 Bun이 필요하다. |
 | [dok3-react](dok3-react/SKILL.md) | ○ | React 컴포넌트를 설계·구현·리팩터링하거나 상태 관리, useEffect 남용, 리렌더 성능, 접근성 문제를 다룰 때 사용한다. |
 | [dok3-sqlite](dok3-sqlite/SKILL.md) | ○ | SQLite 파일을 직접 읽고 쓰거나, 읽기 전용 조회·WAL·잠금·마이그레이션·동적 테이블명 주입 같은 SQLite 고유 문제를 다룰 때 사용한다. |
+| [dok3-system-architecture-diagram](dok3-system-architecture-diagram/SKILL.md) | — | 참조 이미지·요구사항으로 편집 가능한 시스템 구성도 SVG 를 만든다(네트워크 구역·서버·DB·연결선). |
 | [dok3-typescript](dok3-typescript/SKILL.md) | — | TypeScript 코드를 작성·리뷰할 때 타입 경계, 비동기 상태, DOM 접근, strict 설정을 점검한다. |
 | [dok3-visual-brief](dok3-visual-brief/SKILL.md) | ○ | 사업계획서·결재 문서·제안서·현황 보고를 그림 중심 한 페이지(HTML)로 만든다. |
 | [dok3-writer-kr](dok3-writer-kr/SKILL.md) | ○ | doksam 스타일 한국어 글쓰기·교정·요약 — 의미가 전달되는 논리적 단문, 번역투·군더더기 제거, 주장마다 |
@@ -43,7 +45,7 @@ skills/<이름>/
 
 | 스킬 | 에이전트 | 설명 |
 |---|---|---|
-| `dok3-orchestrator` | — | dok3-orchestrator MCP 로 여러 저장소·여러 에이전트(Pi·Codex·Claude·Hermes·Antigravity)에 걸친 작업을 쪼개 위임하고… |
+| `dok3-orchestrator` | — | dok3orchestrator MCP 로 여러 저장소·여러 에이전트(Pi·Codex·Claude·Hermes·Antigravity)에 걸친 작업을 쪼개 위임하고… |
 | `dok3-hugo-tech-blog` | — | Write, expand, validate, and safely publish Korean Hugo technical-course chapters in the d… |
 | `dok3-agents-mem` | — | 에이전트 메모리·전역 지침·설정을 GitLab agents-mem 레포에 백업하고 되돌린다. |
 | `dok3-claude-auth-sync` | — | 한 PC 에서 claude login 으로 다시 인증한 Claude Code 로그인을, 사용자가 등록해 둔 다른 PC·서버에도 똑같이 맞춘다. |
@@ -56,13 +58,12 @@ skills/<이름>/
 | `dok3-sdlc-orchestrator` | ○ | 사용자가 "홈페이지 만들어줘" 등 단일 요청으로 서비스 전체 제작을 원할 때 기획(dok3-mobile-web-planner), 구현(dok3-nextjs), 보… |
 | `dok3-session-recording` | — | 사용자가 "녹음시작" / "녹음 시작" / "강의 녹음" / "회의 녹음" / "전사 시작" 이라고 하거나, 실시간 강의·회의·교육 세션의 녹음과 요약을 요청할 … |
 
-## scaffold — agents-scaffold 프로젝트 설치 전용 (5개)
+## scaffold — agents-scaffold 프로젝트 설치 전용 (4개)
 
 | 스킬 | 에이전트 | 설명 |
 |---|---|---|
 | [dok3-grill-me](dok3-grill-me/SKILL.md) | — | 사용자가 /dok3-grill-me 를 호출하거나 아이디어·기능 요청·스펙을 구현 전에 굽고(grill)·압박 검증하고·심문해 달라고 할 때 사용. |
 | [dok3-review](dok3-review/SKILL.md) | — | 코드 변경사항 전체 리뷰. |
-| [search-first](search-first/SKILL.md) | — | 코드를 새로 짜기 전에 기존 솔루션(레포 내부 → 사내 미러 → 패키지 레지스트리 → MCP/스킬 → GitHub)을 먼저 검색하는 워크플로. |
 | [dok3-security-precheck](dok3-security-precheck/SKILL.md) | — | 외부 보안팀 코드 검사 전 자체 사전점검. |
 | [dok3-status](dok3-status/SKILL.md) | — | 프로젝트 상태 한눈에 보기. |
 
