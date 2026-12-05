@@ -10,6 +10,7 @@
 | `claude/adapter.sh` | Claude Code 어댑터 (`harness_apply_claude`) |
 | `codex/adapter.sh` | Codex CLI 어댑터 (`emit_codex_agents`, `harness_apply_codex` → `.codex/agents/*.toml`, `.codex/hooks.json`) |
 | `agy/adapter.sh` | Google Antigravity 어댑터 (`emit_agy_rules`, `emit_agy_agents`, `harness_apply_agy` → `.agents/rules/*.md`, `.agents/agents/*.md`, `.agents/hooks.json`) |
+| `pi/adapter.sh` | Pi 코딩 에이전트 어댑터 (`harness_apply_pi` — `AGENTS.md`·`.agents/skills/` 네이티브 사용) |
 
 ## 어댑터 인터페이스 규약
 

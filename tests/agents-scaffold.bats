@@ -2101,3 +2101,15 @@ PY_STATE
   run "$copy/scripts/check-agents-yaml.sh"
   [ "$status" -eq 0 ]
 }
+
+@test "--harness pi installs AGENTS.md, .agents/skills, pre-commit hook and drops Claude-only layers" {
+  git -C "$BATS_TEST_TMPDIR" init -q
+  run bash "$SCRIPT" "$BATS_TEST_TMPDIR" --lang en --harness pi --yes
+  [ "$status" -eq 0 ]
+  [ -f "$BATS_TEST_TMPDIR/AGENTS.md" ]
+  [ -d "$BATS_TEST_TMPDIR/.agents/skills" ]
+  [ -x "$BATS_TEST_TMPDIR/.git/hooks/pre-commit" ]
+  grep -q '"harness": "pi"' "$BATS_TEST_TMPDIR/.claude/.scaffold.json"
+  [ ! -d "$BATS_TEST_TMPDIR/.claude/commands" ]
+  [ ! -d "$BATS_TEST_TMPDIR/.claude/workflows" ]
+}

@@ -23,7 +23,7 @@ Usage:
                  Also install the opt-in skills/agents tied to the maintainer's environment
                  (presets/skills/personal: GitLab agents-mem, host sync, ui.doksam.com, FinGuard, ...).
                  Korean only. --update refreshes them when the target already has any of them.
-  --harness      Target agent harness: claude (default), codex, agy, or all.
+  --harness      Target agent harness: claude (default), codex, agy, pi, or all.
                  All three read AGENTS.md natively. Skills live once in .agents/skills
                  (Codex/agy native) and Claude Code reads them via the symlink
                  .claude/skills -> ../.agents/skills, whatever the harness (a copy
@@ -157,8 +157,8 @@ TARGET="$(cd "$TARGET" && pwd)"
 [ -z "$NAME" ] && NAME="$(basename "$TARGET")"
 
 case "$HARNESS" in
-  claude|codex|agy|all) ;;
-  *) echo "Unknown --harness '$HARNESS' (claude|codex|agy|all)" >&2; exit 1 ;;
+  claude|codex|agy|pi|all) ;;
+  *) echo "Unknown --harness '$HARNESS' (claude|codex|agy|pi|all)" >&2; exit 1 ;;
 esac
 
 # --- 이슈 #10: SRC 결정. 로컬 clone 이면 BASH_SOURCE 기준, curl 파이프 등으로
@@ -515,7 +515,7 @@ skills_ssot_for_update() {
 # --- 하네스 어댑터 로드 (harnesses/{common,claude,codex,agy}) ---
 # shellcheck source=../harnesses/common.sh
 [ -f "$SRC/harnesses/common.sh" ] && . "$SRC/harnesses/common.sh"
-for _ha in claude codex agy; do
+for _ha in claude codex agy pi; do
   # shellcheck disable=SC1090
   [ -f "$SRC/harnesses/$_ha/adapter.sh" ] && . "$SRC/harnesses/$_ha/adapter.sh"
 done
@@ -579,7 +579,7 @@ try:
         raise ValueError("state must be an object")
     if "schema_version" in data and data["schema_version"] != 1:
         raise ValueError("unsupported schema_version")
-    for key, choices in (("forge", ("github", "gitlab")), ("lang", ("ko", "en")), ("harness", ("claude", "codex", "agy", "all"))):
+    for key, choices in (("forge", ("github", "gitlab")), ("lang", ("ko", "en")), ("harness", ("claude", "codex", "agy", "pi", "all"))):
         if data.get(key) not in choices:
             raise ValueError(f"invalid {key}")
     stacks = data.get("stacks", "")
@@ -1305,14 +1305,18 @@ case "$HARNESS" in
   codex)
     type harness_apply_codex >/dev/null 2>&1 && harness_apply_codex
     ;;
+  pi)
+    type harness_apply_pi >/dev/null 2>&1 && harness_apply_pi
+    ;;
   all)
     type harness_apply_claude >/dev/null 2>&1 && harness_apply_claude
     type harness_apply_agy >/dev/null 2>&1 && harness_apply_agy
     type harness_apply_codex >/dev/null 2>&1 && harness_apply_codex
+    type harness_apply_pi >/dev/null 2>&1 && harness_apply_pi
     ;;
 esac
-#   .claude/agents(#64)와 .claude/settings.json(훅 원본, #65)은 어댑터의 원본이라 codex/agy 에서도 남긴다.
-if [ "$HARNESS" = "codex" ] || [ "$HARNESS" = "agy" ]; then
+#   .claude/agents(#64)와 .claude/settings.json(훅 원본, #65)은 어댑터의 원본이라 codex/agy/pi 에서도 남긴다.
+if [ "$HARNESS" = "codex" ] || [ "$HARNESS" = "agy" ] || [ "$HARNESS" = "pi" ]; then
   echo "== harness=$HARNESS: removing Claude Code-only layers ==" >&2
   rm -rf "$TARGET/.claude/commands" "$TARGET/.claude/workflows"
 fi
