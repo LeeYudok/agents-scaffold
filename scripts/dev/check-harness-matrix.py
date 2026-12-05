@@ -108,7 +108,8 @@ def main(argv):
 
         measured = datetime.strptime(h["last_measured"], "%Y-%m-%d").date()
         age = (today - measured).days
-        if age < 0:
+        # 측정일은 KST 로 적고 CI 러너는 UTC 다. 시간대 차이로 하루 앞선 날짜는 허용한다 (#219).
+        if age < -1:
             errors.append(f"{hid}: last_measured 가 미래다 ({h['last_measured']})")
 
         caps = h["capabilities"]

@@ -186,6 +186,57 @@
         "source": "https://github.com/google-antigravity/antigravity-cli/blob/main/CHANGELOG.md (1.3.6~1.5.0) + https://antigravity.google/docs/{rules,skills,subagents,hooks}",
         "note": "CHANGELOG·공식문서 대조 후 1.5.0 으로 spike 재실측(2026-11-04, #90). glob 룰 미로드 외 판정 동일. agy plugin validate 1.5.0: yd-skills 스킬 18·personal 9 통과, version 없음 경고(마켓플레이스 미노출)·24,000B 초과 스킬 본문 절단 경고(handoff·dok3-mobile-web-planner)"
       }
+    },
+    {
+      "id": "pi",
+      "name": "Pi",
+      "cli_version": "pi 1.8.0",
+      "last_measured": "2026-12-06",
+      "tier": "baseline",
+      "trust_model": "project trust required for .pi/ and .agents/skills/ (--approve or /trust); AGENTS.md loads without trust",
+      "instruction_budget_bytes": null,
+      "capabilities": {
+        "instructions": {
+          "verdict": "pass",
+          "target": "AGENTS.md (+ AGENTS.override.md, CLAUDE.md)",
+          "evidence": "@earendil-works/pi-coding-agent 1.8.0 docs/configuration.md & security.md: cwd 및 상위 디렉터리에서 AGENTS.md·AGENTS.override.md·CLAUDE.md 를 project trust 없이 자동 로드"
+        },
+        "stack_p0_inline": {
+          "verdict": "pass",
+          "target": "AGENTS.md body",
+          "evidence": "AGENTS.md 본문에 스택 P0 인라인"
+        },
+        "repo_skills": {
+          "verdict": "pass",
+          "target": ".agents/skills/<name>/SKILL.md (requires project trust)",
+          "evidence": "@earendil-works/pi-coding-agent 1.8.0 docs/skills.md & security.md: .agents/skills/ 를 네이티브로 탐색(project trust 필요: --approve 또는 /trust)"
+        },
+        "subagents": {
+          "verdict": "n/a",
+          "target": "none",
+          "evidence": "Pi 는 내장 프로젝트 서브에이전트 파일 형식이 없다"
+        },
+        "path_scoped_rules": {
+          "verdict": "partial",
+          "target": "nested AGENTS.md (cwd/ancestors)",
+          "evidence": "cwd 및 상위 디렉터리의 AGENTS.md 만 로드하며 파일 glob 조건부 룰은 없다"
+        },
+        "lifecycle_hooks": {
+          "verdict": "n/a",
+          "target": ".pi/extensions/ (TS/JS, not JSON hooks)",
+          "evidence": "Pi 는 JSON 훅이 아니라 TypeScript/JavaScript 확장(.pi/extensions/)을 사용하므로 hook-adapter.py 대상이 아니다"
+        },
+        "oob_gate": {
+          "verdict": "pass",
+          "target": ".git/hooks/pre-commit",
+          "evidence": "하네스 무관 git pre-commit 게이트"
+        }
+      },
+      "docs_checked": {
+        "date": "2026-12-06",
+        "latest_version": "pi 1.8.0",
+        "source": "@earendil-works/pi-coding-agent 1.8.0 docs/{configuration,skills,security}.md"
+      }
     }
   ]
 }

@@ -250,7 +250,7 @@ Commit is not allowed.</span>
     <ul>
       <li><b>3 agents</b><span>read one <code>AGENTS.md</code> natively</span></li>
       <li><b>13 stack presets</b><span>12 with a build, type or lint gate</span></li>
-      <li><b>169 tests</b><span>bats regression suite for the installer</span></li>
+      <li><b>170 tests</b><span>bats regression suite for the installer</span></li>
       <li><b>0 runtimes</b><span>MIT-licensed plain files in your repo</span></li>
     </ul>
   </div>
@@ -365,6 +365,12 @@ Commit is not allowed.</span>
           <td data-label="Tier"><span class="badge baseline">baseline</span></td>
           <td data-label="Measured as working"><code>AGENTS.md</code> with inlined stack P0, skills, generated subagents and hooks, the git gate</td>
           <td data-label="Limits">Glob-triggered rules stopped loading on 1.5.0. Hooks run without a trust prompt — read <code>.agents/hooks.json</code> in a repo you did not write</td>
+        </tr>
+        <tr data-harness="pi" data-tier="baseline" data-version="pi 1.8.0">
+          <th scope="row">Pi <span class="ver">pi 1.8.0</span></th>
+          <td data-label="Tier"><span class="badge baseline">baseline</span></td>
+          <td data-label="Measured as working"><code>AGENTS.md</code> with inlined stack P0, skills (<code>.agents/skills/</code>), the git gate</td>
+          <td data-label="Limits">No file-path-scoped rules, built-in subagent files, or JSON hooks. <code>.agents/skills/</code> requires project trust</td>
         </tr>
       </tbody>
     </table>
