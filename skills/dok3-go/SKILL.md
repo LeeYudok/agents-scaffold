@@ -1,6 +1,6 @@
 ---
 name: dok3-go
-description: Go 코드를 작성·리뷰·리팩터링하거나 에러 처리, 동시성, 테스트, net/http 서버, go:embed 를 다룰 때 사용한다. Go 1.22+ 기준.
+description: Go 코드를 작성·리뷰·리팩터링하거나 에러 처리, 동시성, 테스트, net/http 서버, go:embed 를 다룰 때 사용한다. 순수 Go·zero-dependency·Rust 포팅 대비 규칙과, 규칙을 AST 검사기·baseline·변이 평가로 고정하는 품질 게이트도 다룬다. Go 1.22+ 기준.
 ---
 
 # dok3-go
@@ -10,6 +10,9 @@ Go 코드가 대상이다. SQL·스키마는 `dok3-db` 와 엔진별 스킬(`dok
 
 이 문서는 **일반론을 적지 않는다.** 판단이 갈리는 지점, 자주 틀리는 곳, 최근 버전에서
 바뀐 것만 담는다.
+
+레포 지침(AGENTS.md)이 순수 Go·zero-dependency·Rust 포팅을 선언하면 §10 프로필이 이 문서의
+다른 권고(§2 의 `context`·`errgroup` 등)보다 우선한다.
 
 ## 1. 에러
 
@@ -161,8 +164,94 @@ if got != want {
 - 새 엔드포인트·기능에 인가·검증 테스트가 있다
 - 에러가 `%w` 로 감싸져 있고, 분기 대상은 센티널로 노출한다
 - 외부 입력(파일명·경로·ID)이 검증 후에만 쓰임
+- 레포에 단일 검증 진입점(§9, 예: `go run ./scripts/go/buildcheck`)이 있으면 그 한 줄이 통과
 
-## 9. 이 문서의 단언 재현
+## 9. 기준을 기계로 고정한다
+
+AI 에이전트가 코딩하면 문서 규칙은 모델마다 지켜지는 정도가 다르다. 판정할 수 있는 규칙은
+검사기로 옮긴다. 그러면 어떤 모델이 쓰든 같은 기준을 통과해야 해서 결과가 한곳으로 모인다.
+아래는 narak-go 의 `scripts/go/rulecheck` 에서 검증한 설계다.
+
+- **검사기는 `go/parser`·`go/ast` 만으로 짠다.** 외부 린터 없이 폐쇄망에서도 돈다.
+- **허용 목록 방식, 모르면 가장 엄격하게.** 디렉터리를 영역(예: core·adapter·tool)으로 나누고
+  영역별 허용 import 를 둔다. 분류에 없는 새 디렉터리는 가장 엄격한 영역으로 본다.
+- **기존 위반은 사유가 있어야 하는 baseline 에 둔다.** 같은 파일에서 여러 번 나오면 `xN` 으로
+  개수를 적는다. 개수를 넘으면 실패(NEW)다. 줄었는데 목록이 그대로여도 실패(STALE)다.
+  그래서 목록은 실제 값으로 계속 내려간다.
+- **baseline 은 기준 브랜치 대비 동결한다.** 항목이 늘거나 개수가 커지면 실패(GROWN)다.
+  그러지 않으면 에이전트가 위반을 승인 목록에 넣어 통과시킨다.
+    - 예외는 새 규칙을 도입하며 기존 위반을 한 번 등록할 때뿐이다. baseline 에 `@rules` 줄로
+      규칙 목록을 선언하고, 그 목록은 검사기가 구현한 규칙과 정확히 같아야 한다. 기준 브랜치의
+      `@rules` 에 없던 규칙만 항목을 추가할 수 있다.
+    - "기준 baseline 에 항목이 하나도 없는 규칙은 새 규칙"으로 판정하면 안 된다. 위반 0건인
+      규칙이 그대로 구멍이 된다.
+- **문법 판정은 위치까지 본다.** `any` 는 타입 위치(필드·변수 타입·composite literal·
+  type assertion·`make`/`new` 인자·`any(x)` 변환)에서만 센다. 이름이 `any` 인 지역 변수는
+  타입이 아니다. 제네릭 제약 `[T any]` 는 동적 값이 아니라서 세지 않는다.
+  `interface{}` 는 메서드가 0개인 `*ast.InterfaceType` 노드로 잡는다(위치와 무관하게 항상 타입이다).
+- **출력은 결정적이고 종료 코드는 셋으로 나눈다.** 0 통과, 1 위반, 2 검사 불능(파싱 실패·
+  잘못된 baseline). 검사 불능을 통과로 처리하지 않는다.
+- **실제 레포 검사를 `go test ./...` 에 연결한다**(`TestRepoConforms`). 검사기를 따로 실행하지
+  않아도 테스트 단계에서 막힌다.
+- **평가기 자체를 검증한다.**
+    - 위반을 하나씩 주입한 테이블 테스트로, 정확히 그 위반 하나만 나오는지 확인한다.
+    - 변이 평가 실행기를 레포에 둔다. 검사기의 안전 장치를 하나씩 망가뜨려 자체 테스트가
+      모두 실패하는지 본다.
+    - 이 실행기는 원본 테스트가 먼저 통과하는지 확인한다. 변이 대상 문자열이 정확히 한 번
+      나오는지도 확인한다. 검사기를 고치면 변이 목록 갱신이 강제된다.
+- **평가기는 실행기와 분리한다.** 검사기·baseline·에이전트 지침·CI 설정을 게이트 파일로
+  지정한다. 에이전트는 이슈가 명시할 때만 이 파일들을 고치고, 사람이 리뷰·머지한다.
+- **검증 진입점은 하나로 둔다.** 진입점은 `scripts/go/buildcheck` 같은 Go 프로그램이다.
+  gofmt 검사 → vet → `CGO_ENABLED=0` build → test → 규칙 검사(baseline 동결) → 변이 평가를 실행한다.
+  하위 go 명령은 `GOPROXY=off GOSUMDB=off` 로 돌린다. CI YAML 은 이 한 줄만 부른다.
+  GitLab, Forgejo, 폐쇄망 러너가 같은 판정을 하고, 포지를 옮길 때 YAML 만 바꾼다.
+
+### 고수가 먼저 보는 것
+
+리뷰에서 지적받기 전에 기계로 잡을 수 있는 것부터 없앤다.
+
+- **구식 관용구.** gopls 의 modernize 분석기가 잡는 것을 남기지 않는다. `for i := 0; i < n; i++` 는
+  `for i := range n`(1.22), 맵 복사 루프는 `maps.Copy`(1.21), `strings.Split` 결과를 순회만 하면
+  `strings.SplitSeq`(1.24)로 바꾼다.
+- **외부 입력을 파싱하는 함수는 퍼즈 테스트를 둔다**(`testing.F`). 파일 포맷 디코더가
+  대표적이다. 패닉·무한 루프·과다 할당을 잡는다. 실패 입력은 `testdata/fuzz/<Name>/` 에
+  저장되고, 이후 `go test` 가 시드로 다시 돌린다.
+- **핫패스는 벤치마크를 둔다.** Go 1.24+ 는 `for b.Loop() { ... }` 를 쓴다.
+
+## 10. 프로필: 순수 Go + Rust 포팅 대비
+
+레포가 이 프로필을 선언하면 적용한다. 목적은 코드를 Rust 로 1:1 에 가깝게 옮길 수 있게 하는 것이다.
+
+- **의존성.** `go.mod` 에 `require` 가 없고 cgo 를 쓰지 않는다. `errgroup`(`golang.org/x/sync`) 대신
+  `sync.WaitGroup` 과 에러 채널을 쓴다.
+- **표준 라이브러리도 영역별로 나눈다.**
+    - core(핵심 엔진): Rust std 에 대응물이 있는 패키지만 쓴다.
+    - 포맷 컨테이너(`archive/zip`·`encoding/xml`·`compress/flate` 등): 포팅할 때 교체할 지점이다.
+      사용처를 헬퍼 하나로 모은다.
+    - adapter(MCP·HTTP 클라이언트 등 I/O): `encoding/json`·`net/http`·`os/exec` 를 허용한다.
+    - tool(`cmd/`·`scripts/`): 제한하지 않는다.
+- **Rust 대응.**
+
+| Rust | Go 에서 지킬 것 | 기계 판정 |
+| :--- | :--- | :--- |
+| 소유권 | 순환 참조 대신 슬라이스 + 인덱스, 데이터 소유자는 하나 | 리뷰 |
+| `Option<T>` | `(v, ok)`. 결과가 전부 `nil` 인 return 금지 | 가능 |
+| `Result<T, E>` + enum | 패키지 에러 타입 + `Kind`, `errors.Is`/`As`. `err.Error()` 문자열 비교 금지 | 비교만 가능 |
+| `enum` | `Kind` 태그 + 구조체. `any`·`interface{}` 타입·type switch 금지 | 가능 |
+| trait | 메서드 1~3개 인터페이스 | 리뷰 |
+| `static`/`include_bytes!` | 전역 변수·`init()` 금지. 예외는 `//go:embed` 와 변경하지 않는 테이블 | `init()` 만 가능 |
+| `panic!` 없는 라이브러리 | core·adapter 에서 `panic` 금지 | 가능 |
+| `thread` + `mpsc` | 공유 상태 대신 채널, 고정 개수 워커 풀, `context` 최소화(done 채널) | 리뷰 |
+
+- type switch 예외: case 가 전부 `xml.*` 타입이면 허용한다(`xml.Token` API 가 강제한다).
+  adapter 의 JSON-RPC 페이로드에도 `any` 를 허용한다.
+- **기존 레포에 적용할 때는 import 를 전수 조사해 허용 목록을 만든다.** 일반 초안을 그대로
+  붙이면 안 된다. narak-go 에서 일반 초안에는 `archive/zip`·`encoding/xml`·`encoding/binary` 가
+  빠져 있었다. 그대로 적용했다면 핵심 엔진 전체가 위반이 됐다.
+- 전역 변수 규칙은 문법만으로 불변 테이블과 일반 전역 변수를 구분할 수 없다. 기계 판정에서 빼고
+  리뷰로 남긴다.
+
+## 11. 이 문서의 단언 재현
 
 ```bash
 python3 .claude/skills/dok3-go/scripts/verify_go_claims.py
@@ -173,3 +262,10 @@ python3 .claude/skills/dok3-go/scripts/verify_go_claims.py
 재현한다. 하나라도 다르면 exit 1 이고, Go 가 없으면 사유를 찍고 건너뛴다. 언어 의미는 `go.mod`
 의 `go` 줄이 정하므로 재현도 그 줄을 단언의 일부로 둔다. Go 를 올린 뒤 돌려 보고, 다르면 문서를 고친다.
 단언과 테스트의 대응은 `tests/claims.json` 이 갖는다. CI 는 `.github/workflows/go-claims.yml`.
+
+## Learned warnings
+
+- (2026-12-05) 규칙 검사기가 `any` 를 식별자 이름으로 세면 `any := false` 같은 지역 변수까지 위반으로 잡는다. 타입 위치에서만 센다 (narak-go #4, LeeYudok/skills#308).
+- (2026-12-05) baseline 을 기준 브랜치 대비 동결하자 새 규칙을 도입하며 기존 위반을 등록하는 정당한 변경까지 막혔다. 그렇다고 "기준에 항목이 없는 규칙은 새 규칙"으로 풀면 위반 0건 규칙이 구멍이 된다. `@rules` 선언으로 구분한다 (narak-go #3).
+- (2026-12-05) `GOPROXY=off GOSUMDB=off` 에서 로컬 Go 가 `go.mod` 의 `go` 버전보다 낮으면 툴체인 자동 다운로드 검증이 실패한다(`checksum database disabled by GOSUMDB=off`). 해당 버전을 설치하거나 받아 둔 툴체인을 `GOTOOLCHAIN=local` 로 쓴다.
+- (2026-12-05) 구버전 Go 로 빌드한 `govulncheck` 는 새 버전 Go 문법의 패키지를 읽지 못하고 `package requires newer Go version` 을 낸다. 오류가 나도 종료 코드가 0 이라 "취약점 없음"으로 오인하기 쉽다. 현재 Go 로 `go install golang.org/x/vuln/cmd/govulncheck@<버전>` 을 다시 해 쓴다.
