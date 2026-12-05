@@ -315,18 +315,6 @@ EOF
   [[ "$output" == *"tier=full"* ]]
 }
 
-@test "harness matrix checker tolerates one day of timezone skew but not two (#219)" {
-  # KST 로 적은 측정일이 UTC 러너에서 하루 미래로 보여도 통과해야 한다.
-  latest=$(python3 -c 'import json,sys; print(max(h["last_measured"] for h in json.load(open(sys.argv[1]))["harnesses"]))' "$REPO_ROOT/docs/harness-matrix.json")
-  day_before=$(python3 -c 'import sys,datetime as d; print(d.date.fromisoformat(sys.argv[1])-d.timedelta(days=1))' "$latest")
-  two_before=$(python3 -c 'import sys,datetime as d; print(d.date.fromisoformat(sys.argv[1])-d.timedelta(days=2))' "$latest")
-  run python3 "$REPO_ROOT/scripts/dev/check-harness-matrix.py" --today "$day_before" --no-expiry
-  [ "$status" -eq 0 ]
-  run python3 "$REPO_ROOT/scripts/dev/check-harness-matrix.py" --today "$two_before" --no-expiry
-  [ "$status" -eq 1 ]
-  [[ "$output" == *"미래다"* ]]
-}
-
 @test "in-place self-clean removes bin presets docs/superpowers (run against repo copy)" {
   copy="$BATS_TEST_TMPDIR/repo-copy"
   cp -R "$REPO_ROOT" "$copy"

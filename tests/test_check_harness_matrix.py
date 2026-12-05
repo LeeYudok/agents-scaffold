@@ -82,11 +82,18 @@ class ExpiryTests(unittest.TestCase):
 
     def test_no_expiry_still_fails_on_consistency_errors(self):
         # 미래 날짜 실측은 만료가 아니라 정합성 오류다 — --no-expiry 로 가려지지 않는다.
-        before = (self.newest - timedelta(days=1)).isoformat()
+        # 하루는 시간대 차이로 허용하므로(#219) 이틀 앞을 심는다.
+        before = (self.newest - timedelta(days=2)).isoformat()
         proc = run("--today", before, "--no-expiry")
         self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
         self.assertIn("미래", proc.stderr)
 
+
+    def test_one_day_ahead_is_timezone_skew_not_an_error(self):
+        # 측정일은 KST, CI 러너는 UTC 다. 하루 앞선 측정일은 통과해야 한다 (#219).
+        before = (self.newest - timedelta(days=1)).isoformat()
+        proc = run("--today", before, "--no-expiry")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
 # 네이티브 예산 검사 (이슈 #86) — 검사기를 모듈로 로드해 단위 테스트한다.
 def load_checker():
