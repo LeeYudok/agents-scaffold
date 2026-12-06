@@ -1,8 +1,8 @@
 # yd-skills-personal
 
-agents-scaffold 메인테이너 환경 전용 스킬 묶음이다(`--with-personal-skills` 와 같은 12개). dok3-hugo-tech-blog·git-sync·
-git-ship·claude-auth-sync·finguard·doksam-ui·script-editor·sdlc-orchestrator·session-recording·agents-mem·naver-blog·dok3-orchestrator
-를 담고, 특정 서버·계정·사내 도구·Hugo 블로그를 전제하는 내용이 있어 범용 묶음과 나눴다. 스킬 본문은 한국어다.
+agents-scaffold 메인테이너 환경 전용 스킬 묶음이다(`--with-personal-skills` 와 같은 13개). dok3-hugo-tech-blog·git-sync·
+git-ship·claude-auth-sync·finguard·doksam-ui·script-editor·sdlc-orchestrator·session-recording·agents-mem·naver-blog·dok3-orchestrator·thesis
+를 담고, 특정 서버·계정·사내 도구·Hugo 블로그·한컴오피스를 전제하는 내용이 있어 범용 묶음과 나눴다. 스킬 본문은 한국어다.
 
 ```bash
 claude plugin install yd-skills-personal@agents-scaffold

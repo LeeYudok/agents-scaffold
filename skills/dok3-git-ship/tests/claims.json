@@ -125,6 +125,30 @@
       "kind": "실패",
       "rule": "Python 3.11 미만(tomllib 없음)에서도 요청한 계정 섹션의 토큰만 읽는다",
       "test": "test_glab_as_fallback.py::test_missing_section_fails_without_leaking"
+    },
+    {
+      "id": "LEAK-PUBLIC-DENY",
+      "kind": "실패",
+      "rule": "`gh pr/issue` 작성, `gh api` 쓰기, `git commit`(staged diff), `git push`(올라갈 커밋)를 deny 한다",
+      "test": "test_public_leak_guard.py::test_denies_leak_in_pr_body"
+    },
+    {
+      "id": "LEAK-PRIVATE-ALLOW",
+      "kind": "정상",
+      "rule": "대상이 PUBLIC 일 때만 보고",
+      "test": "test_public_leak_guard.py::test_allows_private_repo"
+    },
+    {
+      "id": "LEAK-REMOVAL-ALLOW",
+      "kind": "정상",
+      "rule": "유출을 지우는 커밋은 통과한다",
+      "test": "test_public_leak_guard.py::test_allows_removal_only_range"
+    },
+    {
+      "id": "LEAK-PRE-PUSH",
+      "kind": "실패",
+      "rule": "Codex·Antigravity·사람: git pre-push hook 으로 막는다",
+      "test": "test_public_leak_guard.py::test_blocks_leak_to_public_repo"
     }
   ]
 }

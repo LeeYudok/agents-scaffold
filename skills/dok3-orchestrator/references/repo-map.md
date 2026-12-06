@@ -10,7 +10,7 @@
 | `dok3search-design` | `dok3search` 의 설계 SSOT(아키텍처·데이터 계약·운영 프로토콜) | `~/workspace/github.com/LeeYudok/dok3search-design` | GitHub `LeeYudok/dok3search-design` |
 | `llmgw` | 설정 기반 LLM 게이트웨이(Rust `gateway-rs`, 운영 콘솔 `admin/`) | `~/workspace/gitlab.doksam.com/llmgw` | GitLab `llmgw` |
 | `llm` | LLM 벤치·모델 선정·llmgw 운영 배포 설정(`deploy/llmgw/llmgw.toml`) | `~/workspace/gitlab.doksam.com/llm` | GitLab `llm` |
-| `dok3-orchestrator` | A2A/ACP 에이전트 브리지(Go 단일 바이너리, 구 `a2a-acp-bridge`) | `~/workspace/github.com/LeeYudok/dok3-orchestrator` | GitHub `LeeYudok/dok3-orchestrator` |
+| `dok3orchestrator` | A2A/ACP 에이전트 브리지(Go 단일 바이너리, 구 `a2a-acp-bridge`) | `~/workspace/github.com/LeeYudok/dok3orchestrator` | GitHub `LeeYudok/dok3orchestrator` |
 | `agents-scaffold` | 에이전트 스킬·룰·훅·프리셋 SSOT | `~/workspace/github.com/LeeYudok/agents-scaffold` | GitHub `LeeYudok/agents-scaffold` |
 | `doksam-ui` | doksam 프로젝트 공통 UI 표준(컴포넌트·패턴·템플릿, shadcn 기반) | `~/workspace/gitlab.doksam.com/doksam-ui` | GitLab `doksam-ui` |
 
@@ -36,13 +36,13 @@ CI(`.github/workflows/ci.yml`)의 필수 검사는 `rust-fmt`·`rust-clippy`·`r
 설계 문서·계약 예시(`contracts/*.example.yaml`)·로드맵의 원본이다. 화면·API 계약·검색 동작을 바꾸면
 `dok3search` 의 사본(`frontend/src/samples/design/`)과 `provenance.json` 정합성까지 확인한다.
 
-### dok3-orchestrator
+### dok3orchestrator
 
 ```sh
 gofmt -l .                 # 출력이 없어야 한다
 go vet ./...
 go test -race ./...
-go build -o ~/.local/bin/dok3-orchestrator ./cmd/dok3-orchestrator
+go build -o ~/.local/bin/dok3orchestrator ./cmd/dok3orchestrator
 ```
 
 Go 1.22 표준 라이브러리만 쓴다(`go.mod` 에 의존성 추가 금지). 파일 300줄 이하, 함수 인지 복잡도 15 이하.
