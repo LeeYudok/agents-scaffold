@@ -19,7 +19,7 @@ DAG 형식(최소):
                     "status_reason": "한도 도달", "coordinator_capable": true}
       },
       "tasks": [
-        {"id": "t1", "owner": "codex-glm", "reviewer": "claude",
+        {"id": "t1", "kind": "review", "owner": "codex-glm", "reviewer": ["claude", "agy"],
          "repo": "dok3search", "branch": "batch/codex-glm-20261122-ab12cd34",
          "worktree": "/abs/path", "depends_on": [], "state": "done", "attempts": 1,
          "artifact": "backend/rust/target/report.json", "sha256": "<64 hex>",
@@ -29,6 +29,9 @@ DAG 형식(최소):
          ]}
       ]
     }
+
+교차 리뷰 작업은 kind 를 "review" 로 적고 reviewer 에 리뷰어를 2명 이상 적는다.
+다른 작업의 reviewer 에는 "claude" 같은 단일 ID 도 쓸 수 있다.
 
 종료 코드: 위반이 없으면 0, 있으면 1, 입력을 읽지 못하면 2.
 """
@@ -96,10 +99,19 @@ def check_task(i: int, t: dict, ids: set[str], errors: list[str]) -> None:
     owner, reviewer = t.get("owner"), t.get("reviewer")
     if not isinstance(owner, str) or not owner.strip():
         errors.append(f"{where}: owner(담당)가 없다")
-    if not isinstance(reviewer, str) or not reviewer.strip():
-        errors.append(f"{where}: reviewer(리뷰어)가 없다")
-    if isinstance(owner, str) and owner.strip() and owner == reviewer:
-        errors.append(f"{where}: 담당과 리뷰어가 같다 — 자기 작업을 자기가 리뷰할 수 없다")
+    reviewers = [reviewer] if isinstance(reviewer, str) else reviewer
+    if not isinstance(reviewers, list) or not reviewers or not all(
+        isinstance(agent, str) and agent.strip() and "," not in agent for agent in reviewers
+    ):
+        errors.append(f"{where}: reviewer 는 에이전트 ID 하나 또는 비어 있지 않은 ID 배열이어야 한다")
+    else:
+        reviewer_ids = {agent.strip() for agent in reviewers}
+        if len(reviewer_ids) != len(reviewers):
+            errors.append(f"{where}: reviewer 에 리뷰어 ID 가 중복된다")
+        if isinstance(owner, str) and owner.strip() in reviewer_ids:
+            errors.append(f"{where}: 담당과 리뷰어가 같다 — 자기 작업을 자기가 리뷰할 수 없다")
+        if t.get("kind") == "review" and len(reviewer_ids) < 2:
+            errors.append(f"{where}: 교차 리뷰 작업에는 서로 다른 리뷰어가 2명 이상 필요하다")
     for field in ("repo", "branch", "worktree"):
         value = t.get(field)
         if not isinstance(value, str) or not value.strip():

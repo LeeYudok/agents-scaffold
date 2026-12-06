@@ -90,6 +90,54 @@ class TaskDag(unittest.TestCase):
         d["tasks"][0]["reviewer"] = d["tasks"][0]["owner"]
         self.assertTrue(any("담당과 리뷰어가 같다" in e for e in m.check(d)))
 
+    def test_review_with_two_reviewers_passes(self):
+        d = good()
+        d["tasks"][0].update(kind="review", reviewer=["claude", "agy"])
+        self.assertEqual(run(["-"], json.dumps(d))[0], 0)
+
+    def test_reviewer_array_excludes_owner(self):
+        d = good()
+        d["tasks"][0]["reviewer"] = ["claude", f" {d['tasks'][0]['owner']} "]
+        self.assertTrue(any("담당과 리뷰어가 같다" in e for e in m.check(d)))
+
+    def test_reviewer_array_rejects_duplicates(self):
+        d = good()
+        d["tasks"][0]["reviewer"] = ["claude", " claude "]
+        self.assertTrue(any("리뷰어 ID 가 중복" in e for e in m.check(d)))
+
+    def test_reviewer_array_rejects_empty(self):
+        d = good()
+        d["tasks"][0]["reviewer"] = []
+        self.assertTrue(any("비어 있지 않은" in e for e in m.check(d)))
+
+    def test_reviewer_array_rejects_invalid_entries(self):
+        d = good()
+        for invalid in (" ", 42, ["agy"]):
+            with self.subTest(invalid=invalid):
+                d["tasks"][0]["reviewer"] = ["claude", invalid]
+                self.assertTrue(any("에이전트 ID" in e for e in m.check(d)))
+
+    def test_single_reviewer_is_compatible(self):
+        d = good()
+        for reviewer in ("claude", ["claude"]):
+            with self.subTest(reviewer=reviewer):
+                d["tasks"][0]["reviewer"] = reviewer
+                self.assertEqual(m.check(d), [])
+
+    def test_review_requires_at_least_two_reviewers(self):
+        d = good()
+        for reviewer in ("claude", ["claude"]):
+            with self.subTest(reviewer=reviewer):
+                d["tasks"][0].update(kind="review", reviewer=reviewer)
+                self.assertTrue(any("리뷰어가 2명 이상" in e for e in m.check(d)))
+
+    def test_reviewer_rejects_comma_separated_ids(self):
+        d = good()
+        for reviewer in ("claude,agy", ["claude,agy"]):
+            with self.subTest(reviewer=reviewer):
+                d["tasks"][0]["reviewer"] = reviewer
+                self.assertTrue(any("에이전트 ID" in e for e in m.check(d)))
+
     def test_unknown_state_is_failure(self):
         d = good()
         d["tasks"][0]["state"] = "finished"

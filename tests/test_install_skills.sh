@@ -420,6 +420,34 @@ check "--vendor --verify 거부" "1" "$?"
 rm -rf "$vproj3"
 drop_sandbox
 
+echo "test: 그룹은 기록돼 플래그 없는 실행에도 유지된다 (#315)"
+# skills.yaml 의 personal 그룹 첫 스킬을 프로브로 쓴다(이름을 하드코딩하지 않는다).
+PERSONAL_PROBE="$(awk '/^personal:/{f=1;next} /^[^ ]/{f=0} f && /^  - /{print $2; exit}' "$REPO_ROOT/skills.yaml")"
+ORIG_GROUP="$(cat "$DIST_ROOT/.groups" 2>/dev/null || echo common)"
+new_sandbox
+if [[ -n "$PERSONAL_PROBE" ]]; then
+  "$INSTALL" --personal --list >/dev/null 2>&1
+  check "--personal 기록" "personal" "$(cat "$DIST_ROOT/.groups")"
+  check "--personal 이면 personal 스킬 포함" "present" "$([[ -e "$DIST_ROOT/skills/$PERSONAL_PROBE/SKILL.md" ]] && echo present || echo absent)"
+  "$INSTALL" --list >/dev/null 2>&1
+  check "플래그 없는 --list 뒤에도 personal 유지" "present" "$([[ -e "$DIST_ROOT/skills/$PERSONAL_PROBE/SKILL.md" ]] && echo present || echo absent)"
+  "$INSTALL" --no-personal --list >/dev/null 2>&1
+  check "--no-personal 기록" "common" "$(cat "$DIST_ROOT/.groups")"
+  check "--no-personal 이면 personal 스킬 제외" "absent" "$([[ -e "$DIST_ROOT/skills/$PERSONAL_PROBE" ]] && echo present || echo absent)"
+  "$INSTALL" --list >/dev/null 2>&1
+  check "플래그 없는 --list 는 common 유지" "absent" "$([[ -e "$DIST_ROOT/skills/$PERSONAL_PROBE" ]] && echo present || echo absent)"
+fi
+"$INSTALL" --personal --no-personal --list >/dev/null 2>&1
+check "--personal 과 --no-personal 동시 사용 거부" "2" "$?"
+# 시작 시점의 그룹으로 되돌린다 — 실제 설치의 personal 링크를 끊지 않도록.
+if [[ "$ORIG_GROUP" == personal ]]; then
+  "$INSTALL" --personal --list >/dev/null 2>&1
+else
+  "$INSTALL" --no-personal --list >/dev/null 2>&1
+fi
+check "그룹 원복" "$ORIG_GROUP" "$(cat "$DIST_ROOT/.groups")"
+drop_sandbox
+
 export PATH="$ORIG_PATH"
 rm -rf "$VERIFY_BIN"
 
