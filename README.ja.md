@@ -44,11 +44,12 @@ curl -fsSL https://raw.githubusercontent.com/leeyudok/agents-scaffold/main/bin/a
 git clone https://github.com/leeyudok/agents-scaffold.git
 agents-scaffold/bin/agents-scaffold.sh /path/to/repo --lang en --forge github --stack nextjs,bun --name my-app
 
-# Codex or Antigravity too: --harness codex | agy | all
+# Select a harness: --harness claude | codex | agy | pi | opencode | all
 agents-scaffold/bin/agents-scaffold.sh /path/to/repo --lang en --harness all --stack python --yes
 
 # look before you leap: list the stacks, preview the files, print the version
 agents-scaffold/bin/agents-scaffold.sh --list-stacks
+agents-scaffold/bin/agents-scaffold.sh --list-extensions --purpose ui --harness codex --lang en
 agents-scaffold/bin/agents-scaffold.sh /path/to/repo --lang en --stack python --dry-run
 agents-scaffold/bin/agents-scaffold.sh --version
 ```
@@ -108,7 +109,7 @@ agents-scaffold/bin/agents-scaffold.sh --uninstall . --dry-run # preview removal
 | **閉域網と Windows に対応** | オフラインバンドルはネットワークなしでインストールでき、Windows は Git Bash と `.cmd` ランチャーで動きます([docs/OFFLINE_INSTALL.en.md](docs/OFFLINE_INSTALL.en.md))。 |
 | **元に戻せる** | `--dry-run` は書き込む内容を事前に見せ、`--update` はあなたの編集を上書きせず、`--uninstall` は手を付けていないファイルを取り除きます。 |
 | **自己改善** | `dok3-skill-evolve` / `agent-evolve` が実際のミスを、それを起こしたスキルやエージェントの「Learned warnings」に変えます。 |
-| **テスト済み** | インストーラーの bats リグレッションテスト 170 個、スキルごとの契約テスト、ドキュメントのリンクチェッカー。すべて CI で実行。 |
+| **テスト済み** | インストーラーの bats リグレッションテスト 173 個、スキルごとの契約テスト、ドキュメントのリンクチェッカー。すべて CI で実行。 |
 
 ## インストール直後に起きること
 
