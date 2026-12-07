@@ -54,6 +54,10 @@
 
 按重量逐级升级，且**只向上走** — 轻量方案够用的任务上动用 Ouroboros 只会推高成本。三者即便都已安装也不会自动触发，由使用者按任务选定。
 
+## 可选扩展
+
+使用 `--with-pae`、`--with-dok3orchestrator` 或 `--with-ecc` 查看本地安装或按需使用说明。所有扩展默认关闭。搭配 `--dry-run` 可预览各运行时的处理方式。[扩展清单](../presets/addons/README.md)
+
 ## Harness（`--harness`）
 
 | 取值 | 目标 | 行为 |
@@ -62,7 +66,8 @@
 | `codex` | Codex | 安装 `AGENTS.md`、skills 与共享 rules/hooks/memory，生成 `.codex/agents` TOML（#64）与 `.codex/hooks.json`（#65），并移除 Claude 专用层（commands、workflows） |
 | `agy` | Antigravity | 在 `codex` 的共享布局之外，从 `.claude/` 生成 `.agents/rules`（`trigger: glob`，#63）、`.agents/agents`（#64）与 `.agents/hooks.json`（#65） |
 | `pi` | Pi | 安装共用说明、技能和 Git pre-commit 钩子 |
-| `opencode` | OpenCode | 安装共用说明、技能和 Git pre-commit 钩子 |
+| `opencode` | OpenCode | 安装共用说明、技能、Git pre-commit 钩子和 `.opencode/agents/` |
+| `hermes` | Hermes Agent | 安装共用说明、技能和 Git pre-commit 钩子。运行 `hermes skills trust` 后加载项目技能 |
 | `all` | 混合团队 | `claude` 的全部内容 + 所有适配器（agy 规则、Codex 与 agy 子代理和钩子）。skills 布局与 harness 无关（#61） |
 
 **skills 只有一个源（#61）。** 无论使用哪个 harness，skills 只存放在 `.agents/skills/`（Codex、agy 的原生路径）一处，Claude Code 通过符号链接 `.claude/skills -> ../.agents/skills` 读取同一份文件（claude 2.1.318 实测 — 只有 `.agents/skills` 而没有链接时，Claude Code 找不到任何 skill）。两份副本不会再分叉，日后加入其他 harness 也无需重新安装。
@@ -72,7 +77,7 @@
 - 安装前已存在的真实目录 `.claude/skills` 会被移入 `.agents/skills` 并改为链接。若同一路径的内容与 `.agents/skills` 不同，则以 `.agents/skills` 为源，旧目录保留为 `.claude/skills.pre-ssot-<时间戳>/`。
 - rules 与子代理不做链接：`.codex/rules` 是命令执行策略，agy 的 `.agents/rules` 不理解 Claude 的 `paths:` 条件加载，Claude 的 `.md` 与 Codex 的 `.toml` 子代理格式也不同。它们改为在安装与 `--update` 时按各 harness 的格式生成（#63、#64）。
 
-五种 harness 都直接读取根目录的 `AGENTS.md`。OpenCode 也会发现 `.agents/skills/` 中的技能。详见 OpenCode 的[说明文件](https://opencode.ai/docs/instructions/)和[技能](https://opencode.ai/docs/skills/)文档。
+六种 harness 都直接读取根目录的 `AGENTS.md`。OpenCode 也会发现 `.agents/skills/` 中的技能。详见 OpenCode 的[说明文件](https://opencode.ai/docs/instructions/)和[技能](https://opencode.ai/docs/skills/)文档。
 
 **保障分为两级（#21）** — 不是"支持/不支持"的二分法。
 
@@ -97,17 +102,17 @@ Codex（codex-cli 0.172.0）与 agy（1.5.0）会在不调用任何工具的情�
 
 支持状态的单一真实来源是 [`docs/harness-matrix.json`](harness-matrix.json)。本表会与该 manifest 对照，并由 CI 中的 `scripts/dev/check-harness-matrix.py` 检查 — 若某项判定缺少证据或版本不一致，**构建将失败**。若某个 `full` 等级超过 90 天未重新实测，每周运行的 `harness-matrix` 工作流会失败；拉取请求只在到期前 14 天起给出警告。重新实测请运行 `scripts/dev/spike-codex-contract.sh --dynamic` 与 `scripts/dev/spike-agy-contract.sh --dynamic`。
 
-**agy 规则适配器（#63）。** 使用 `--harness agy|all` 时，会把 `.claude/rules/*.md` 生成为 `.agents/rules/*.md`。有 `paths:` 时变为 `trigger: glob` + `globs:`，没有时变为 `trigger: always_on`。模式按 agy 1.2.16 的实测转换：含斜杠的相对模式（`src/**`）改为 `**/src/**`，不含斜杠的模式（`Dockerfile`、`*.py`）按文件名匹配，保持不变。多个模式用逗号连接且不加空格（逗号后的空格会成为下一个模式的一部分，导致无法匹配）。`.claude/rules` 仍是源；`--update` 会重新生成（已有项目用 `--update --harness agy` 首次生成），并删除源已不存在的生成文件。没有生成标记的同名文件（用户自有）不会被改动。
+**agy 规则适配器（#63）。** 使用 `--harness agy|all` 时，会把 `.agents/src/rules/*.md` 生成为 `.agents/rules/*.md`。有 `paths:` 时变为 `trigger: glob` + `globs:`，没有时变为 `trigger: always_on`。模式按 agy 1.2.16 的实测转换：含斜杠的相对模式（`src/**`）改为 `**/src/**`，不含斜杠的模式（`Dockerfile`、`*.py`）按文件名匹配，保持不变。多个模式用逗号连接且不加空格（逗号后的空格会成为下一个模式的一部分，导致无法匹配）。`.agents/src/rules` 是源；`--update` 会重新生成（已有项目用 `--update --harness agy` 首次生成），并删除源已不存在的生成文件。没有生成标记的同名文件（用户自有）不会被改动。
 
-**子代理适配器（#64）。** 把 `.claude/agents/*.md` 生成为 Codex（`--harness codex|all`）用的 `.codex/agents/<名称>.toml` 与 agy（`--harness agy|all`）用的 `.agents/agents/<名称>.md`。Codex 使用 `name`、`description`、`developer_instructions`（正文原样放入 TOML 字面量字符串 `'''`），正文含 `'''` 时给出警告并跳过。agy 只保留 `name` 与 `description` —— frontmatter 中若有 Claude 的 `tools`、`model`、`memory`，agy 1.2.16 会静默丢弃该代理（实测）。工具与模型继承各 harness 的默认值，正文中 Claude 专用的指示保持原样。`.claude/agents` 是源，因此 codex/agy 模式也会保留它。Codex 只在受信任项目中加载 `.codex/` 层，生成文件本身不会使其生效。更新规则与规则适配器相同（`--update` 重新生成、删除源已不存在的生成文件、保留无标记的用户文件，已有项目用 `--update --harness codex|agy|all` 首次生成）。
+**子代理适配器（#64）。** 把 `.agents/src/agents/*.md` 生成为 Codex（`--harness codex|all`）用的 `.codex/agents/<名称>.toml` 与 agy（`--harness agy|all`）用的 `.agents/agents/<名称>.md`。Codex 使用 `name`、`description`、`developer_instructions`（正文原样放入 TOML 字面量字符串 `'''`），正文含 `'''` 时给出警告并跳过。agy 只保留 `name` 与 `description` —— frontmatter 中若有 Claude 的 `tools`、`model`、`memory`，agy 1.2.16 会静默丢弃该代理（实测）。工具与模型继承各 harness 的默认值，正文中 Claude 专用的指示保持原样。`.claude/agents` 保存生成的兼容副本。Codex 只在受信任项目中加载 `.codex/` 层，生成文件本身不会使其生效。更新规则与规则适配器相同（`--update` 重新生成、删除源已不存在的生成文件、保留无标记的用户文件，已有项目用 `--update --harness codex|agy|all` 首次生成）。
 
-**钩子适配器（#65）。** 钩子以 Claude 格式编写（`.claude/settings.json` 的 `hooks` + `.claude/hooks/*`），由 `.claude/hooks/hook-adapter.py` 生成 Codex（`--harness codex|all`）用的 `.codex/hooks.json` 与 agy（`--harness agy|all`）用的 `.agents/hooks.json`。运行时同一个适配器把 harness 的输入转换为 Claude 格式、调用原脚本，并把应答转换回去（2026-10-04 实测）：
+**钩子适配器（#65 #201）。** 钩子写在运行时中立的源 `.agents/src/hooks.json`（脚本在 `.claude/hooks/*`），由 `.claude/hooks/hook-adapter.py` 生成 Claude `.claude/settings.json` 的 `hooks`、Codex（`--harness codex|all`）用的 `.codex/hooks.json` 与 agy（`--harness agy|all`）用的 `.agents/hooks.json`。没有该源的旧安装由 `--update` 把 `settings.json` 的钩子迁移过去；此后 `settings.json` 的 `hooks` 与源不一致时，先备份再重写。运行时同一个适配器把 harness 的输入转换为 Claude 格式、调用原脚本，并把应答转换回去（2026-10-04 实测）：
 
 - Codex 的输入与 Claude 几乎相同。shell 为 `Bash`，文件编辑为 `apply_patch`（从补丁文本按文件拆分，以 `Edit` 传入）。Codex 原样接受 Stop 的 `{"decision":"block"}` 并再运行一轮。需要项目信任与钩子定义信任（`/hooks` 审查）才会执行。
 - agy 的输入为 camelCase（`conversationId`、`toolCall`）。`run_command` 转为 `Bash`，`write_to_file` 等转为 `Write`/`Edit`，Stop 的 `block` 转为 agy 的 `continue`。不传命令输出，因此测试结果通知无法判定成败。**无需信任确认即执行**（克隆即会运行仓库的 `.claude/hooks/*` —— `security-audit` 会扫描）。
 - 不迁移：PreToolUse 提交门禁（由 `.git/hooks` 负责）与 prompt 类型钩子，以及带 matcher 的非工具事件（SessionStart `compact` 压缩提醒，#72）。
-- 适配器需要 `python3`（没有时跳过生成）。`.claude/settings.json` 是钩子的源，codex/agy 模式也会保留。
-- Stop 钩子（记忆提醒）在 headless（`-p`、`exec`）下也会多运行一轮。自动化中不需要时，从 `settings.json` 删除后执行 `--update`。更新规则与其他适配器相同。
+- 适配器需要 `python3`（没有时跳过生成）。`.claude/settings.json` 是旧安装的迁移来源，codex/agy 模式也会保留。
+- Stop 钩子（记忆提醒）在 headless（`-p`、`exec`）下也会多运行一轮。自动化中不需要时，从 `.agents/src/hooks.json` 删除后执行 `--update`。更新规则与其他适配器相同。
 
 脚手架为两个 harness 生成子代理（#64）与钩子（#65），为 agy 生成路径条件规则（#63），并分别做了端到端实测。agy 在 1.4.2 及以前为 full，但 **1.5.0 上 glob 规则不再加载，因此降为 baseline**（#90）；生成器保持不变，待 agy 修复版通过重新实测后恢复 full。**Codex 仍为 baseline** —— 它没有按文件路径的条件指令，`.claude/rules` 的 `paths:` 规则无法传达（子目录 `AGENTS.md` 只按 cwd 加载）。与 Claude Code 相同，钩子是早期反馈而非强制线。agy 会在没有信任确认的情况下执行仓库中的 `.agents/hooks.json`，在外部仓库运行 agy 前请先检查该文件（`security-audit` 代理会扫描它）。
 
@@ -195,7 +200,7 @@ agents-scaffold/bin/agents-scaffold.sh /path/to/new-repo --forge github --stack 
 | `--lang <lang>` | `ko`（默认）或 `en` |
 | `--stack <list>` | 逗号分隔的技术栈预设列表。省略时进入交互式提问。未知名称会报错 |
 | `--name <name>` | `{{PROJECT_NAME}}` 的替换值。默认 = 目标目录名 |
-| `--harness <harness>` | `claude`（默认）、`codex`、`agy`、`pi`、`opencode` 或 `all` — 见 [Harness](#harness--harness) |
+| `--harness <harness>` | `claude`（默认）、`codex`、`agy`、`pi`、`opencode`、`hermes` 或 `all` — 见 [Harness](#harness--harness) |
 | `--with-yd-skills` / `--no-yd-skills` | 安装或略去 15 个韩文 `dok3-*` 技能。默认：`ko` 安装包含，`en` 安装不包含 |
 | `--with-personal-skills` | 额外安装绑定维护者环境的 12 个技能和 4 个代理 |
 | `--yes` | 跳过交互式提问（非交互模式） |

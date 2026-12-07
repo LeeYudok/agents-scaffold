@@ -16,7 +16,7 @@ assignees: ''
 
 ## Key rules worth enforcing
 
-<!-- 3-7 bullet points of P0/P1/P2 candidates for .claude/rules/<stack>.md -->
+<!-- 3-7 bullet points of P0/P1/P2 candidates for .agents/src/rules/<stack>.md -->
 
 ---
 

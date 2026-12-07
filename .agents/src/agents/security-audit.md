@@ -127,7 +127,7 @@ for f in .claude/hooks/*; do
 done
 grep -rn -E "crontab|launchctl|systemctl.*enable|sudo |chown root" .claude/hooks/ 2>/dev/null
 # Codex·agy 훅 정의(#60): command 문자열이 JSON 안에 있다 — 같은 패턴을 그대로 검사한다
-grep -nE '\.env|printenv|curl|wget|nc |crontab|launchctl|sudo |chown root' .codex/hooks.json .agents/hooks.json 2>/dev/null
+grep -nE '\.env|printenv|curl|wget|nc |crontab|launchctl|sudo |chown root' .agents/src/hooks.json .codex/hooks.json .agents/hooks.json 2>/dev/null
 ```
 
 **16. [P1] permissions 하드닝 (settings.json)**

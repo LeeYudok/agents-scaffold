@@ -193,5 +193,100 @@ class Run(unittest.TestCase):
             self.assertEqual(json.loads(out.stdout), {"decision": "continue", "reason": "remember"})
 
 
+NEUTRAL_SOURCE = os.path.join(REPO_ROOT, ".agents", "src", "hooks.json")
+CLAUDE_SETTINGS = [
+    os.path.join(REPO_ROOT, ".claude", "settings.json"),
+    os.path.join(REPO_ROOT, "presets", "lang", "en", "base", ".claude", "settings.json"),
+]
+
+
+def load(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def run_adapter(*args):
+    return subprocess.run([sys.executable, ADAPTER, *args], capture_output=True, text=True)
+
+
+class Neutral(unittest.TestCase):
+    """#201: 런타임 중립 원본 .agents/src/hooks.json 과 생성기."""
+
+    def test_shipped_settings_match_the_neutral_source(self):
+        # 원본과 생성물이 어긋나면 안 된다 — settings.json 의 hooks 는 원본에서 다시 만들 수 있어야 한다
+        want = ha.neutral_to_claude(load(NEUTRAL_SOURCE))
+        for path in CLAUDE_SETTINGS:
+            with self.subTest(path=os.path.relpath(path, REPO_ROOT)):
+                self.assertEqual(load(path)["hooks"], want)
+                self.assertEqual(run_adapter("sync-claude", NEUTRAL_SOURCE, path, "--check").returncode, 0)
+
+    def test_import_round_trips_the_shipped_settings(self):
+        self.assertEqual(ha.claude_to_neutral(load(CLAUDE_SETTINGS[0])["hooks"]), load(NEUTRAL_SOURCE))
+
+    def test_codex_and_agy_output_is_the_same_from_either_source(self):
+        for harness in ("codex", "agy"):
+            with self.subTest(harness=harness):
+                a = run_adapter("emit", harness, NEUTRAL_SOURCE)
+                b = run_adapter("emit", harness, CLAUDE_SETTINGS[0])
+                self.assertEqual(a.returncode, 0, a.stderr)
+                self.assertEqual(a.stdout, b.stdout)
+
+    def test_entry_fields_map_to_claude(self):
+        doc = {"version": 1, "hooks": [
+            {"event": "pre_tool", "tools": ["shell"], "when": "git commit*", "run": "g.sh",
+             "timeout": 120, "on_failure": "block"},
+            {"event": "post_tool", "matcher": "mcp__.*", "command": "/abs/x.sh", "claude": {"async": True}},
+            {"event": "session_start", "matcher": "compact", "run": "c.sh"},
+            {"event": "PreCompact", "claude": {"type": "prompt", "prompt": "save"}, "harnesses": ["claude"]},
+            {"event": "stop", "run": "s.sh", "harnesses": ["codex"]},
+        ]}
+        out = ha.neutral_to_claude(doc)
+        self.assertEqual(out["PreToolUse"], [{"matcher": "Bash", "hooks": [{
+            "type": "command", "command": "${CLAUDE_PROJECT_DIR}/g.sh", "if": "Bash(git commit*)",
+            "timeout": 120, "onFailure": "block"}]}])
+        self.assertEqual(out["PostToolUse"][0]["hooks"][0], {"type": "command", "command": "/abs/x.sh", "async": True})
+        self.assertEqual(out["SessionStart"][0]["matcher"], "compact")
+        self.assertEqual(out["PreCompact"], [{"hooks": [{"type": "prompt", "prompt": "save"}]}])
+        self.assertNotIn("Stop", out)  # harnesses 필터
+        self.assertIn("Stop", ha.neutral_to_claude(doc, "codex"))
+        # 역변환하면 같은 Claude 값이 나온다
+        self.assertEqual(ha.neutral_to_claude(ha.claude_to_neutral(out)), out)
+
+    def test_invalid_entries_are_rejected(self):
+        bad = [
+            {"version": 2, "hooks": []},
+            {"version": 1, "hooks": [{"run": "x.sh"}]},
+            {"version": 1, "hooks": [{"event": "stop"}]},
+            {"version": 1, "hooks": [{"event": "stop", "run": "a", "command": "b"}]},
+            {"version": 1, "hooks": [{"event": "post_tool", "tools": ["nope"], "run": "a"}]},
+            {"version": 1, "hooks": [{"event": "post_tool", "tools": ["edit", "write"], "when": "*", "run": "a"}]},
+        ]
+        for doc in bad:
+            with self.subTest(doc=doc):
+                with self.assertRaises(ha.NeutralError):
+                    ha.neutral_to_claude(doc)
+
+    def test_sync_claude_rewrites_only_the_hooks_key(self):
+        with tempfile.TemporaryDirectory() as d:
+            settings = os.path.join(d, "settings.json")
+            with open(settings, "w", encoding="utf-8") as f:
+                json.dump({"permissions": {"deny": ["X"]}, "hooks": {}}, f)
+            self.assertEqual(run_adapter("sync-claude", NEUTRAL_SOURCE, settings, "--check").returncode, 1)
+            self.assertEqual(run_adapter("sync-claude", NEUTRAL_SOURCE, settings).returncode, 0)
+            got = load(settings)
+            self.assertEqual(got["permissions"], {"deny": ["X"]})
+            self.assertEqual(got["hooks"], ha.neutral_to_claude(load(NEUTRAL_SOURCE)))
+
+    def test_bad_source_exits_2(self):
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump({"version": 1, "hooks": [{"event": "stop"}]}, f)
+        try:
+            done = run_adapter("emit", "codex", f.name)
+            self.assertEqual(done.returncode, 2)
+            self.assertIn("run or command", done.stderr)
+        finally:
+            os.unlink(f.name)
+
+
 if __name__ == "__main__":
     unittest.main()

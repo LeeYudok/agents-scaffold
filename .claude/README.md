@@ -4,11 +4,11 @@
 
 ```
 .claude/
-├── agents/        AI 팀원 — 서브에이전트 정의
+├── agents/        AI 팀원 — .agents/src/agents 원본에서 생성
 ├── commands/      커스텀 슬래시 커맨드
 ├── hooks/         Claude가 반드시 따르는 규칙 — 훅 스크립트(exit 2 = block)
 ├── memory/        프로젝트 메모리 SSOT — MEMORY.md 인덱스 + 타입접두 파일
-├── rules/         맥락 인지 룰 — paths frontmatter로 조건부 자동로드(네이티브)
+├── rules/         맥락 인지 룰 — .agents/src/rules 원본에서 생성
 ├── skills/        상황별 지능 — <name>/SKILL.md
 ├── workflows/     저장형 Workflow 오케스트레이션 스크립트(*.js)
 ├── scripts/       레포 로컬 헬퍼 스크립트(knowledge_graph.py 등)

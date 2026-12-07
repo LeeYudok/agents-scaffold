@@ -1,8 +1,29 @@
 #!/usr/bin/env bash
-# Claude Code 어댑터.
-# .claude/ 가 네이티브 형식이고 스킬은 skills_to_ssot(.claude/skills -> ../.agents/skills) 로 연결되므로
-# 추가 파일 생성 없이 자리표시 역할만 수행한다.
+# Claude Code 는 중립 Markdown 과 같은 형식을 읽는다. 경로만 맞춘다.
+# shellcheck disable=SC2154
 
 harness_apply_claude() {
-  return 0
+  local kind src dst rel inventory="$TARGET/.claude/.scaffold-definitions" next
+  mkdir -p "$TARGET/.claude"
+  next="$(mktemp "$inventory.tmp-XXXXXX")"
+  for kind in agents rules; do
+    for src in "$TARGET/.agents/src/$kind/"*.md; do
+      [ -f "$src" ] && [ "${src##*/}" != "README.md" ] || continue
+      rel="$kind/${src##*/}"
+      dst="$TARGET/.claude/$rel"
+      mkdir -p "${dst%/*}"
+      install_definition "$src" "$dst"
+      printf '%s\n' "$rel" >> "$next"
+    done
+  done
+  if [ -f "$inventory" ]; then
+    while IFS= read -r rel; do
+      case "$rel" in agents/*/*.md | rules/*/*.md) continue ;; agents/*.md | rules/*.md) ;; *) continue ;; esac
+      dst="$TARGET/.claude/$rel"
+      [ -f "$dst" ] && [ ! -f "$TARGET/.agents/src/$rel" ] || continue
+      backup_definition "$dst"
+      rm -f "$dst"
+    done < "$inventory"
+  fi
+  mv -f "$next" "$inventory"
 }

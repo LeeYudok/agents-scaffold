@@ -9,8 +9,8 @@ Each file is one markdown document.
   matching file is read (Read, or a single-file `cat`/`head`) or edited/created**.
 - **Always loaded**: without `paths:`, the file loads at session start (like AGENTS.md).
 - Each file's exact globs live in **its frontmatter — the single source of truth**; the table below is an overview.
-- **Generated for agy**: with `--harness agy|all`, install and `--update` generate these files as `.agents/rules/*.md`
-  (`trigger: glob`/`always_on`) (#63). This directory stays the source — do not edit the generated files. Relative
+- **Generated for agy**: with `--harness agy|all`, install and `--update` generate `.agents/src/rules/*.md` as `.agents/rules/*.md`
+  (`trigger: glob`/`always_on`) (#63). Edit rules under `.agents/src/rules/`. Relative
   patterns containing a slash only match in agy with a `**/` prefix.
 
 ```markdown
@@ -26,10 +26,10 @@ paths:
 
 | Rule file | Scope (overview) | Main content |
 | :--- | :--- | :--- |
-| **[common.md](common.md)** | *always loaded* | priority tiers, workflow, secrets handling, communication |
-| **[security.md](security.md)** | backend + frontend source, config files | secrets/auth P0, public-env secrets ban, lockout |
-| **[testing.md](testing.md)** | test files | 1 test per feature (P1), mock-first units, user-perspective assertions |
-| **[data.md](data.md)** | `data/` scripts | no bulk-data staging (P0), explicit encodings, OOM prevention |
+| **[common.md](../../.agents/src/rules/common.md)** | *always loaded* | priority tiers, workflow, secrets handling, communication |
+| **[security.md](../../.agents/src/rules/security.md)** | backend + frontend source, config files | secrets/auth P0, public-env secrets ban, lockout |
+| **[testing.md](../../.agents/src/rules/testing.md)** | test files | 1 test per feature (P1), mock-first units, user-perspective assertions |
+| **[data.md](../../.agents/src/rules/data.md)** | `data/` scripts | no bulk-data staging (P0), explicit encodings, OOM prevention |
 | forge preset adds **forge.md** | *always loaded* | issue/PR-MR procedure per forge |
 | stack presets add **`<stack>.md`** | stack source globs | stack-specific conventions |
 

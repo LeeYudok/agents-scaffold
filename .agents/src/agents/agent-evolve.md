@@ -8,7 +8,7 @@ memory: project
 
 # 에이전트 자기개선
 
-`.claude/agents/` 아래 다른 에이전트 정의를 실행 피드백에 맞춰 직접 고친다.
+`.agents/src/agents/` 아래 다른 에이전트 정의를 실행 피드백에 맞춰 직접 고친다.
 **대상 에이전트 자체를 대신 실행하지 않는다** — 이미 실행된 결과에 대한 사후 개선 전용.
 
 ## 호출 시점
@@ -23,7 +23,7 @@ memory: project
 
 ## 절차
 
-1. **대상 읽기**: `.claude/agents/<이름>.md` 전체 Read. frontmatter(`name`/`description`/`tools`/`model`/`memory`)와 본문 절차를 구분해서 본다.
+1. **대상 읽기**: `.agents/src/agents/<이름>.md` 전체 Read. frontmatter(`name`/`description`/`tools`/`model`/`memory`)와 본문 절차를 구분해서 본다.
 2. **원인 분류**:
    - description이 부정확 → 자동 위임 실패의 근본원인. frontmatter `description` 수정.
    - tools 부족/과다 → `tools:` 목록 조정 (최소 권한 원칙 유지).
@@ -35,7 +35,7 @@ memory: project
 5. **적용**: 확인 후 대상 `.md` 직접 수정.
 6. **커밋**: 브랜치 재확인 후:
    ```bash
-   git add .claude/agents/<이름>.md
+   git add .agents/src/agents/<이름>.md
    git commit -m "evolve agent/<이름>: <요약>"
    ```
 7. **검증**: 가능하면 같은 유형의 입력으로 대상 에이전트를 한 번 더 위임해 개선이 실제로 반영됐는지 확인. 직접 실행은 caller(메인 세션) 몫이므로, 검증 방법만 제안하고 실행은 caller에게 넘긴다.
@@ -46,7 +46,7 @@ memory: project
 - 날짜 태그 필수: `(YYYY-MM-DD)`
 - 중복 경고는 병합
 - 한 번에 한 에이전트만 수정 — 여러 에이전트에 공통 문제가 보이면 각각 별도 diff로 제시
-- description을 고칠 땐 "언제 위임되는지"가 다른 에이전트와 겹치거나 애매해지지 않는지 `.claude/agents/*.md` 전체 description을 훑어 확인
+- description을 고칠 땐 "언제 위임되는지"가 다른 에이전트와 겹치거나 애매해지지 않는지 `.agents/src/agents/*.md` 전체 description을 훑어 확인
 - 커밋 직전 브랜치 재확인 (main 위 커밋 방지)
 
 ## 출력 형식

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """.claude knowledge-ecosystem graph generator — stdlib only (no xml/pyexpat; keep it that way).
 
-Scans AGENTS.md + .claude/{rules,memory,agents,skills,commands,workflows} and extracts
+Scans AGENTS.md, .agents/src/{agents,rules}, and the .claude/ ecosystem and extracts
 nodes (files) plus three kinds of edges into a self-contained HTML dashboard:
   1. Markdown relative links [text](path) — explicit references ("broken link" if the target is missing)
   2. Wiki links [[name]]                 — memory-to-memory links (matched by frontmatter name/filename)
@@ -24,6 +24,8 @@ REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 
 # scan targets: (repo-relative directory, node type)
 SCAN_DIRS = [
+    (".agents/src/rules", "rule"),
+    (".agents/src/agents", "agent"),
     (".claude/rules", "rule"),
     (".claude/memory", "memory"),
     (".claude/agents", "agent"),
@@ -63,7 +65,12 @@ def collect_files():
             dirnames[:] = [x for x in dirnames if x not in ("observations", "archive", ".git")]
             for fn in sorted(filenames):
                 if fn.endswith((".md", ".js")):
-                    files.append((rel(os.path.join(dirpath, fn)), typ))
+                    native = rel(os.path.join(dirpath, fn))
+                    if d in (".claude/agents", ".claude/rules"):
+                        source = ".agents/src/" + native.removeprefix(".claude/")
+                        if os.path.isfile(os.path.join(REPO, source)):
+                            continue
+                    files.append((native, typ))
     return files
 
 

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "dok3orchestrator",
+  "source": {
+    "kind": "local",
+    "repo": "LeeYudok/dok3orchestrator",
+    "pin": "local"
+  },
+  "license": "MIT",
+  "components": [
+    "binary",
+    "mcp",
+    "skills"
+  ],
+  "targets": {
+    "claude": {
+      "via": "guide",
+      "scope": "user",
+      "message": "Use the existing local binary. See https://github.com/LeeYudok/dok3orchestrator for the supported registration routes and environment variables.",
+      "check": "dok3orchestrator"
+    },
+    "codex": {
+      "via": "guide",
+      "scope": "user",
+      "message": "Use the existing local binary. See https://github.com/LeeYudok/dok3orchestrator for the supported registration routes and environment variables.",
+      "check": "dok3orchestrator"
+    },
+    "agy": {
+      "via": "guide",
+      "scope": "user",
+      "message": "Configure the existing local binary in the harness user MCP settings. See https://github.com/LeeYudok/dok3orchestrator.",
+      "check": "dok3orchestrator"
+    },
+    "pi": {
+      "via": "guide",
+      "scope": "user",
+      "message": "Use the existing local binary. See https://github.com/LeeYudok/dok3orchestrator for the supported registration routes and environment variables.",
+      "check": "dok3orchestrator"
+    },
+    "opencode": {
+      "via": "guide",
+      "scope": "user",
+      "message": "Use the existing local binary. See https://github.com/LeeYudok/dok3orchestrator for the supported registration routes and environment variables.",
+      "check": "dok3orchestrator"
+    },
+    "hermes": {
+      "via": "guide",
+      "scope": "user",
+      "message": "Configure the existing local binary in the harness user MCP settings. See https://github.com/LeeYudok/dok3orchestrator.",
+      "check": "dok3orchestrator"
+    }
+  },
+  "unsupported": {},
+  "verify": "Run dok3orchestrator --help locally.",
+  "conflicts": []
+}

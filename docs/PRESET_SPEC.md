@@ -8,9 +8,10 @@
 
 ```
 presets/stacks/<stack>/
-  .claude/
+  .agents/src/
     rules/
-      <stack>.md                 # 필수: paths 스코프 룰 파일
+      <stack>.md                 # 필수: paths 스코프 규칙 원본
+  .claude/
     hooks/
       pre-commit.partial.sh      # 선택: 빌드/린트/테스트 게이트 조각
 ```
@@ -20,6 +21,8 @@ presets/stacks/<stack>/
 독립 파일로 복사되지 않고 대상의 `.claude/hooks/pre-commit.sh` 안으로
 스플라이스(삽입)된다(아래 참조).
 
+선택 설치용 매니페스트는 스택 프리셋과 별도로 관리한다. [애드온 매니페스트](../presets/addons/README.md)
+
 자동화할 게이트가 없는 프리셋(예: 대부분 lint/scan 툴링이라 보편적으로 설치돼
 있지 않은 `ops`)은 룰 파일만 제공하고 `pre-commit.partial.sh` 를 아예 생략해도
 된다. `docs/OPTIONS.md`/`docs/OPTIONS.en.md` 는 이를 pre-commit 게이트 열에 `—` 로 표기한다.
@@ -28,7 +31,7 @@ presets/stacks/<stack>/
 
 - **`paths:` 목록을 담은 YAML 프런트매터가 필수**다 — Claude Code 가 룰을 언제
   자동 로드할지 스코프를 지정하는 글롭 목록이다(`paths:` 가 없어 항상 로드되는
-  `.claude/rules/common.md` 와 대비된다). `bun.md` 발췌 예시:
+  `.agents/src/rules/common.md` 와 대비된다). `bun.md` 발췌 예시:
 
   ```yaml
   ---
@@ -44,7 +47,7 @@ presets/stacks/<stack>/
   스택의 실제 소스 트리 변형(예: `web/app/**/*.tsx` 같은 대안 루트 레이아웃)을
   커버할 만큼은 넓어야 한다 — 기존 프리셋은 보통 3~6개 패턴을 나열한다.
 - 내용은 기존 프리셋과 같은 내부 구조를 따른다. 짧은 스택/툴링 절, 코드
-  컨벤션, 그다음 `AGENTS.md`/`.claude/rules/common.md` 에 정의된 우선순위
+  컨벤션, 그다음 `AGENTS.md`/`.agents/src/rules/common.md` 에 정의된 우선순위
   등급을 그대로 반영하는 명시적 `## P0` 와 `## P1`(선택적으로 `## P2`) 절
   순서다. P0 항목은 진짜로 협상 불가한 것(시크릿, `.env` 스테이징, 인증)이어야
   한다 — 스타일 취향을 여기 넣지 말 것.
@@ -149,7 +152,7 @@ presets/lang/en/
   base/AGENTS.md  # 루트 파일, 직접 복사(.claude/ 하위 아님)
   forge/github/.claude/...              # presets/forge/github/.claude/ 를 미러
   forge/gitlab/.claude/...              # presets/forge/gitlab/.claude/ 를 미러
-  stacks/<stack>/.claude/rules/<stack>.md  # presets/stacks/<stack>/.claude/rules/<stack>.md 를 미러
+  stacks/<stack>/.agents/src/rules/<stack>.md  # presets/stacks/<stack>/.agents/src/rules/<stack>.md 를 미러
 ```
 
 번역 기여 규칙:
@@ -174,7 +177,7 @@ presets/lang/en/
 
 ## 신규 프리셋 체크리스트
 
-- [ ] `presets/stacks/<stack>/.claude/rules/<stack>.md` 가 유효한 `paths:`
+- [ ] `presets/stacks/<stack>/.agents/src/rules/<stack>.md` 가 유효한 `paths:`
       프런트매터와 `## P0`/`## P1` 절을 갖추고 존재한다.
 - [ ] 스택에 자동화 가능한 빌드/린트/테스트 단계가 있다면
       `presets/stacks/<stack>/.claude/hooks/pre-commit.partial.sh` 가 존재하고
@@ -184,12 +187,12 @@ presets/lang/en/
       (stderr 에 경고, 막지 않음, 조기 exit 하지 않음).
 - [ ] `docs/OPTIONS.md` 와 `docs/OPTIONS.en.md` 양쪽의 스택 프리셋 표에 행이
       추가됐다(룰 파일 설명 + 게이트 열, 게이트가 없으면 `—`).
-- [ ] `presets/stacks/<stack>/.claude/rules/<stack>.md` 의 영어 대응물로
-      `presets/lang/en/stacks/<stack>/.claude/rules/<stack>.md` 가
+- [ ] `presets/stacks/<stack>/.agents/src/rules/<stack>.md` 의 영어 대응물로
+      `presets/lang/en/stacks/<stack>/.agents/src/rules/<stack>.md` 가
       추가됐다.
 - [ ] `bin/agents-scaffold.sh <dir> --stack <stack> --name scratch` 로 스크래치
       레포를 부트스트랩해 다음을 확인했다:
-  - 룰 파일이 플레이스홀더가 치환된 채로 `.claude/rules/<stack>.md` 에
+  - 룰 파일이 플레이스홀더가 치환된 채로 `.agents/src/rules/<stack>.md` 에
     안착한다,
   - 파셜(있다면)이 `.claude/hooks/pre-commit.sh` 안 `# --- STACK CHECKS`
     마커 뒤에 스플라이스되어 나타난다,

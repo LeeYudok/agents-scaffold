@@ -130,7 +130,7 @@ skipped, a missing one is added, and **a file that differs is left alone** — t
 ```bash
 ../agents-scaffold/bin/agents-scaffold.sh --update . --dry-run   # list what would be added or staged as .new
 find . -name '*.new' -not -path './.git/*'                       # after a real run
-diff -u .claude/rules/common.md .claude/rules/common.md.new
+diff -u .agents/src/rules/common.md .agents/src/rules/common.md.new
 ```
 
 For each one:

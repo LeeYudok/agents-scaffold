@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "ecc",
+  "source": {
+    "kind": "github",
+    "repo": "affaan-m/ECC",
+    "pin": "2.2.3"
+  },
+  "license": "MIT",
+  "components": [
+    "skills",
+    "agents",
+    "commands",
+    "hooks"
+  ],
+  "targets": {
+    "claude": {
+      "via": "guide",
+      "scope": "on-demand",
+      "message": "Read the relevant workflow on demand at https://github.com/affaan-m/ECC. The scaffold writes no ECC files."
+    },
+    "codex": {
+      "via": "guide",
+      "scope": "on-demand",
+      "message": "Read the relevant workflow on demand at https://github.com/affaan-m/ECC. The scaffold writes no ECC files."
+    },
+    "agy": {
+      "via": "guide",
+      "scope": "on-demand",
+      "message": "Read the relevant workflow on demand at https://github.com/affaan-m/ECC. The scaffold writes no ECC files."
+    },
+    "pi": {
+      "via": "guide",
+      "scope": "on-demand",
+      "message": "Read the relevant workflow on demand at https://github.com/affaan-m/ECC. The scaffold writes no ECC files."
+    },
+    "opencode": {
+      "via": "guide",
+      "scope": "on-demand",
+      "message": "Read the relevant workflow on demand at https://github.com/affaan-m/ECC. The scaffold writes no ECC files."
+    },
+    "hermes": {
+      "via": "guide",
+      "scope": "on-demand",
+      "message": "Read the relevant workflow on demand at https://github.com/affaan-m/ECC. The scaffold writes no ECC files."
+    }
+  },
+  "unsupported": {
+    "hooks": [
+      "claude",
+      "codex",
+      "agy",
+      "pi",
+      "opencode",
+      "hermes"
+    ]
+  },
+  "verify": "Read the corresponding skill in the upstream repository.",
+  "conflicts": []
+}

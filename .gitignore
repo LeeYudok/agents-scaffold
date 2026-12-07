@@ -29,3 +29,19 @@ dist/
 .claude/memory/*
 !.claude/memory/README.md
 !.claude/memory/MEMORY.template.md
+
+# 하네스 훅 생성물 — 원본은 .agents/src/hooks.json, hook-adapter.py 가 만든다 (#201)
+.agents/hooks.json
+.codex/hooks.json
+
+# 에이전트·규칙 생성물 — dok3 에이전트 동기화 사본과 README는 설치 입력이다 (#201).
+/.claude/agents/*.md
+!/.claude/agents/README.md
+!/.claude/agents/dok3-*.md
+/.claude/rules/*.md
+!/.claude/rules/README.md
+/.claude/.scaffold-definitions
+/.codex/agents/
+/.agents/agents/
+/.agents/rules/
+/.opencode/agents/

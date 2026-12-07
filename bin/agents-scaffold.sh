@@ -24,20 +24,25 @@ Usage:
                  Also install the opt-in skills/agents tied to the maintainer's environment
                  (presets/skills/personal: GitLab agents-mem, host sync, ui.doksam.com, FinGuard, ...).
                  Korean only. --update refreshes them when the target already has any of them.
-  --harness      Target agent harness: claude (default), codex, agy, pi, opencode, or all.
-                 All five read AGENTS.md natively. Skills live once in .agents/skills
+  --harness      Target agent harness: claude (default), codex, agy, pi, opencode, hermes, or all.
+                 Skills live once in .agents/skills
                  and Claude Code reads them via the symlink
                  .claude/skills -> ../.agents/skills, whatever the harness (a copy
                  checked by the pre-commit gate where symlinks are unavailable, or
                  with AGENTS_SCAFFOLD_NO_SYMLINK=1).
-                 codex/agy/pi/opencode drop Claude Code-only layers (commands/, workflows/) and
-                 keep shared rules/hooks/memory, .claude/agents and .claude/settings.json.
-                 Adapters are generated from .claude/ (which stays the source):
-                   codex/all: .codex/agents/*.toml from .claude/agents,
-                              .codex/hooks.json from .claude/settings.json hooks
-                   agy/all:   .agents/agents/*.md from .claude/agents,
-                              .agents/rules/*.md (trigger: glob) from .claude/rules,
-                              .agents/hooks.json from .claude/settings.json hooks
+                 Single-harness installs other than claude drop Claude Code commands and workflows and
+                 keep shared rules/hooks/memory, generated Claude Markdown and .claude/settings.json.
+                 Adapters are generated from .agents/src/:
+                   codex/all: .codex/agents/*.toml from .agents/src/agents,
+                              .codex/hooks.json from .agents/src/hooks.json
+                   agy/all:   .agents/agents/*.md from .agents/src/agents,
+                              .agents/rules/*.md (trigger: glob) from .agents/src/rules,
+                              .agents/hooks.json from .agents/src/hooks.json
+                   opencode/all: .opencode/agents/*.md from .agents/src/agents
+                 Hermes reads the project instructions and shared skills after project trust.
+                 .agents/src/hooks.json is the runtime-neutral hook source; --update
+                 regenerates the hooks key of .claude/settings.json from it and
+                 migrates older installs whose hooks lived in .claude/settings.json.
                  Hook adapters need python3 and run .claude/hooks/hook-adapter.py.
                  all = claude layers + every adapter.
                  Every harness gets the pre-commit gate as a real .git/hooks/pre-commit.
@@ -45,6 +50,8 @@ Usage:
                  The general dok3-* expert skills (and their agents) are written in Korean.
                  They are installed with --lang ko and left out with --lang en; these flags
                  override that default.
+  --with-pae / --with-dok3orchestrator / --with-ecc
+                 Show installation or on-demand guidance for the selected add-on.
   --yes          Skip interactive prompts (non-interactive mode).
   --force        With --update, replace differing files after saving unique .bak-* backups.
   --dry-run      Change nothing. Print the files an install (or --update) would add or overwrite.
@@ -109,6 +116,7 @@ EXTENSION_PURPOSE=""
 HARNESS="claude"
 HARNESS_SET=0
 WITH_PERSONAL=0
+ADDONS=()
 WITH_YD=""                 # ""=언어 기본값(ko 1, en 0), 1/0=명시(#105)
 STAGE_MODE="${AGENTS_SCAFFOLD_STAGE:-0}"   # 1=--update·--dry-run·--uninstall 이 비교용으로 부르는 내부 설치
 PERSONAL_PRESET="presets/skills/personal"   # #78: 옵트인 스킬·에이전트 묶음
@@ -141,6 +149,8 @@ while [ $# -gt 0 ]; do
     --with-personal-skills) WITH_PERSONAL=1; shift ;;
     --with-yd-skills) WITH_YD=1; shift ;;
     --no-yd-skills) WITH_YD=0; shift ;;
+    --with-pae|--with-dok3orchestrator|--with-impeccable|--with-ecc|--with-superpowers|--with-ouroboros)
+      ADDONS+=("${1#--with-}"); shift ;;
     --version) echo "agents-scaffold $SCAFFOLD_VERSION"; exit 0 ;;
     -h|--help) print_help; exit 0 ;;
     --*) echo "Unknown option: $1 (see --help)" >&2; exit 1 ;;
@@ -152,14 +162,18 @@ if [ "$FORCE" -eq 1 ] && { [ "$UPDATE" -ne 1 ] || [ "$UNINSTALL" -eq 1 ]; }; the
   echo "Error: --force is only supported with --update (existing files are backed up first)." >&2
   exit 1
 fi
+if [ "${#ADDONS[@]}" -gt 0 ] && { [ "$UNINSTALL" -eq 1 ] || [ "$LIST_STACKS" -eq 1 ]; }; then
+  echo "Error: --with-<add-on> is only supported for install or --update." >&2
+  exit 1
+fi
 
 case "$HARNESS" in
-  claude|codex|agy|pi|opencode|all) ;;
-  *) echo "Unknown --harness '$HARNESS' (claude|codex|agy|pi|opencode|all)" >&2; exit 1 ;;
+  claude|codex|agy|pi|opencode|hermes|all) ;;
+  *) echo "Unknown --harness '$HARNESS' (claude|codex|agy|pi|opencode|hermes|all)" >&2; exit 1 ;;
 esac
 
 if [ "$LIST_EXTENSIONS" -eq 1 ]; then
-  if [ "$UPDATE" -eq 1 ] || [ "$UNINSTALL" -eq 1 ] || [ "$LIST_STACKS" -eq 1 ]; then
+  if [ "$UPDATE" -eq 1 ] || [ "$UNINSTALL" -eq 1 ] || [ "$LIST_STACKS" -eq 1 ] || [ "${#ADDONS[@]}" -gt 0 ]; then
     echo "Error: --list-extensions must be used on its own." >&2
     exit 1
   fi
@@ -319,14 +333,14 @@ is_repo_private() {
 }
 
 # #81: 스택 프리셋 디렉터리. presets/stacks/<s> 가 없고 옛 레이아웃 presets/<s> 가 있으면(포크가 만든 프리셋)
-#   경고하고 그것을 쓴다. 그룹 디렉터리(forge·lang·skills·stacks·agents-yaml)는 스택이 아니다. 없으면 빈 문자열.
+#   경고하고 그것을 쓴다. forge·lang·skills·stacks·agents-yaml·addons는 프리셋 그룹이다.
 stack_dir() {
   local s="$1"
   if [ -d "$SRC/presets/stacks/$s" ]; then
     printf '%s' "$SRC/presets/stacks/$s"
     return 0
   fi
-  case "$s" in forge | lang | skills | stacks | agents-yaml) return 0 ;; esac
+  case "$s" in forge | lang | skills | stacks | agents-yaml | addons) return 0 ;; esac
   if [ -d "$SRC/presets/$s/.claude" ]; then
     echo "Warning: presets/$s uses the pre-#81 layout — move it to presets/stacks/$s" >&2
     printf '%s' "$SRC/presets/$s"
@@ -337,6 +351,8 @@ stack_dir() {
 payload_target_rel() {
   case "$1" in
     .claude/memory/MEMORY.template.md) printf '%s' ".claude/memory/MEMORY.md" ;;
+    .claude/agents/README.md | .claude/rules/README.md) printf '%s' "$1" ;;
+    .claude/agents/* | .claude/rules/*) printf '%s' ".agents/src/${1#.claude/}" ;;
     skills/*) printf '%s' ".claude/skills/${1#skills/}" ;;
     *) printf '%s' "$1" ;;
   esac
@@ -364,7 +380,7 @@ skill_group_of() {
 # 소스 .claude/ + skills/README.md + scaffold·common 그룹 스킬 파일 목록(상대경로, NUL 구분).
 # git 소스면 tracked 만(#39), 아니면(tarball) 전부.
 list_claude_files() {
-  local d dirs=(.claude skills/README.md)
+  local d dirs=(.claude .agents/src skills/README.md)
   while IFS= read -r d; do [ -n "$d" ] && dirs+=("skills/$d"); done < <(skill_group scaffold; skill_group common)
   if git -C "$SRC" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     git -C "$SRC" ls-files -z -- "${dirs[@]}"
@@ -430,6 +446,7 @@ ensure_hook_eol_attributes() {
 #     아래 함수는 반드시 단독 문장으로 호출한다 — `f && x`·`if f` 문맥에서는 함수 안의 set -e 가
 #     꺼져, 실패한 mv 뒤에 삭제가 이어질 수 있다. 그래서 결과도 반환값이 아니라 변수로 넘긴다.
 SKILLS_LINK_TARGET="../.agents/skills"
+CLAUDE_SKILLS_COPY_CREATED=0
 
 # .claude/skills 가 이 스캐폴드가 만든 SSOT 링크인가
 is_ssot_link() {
@@ -459,6 +476,7 @@ link_claude_skills() {
     rm -rf "$cdir"
   fi
   cp -R "$adir" "$cdir"
+  CLAUDE_SKILLS_COPY_CREATED=1
   echo "Warning: symlink unavailable — .claude/skills is a copy of .agents/skills." >&2
   echo "  Edit .agents/skills only; the pre-commit gate blocks a commit whose staged copy drifts." >&2
 }
@@ -560,8 +578,7 @@ skills_ssot_for_update() {
   echo "  Merge them into .agents/skills, delete .claude/skills, then re-run --update." >&2
 }
 
-# --- 이슈 #63: agy 경로 조건부 룰 어댑터. agy 는 .claude/rules 를 읽지 않고, 같은 역할을
-#     .agents/rules/*.md 의 trigger: glob 이 맡는다. 원본은 .claude/rules 하나이고 여기서 생성한다.
+# --- 이슈 #63: agy 경로 조건부 룰 어댑터. 중립 원본의 paths 를 .agents/rules 의 trigger 로 바꾼다.
 #     패턴 변환은 agy 1.2.16 실측을 따른다 — 슬래시가 든 상대 패턴(sub2/**)은 일치하지 않아
 #     **/ 를 붙이고, 슬래시 없는 패턴(Dockerfile·*.py)은 파일 이름에 일치하므로 그대로 둔다.
 #     여러 패턴은 공백 없이 쉼표로 잇는다(쉼표 뒤 공백은 패턴에 포함돼 일치하지 않는다).
@@ -577,13 +594,32 @@ unset _ha
 emit_agents() {
   case "$1" in
     codex) emit_codex_agents ;;
-    agy) emit_agy_agents ;;
+    agy) emit_markdown_agents agy "$TARGET/.agents/agents" ;;
+    opencode) emit_markdown_agents opencode "$TARGET/.opencode/agents" ;;
     *) return 0 ;;
   esac
 }
 
 # --- #104: 설치 선택 기록. --update·--uninstall·--dry-run 이 같은 선택으로 기대 산출물을 다시 만든다.
 STATE_REL=".claude/.scaffold.json"
+ADDON_STATE_REL=".agents/.scaffold-addons.json"
+
+run_addons() {
+  local operation="$1" id
+  local args=("$operation" --source "$SRC/presets/addons" --target "$TARGET" --harness "$HARNESS")
+  if [ "${#ADDONS[@]}" -eq 0 ] && [ ! -e "$TARGET/$ADDON_STATE_REL" ] && [ ! -L "$TARGET/$ADDON_STATE_REL" ]; then
+    return 0
+  fi
+  if ! command -v python3 >/dev/null 2>&1; then
+    echo "Error: python3 is required to manage add-ons." >&2
+    return 1
+  fi
+  if [ "$DRY_RUN" -eq 1 ]; then args+=(--dry-run); fi
+  if [ "${#ADDONS[@]}" -gt 0 ]; then
+    for id in "${ADDONS[@]}"; do args+=(--addon "$id"); done
+  fi
+  python3 "$SRC/harnesses/addons.py" "${args[@]}" >&2
+}
 
 json_escape() {
   if command -v python3 >/dev/null 2>&1; then
@@ -632,7 +668,7 @@ try:
         raise ValueError("state must be an object")
     if "schema_version" in data and data["schema_version"] != 1:
         raise ValueError("unsupported schema_version")
-    for key, choices in (("forge", ("github", "gitlab")), ("lang", ("ko", "en")), ("harness", ("claude", "codex", "agy", "pi", "opencode", "all"))):
+    for key, choices in (("forge", ("github", "gitlab")), ("lang", ("ko", "en")), ("harness", ("claude", "codex", "agy", "pi", "opencode", "hermes", "all"))):
         if data.get(key) not in choices:
             raise ValueError(f"invalid {key}")
     stacks = data.get("stacks", "")
@@ -673,14 +709,16 @@ target_has_skill() {
 infer_state() {
   local s found=""
   FORGE="github"
-  if grep -q 'forge-gitlab' "$TARGET/.claude/rules/forge.md" 2>/dev/null; then FORGE="gitlab"; fi
+  local rules="$TARGET/.agents/src/rules"
+  [ -d "$rules" ] || rules="$TARGET/.claude/rules"
+  if grep -q 'forge-gitlab' "$rules/forge.md" 2>/dev/null; then FORGE="gitlab"; fi
   while IFS= read -r s; do
     [ -d "$SRC/presets/stacks/$s" ] || continue
     found="${found:+$found,}$s"
   done < <(awk '/^\*\*[A-Za-z0-9_-]+\*\*$/ { a[++n]=substr($0,3,length($0)-4) } END { for(i=n;i>0;i--) print a[i] }' "$TARGET/AGENTS.md" 2>/dev/null)
   for s in $(available_stacks); do
     case ",$found," in *",$s,"*) continue ;; esac
-    if [ -f "$TARGET/.claude/rules/$s.md" ]; then found="${found:+$found,}$s"; fi
+    if [ -f "$rules/$s.md" ]; then found="${found:+$found,}$s"; fi
   done
   STACKS="$found"
   if [ "$NAME_SET" -eq 0 ]; then
@@ -698,6 +736,8 @@ infer_state() {
     if [ -d "$TARGET/.codex/agents" ] && [ -d "$TARGET/.agents/agents" ]; then HARNESS="all"; fi
   elif [ -d "$TARGET/.agents/rules" ] || [ -d "$TARGET/.agents/agents" ]; then
     HARNESS="agy"
+  elif [ -d "$TARGET/.opencode/agents" ]; then
+    HARNESS="opencode"
   else
     HARNESS="codex"
   fi
@@ -812,6 +852,7 @@ wire_git_hook() {
 #   베이스와만 비교하던 때는 프리셋이 바꾼 파일을 되돌리는 .new 가 나오고, 영어 설치에 한국어 파일을 제안했다.
 run_update() {
   resolve_recorded_options
+  run_addons validate
   echo "== agents-scaffold --update: target=$TARGET name=$NAME forge=$FORGE stacks=[${STACKS:-none}] lang=$LANG_OPT harness=$HARNESS ($STATE_SOURCE) ==" >&2
 
   local added=() updated=() unchanged=()
@@ -835,7 +876,7 @@ run_update() {
   fi
   local ssot="$SKILLS_SSOT"
 
-  # 어댑터(.agents/rules·agents·hooks.json, .codex/)는 아래에서 타깃의 .claude/ 로 다시 생성하므로 비교하지 않는다.
+  # 산출물은 타깃의 중립 원본에서 다시 생성하므로 원본만 비교한다.
   # commands/·workflows/ 를 지운 codex·agy 설치에는 그것을 되살리지 않는다.
   local stage_harness="claude"
   if [ ! -d "$TARGET/.claude/commands" ] && [ "$HARNESS" != "claude" ] && [ "$HARNESS" != "all" ]; then
@@ -843,11 +884,24 @@ run_update() {
   fi
   build_stage "$stage_harness"
 
-  local rel tgt
+  # #201: 훅 원본이 .claude/settings.json 이던 옛 설치는 비교 전에 .agents/src/hooks.json 으로 옮긴다.
+  #   옮긴 원본은 사용자가 더한 훅을 담으므로, 기준과 다르면 아래 비교가 .new 로 남긴다.
+  if [ "$DRY_RUN" -eq 1 ]; then
+    if [ ! -e "$TARGET/.agents/src/hooks.json" ] && [ -f "$TARGET/.claude/settings.json" ]; then
+      echo "Would migrate .claude/settings.json hooks to .agents/src/hooks.json (#201)" >&2
+    fi
+  else
+    migrate_hooks_source
+    migrate_definition_sources
+  fi
+
+  local rel tgt legacy
   while IFS= read -r -d '' rel; do
     f="$STAGE/$rel"
     case "$rel" in
       "$STATE_REL") continue ;;
+      .claude/agents/README.md | .claude/rules/README.md) ;;
+      .claude/agents/* | .claude/rules/* | .claude/.scaffold-definitions) continue ;;
       .claude/memory/MEMORY.md | AGENTS.yaml)
         # #80: 메모리 인덱스는 사용자 소유 — 없을 때만 템플릿을 넣고, 있으면 .new 도 만들지 않는다
         # #199: AGENTS.yaml 도 프로젝트가 채우는 파일이라 같은 규칙
@@ -856,6 +910,13 @@ run_update() {
         if [ "$ssot" -eq 0 ]; then rel=".claude/skills/${rel#.agents/skills/}"; fi ;;
     esac
     tgt="$TARGET/$rel"
+    if [ "$DRY_RUN" -eq 1 ]; then
+      case "$rel" in
+        .agents/src/agents/* | .agents/src/rules/*)
+          legacy="$TARGET/.claude/${rel#.agents/src/}"
+          if [ ! -d "${tgt%/*}" ] && [ -f "$legacy" ]; then tgt="$legacy"; fi ;;
+      esac
+    fi
     if [ ! -f "$tgt" ]; then
       if [ "$DRY_RUN" -eq 0 ]; then
         mkdir -p "$(dirname "$tgt")"
@@ -878,9 +939,10 @@ run_update() {
       fi
       updated+=("$rel")
     fi
-  done < <(stage_files .claude .agents/skills AGENTS.md AGENTS.yaml scripts/check-agents-yaml.sh)
+  done < <(stage_files .claude .agents/skills .agents/src AGENTS.md AGENTS.yaml scripts/check-agents-yaml.sh)
 
   if [ "$DRY_RUN" -eq 1 ]; then
+    run_addons sync
     echo "== --update --dry-run: nothing was changed ==" >&2
     echo "Would add: ${#added[@]}" >&2
     if [ "${#added[@]}" -gt 0 ]; then for rel in "${added[@]}"; do echo "  + $rel" >&2; done; fi
@@ -894,6 +956,7 @@ run_update() {
     return 0
   fi
 
+  run_addons sync
   # 원본을 갱신했으니 Claude 쪽 경로를 맞춘다 — 부재면 링크, 사본 모드면 사본을 다시 뜬다.
   if [ "$ssot" -eq 1 ] && [ -d "$TARGET/.agents/skills" ]; then
     if [ ! -e "$TARGET/.claude/skills" ] && [ ! -L "$TARGET/.claude/skills" ]; then
@@ -903,22 +966,29 @@ run_update() {
       link_claude_skills
     fi
   fi
+  if [ "$CLAUDE_SKILLS_COPY_CREATED" -eq 1 ]; then run_addons record-mirrors; fi
 
-  # #63: --harness agy|all 을 주었거나(기존 프로젝트를 agy 로 옮기는 경우), 생성한 적 있는
-  #      프로젝트면(표시 있는 파일 존재) 현재 .claude/rules 로 다시 생성한다
+  harness_apply_claude
+  # 기존에 이 어댑터를 쓴 프로젝트도 중립 원본에서 다시 생성한다.
   if [ "$HARNESS" = "agy" ] || [ "$HARNESS" = "all" ] \
-    || grep -lqF "$AGY_RULE_MARK" "$TARGET/.agents/rules/"*.md 2>/dev/null; then
+    || grep -lqE "$DEFINITION_MARK/rules/" "$TARGET/.agents/rules/"*.md 2>/dev/null; then
     emit_agy_rules
   fi
   # #64: 서브에이전트 어댑터도 같은 규칙 — --harness 로 요청했거나 생성한 적 있으면 다시 생성한다
   if [ "$HARNESS" = "agy" ] || [ "$HARNESS" = "all" ] \
-    || grep -lqF "$AGENT_MARK" "$TARGET/.agents/agents/"*.md 2>/dev/null; then
+    || grep -lqE "$DEFINITION_MARK/agents/" "$TARGET/.agents/agents/"*.md 2>/dev/null; then
     emit_agents agy
   fi
   if [ "$HARNESS" = "codex" ] || [ "$HARNESS" = "all" ] \
-    || grep -lqF "$AGENT_MARK" "$TARGET/.codex/agents/"*.toml 2>/dev/null; then
+    || grep -lqE "$DEFINITION_MARK/agents/" "$TARGET/.codex/agents/"*.toml 2>/dev/null; then
     emit_agents codex
   fi
+  if [ "$HARNESS" = "opencode" ] || [ "$HARNESS" = "all" ] \
+    || grep -lqE "$DEFINITION_MARK/agents/" "$TARGET/.opencode/agents/"*.md 2>/dev/null; then
+    emit_agents opencode
+  fi
+  # #201: Claude 훅도 중립 원본에서 생성한다(settings.json 의 hooks 키만, 바뀌면 백업 후)
+  sync_claude_hooks
   # #65: 훅 어댑터도 같은 규칙(생성 표시 = 어댑터 경로 문자열)
   if [ "$HARNESS" = "agy" ] || [ "$HARNESS" = "all" ] \
     || grep -qF "hook-adapter.py" "$TARGET/.agents/hooks.json" 2>/dev/null; then
@@ -958,7 +1028,7 @@ run_update() {
 # --- #106: --uninstall. 스캐폴드가 넣은 파일 가운데 손대지 않은 것만 지운다.
 run_uninstall() {
   resolve_recorded_options
-  if [ ! -d "$TARGET/.claude" ] && [ ! -f "$TARGET/AGENTS.md" ]; then
+  if [ ! -d "$TARGET/.claude" ] && [ ! -f "$TARGET/AGENTS.md" ] && [ ! -e "$TARGET/$ADDON_STATE_REL" ]; then
     echo "Nothing to uninstall in $TARGET." >&2
     return 0
   fi
@@ -970,10 +1040,11 @@ run_uninstall() {
     case "$rel" in "$STATE_REL" | .claude/memory/*) continue ;; esac
     [ -f "$TARGET/$rel" ] || continue
     if cmp -s "$STAGE/$rel" "$TARGET/$rel"; then remove+=("$rel"); else keep+=("$rel"); fi
-  done < <(stage_files .claude .agents .codex AGENTS.md AGENTS.yaml scripts/check-agents-yaml.sh)
+  done < <(stage_files .claude .agents .codex .opencode/agents AGENTS.md AGENTS.yaml scripts/check-agents-yaml.sh)
 
   echo "Will remove ${#remove[@]} unmodified scaffold file(s); will keep ${#keep[@]} file(s) you changed." >&2
   if [ "$DRY_RUN" -eq 1 ]; then
+    run_addons uninstall
     if [ "${#remove[@]}" -gt 0 ]; then for rel in "${remove[@]}"; do echo "  - $rel" >&2; done; fi
     if [ "${#keep[@]}" -gt 0 ]; then for rel in "${keep[@]}"; do echo "  = $rel (kept)" >&2; done; fi
     echo "== --uninstall --dry-run: nothing was changed ==" >&2
@@ -990,6 +1061,7 @@ run_uninstall() {
     case "$answer" in y|Y|yes|YES) ;; *) echo "Aborted." >&2; exit 1 ;; esac
   fi
 
+  run_addons uninstall
   if [ "${#remove[@]}" -gt 0 ]; then
     for rel in "${remove[@]}"; do rm -f "$TARGET/$rel"; done
   fi
@@ -1001,7 +1073,7 @@ run_uninstall() {
     rm -f "$hooks/pre-commit"
     echo "== removed the git pre-commit hook ==" >&2
   fi
-  for d in .claude .agents .codex; do
+  for d in .claude .agents .codex .opencode/agents; do
     if [ -d "$TARGET/$d" ]; then find "$TARGET/$d" -depth -type d -empty -exec rmdir {} \; 2>/dev/null || true; fi
   done
   rmdir "$TARGET/scripts" 2>/dev/null || true
@@ -1024,6 +1096,10 @@ fi
 
 if [ "$STAGE_MODE" != "1" ] && [ -f "$TARGET/$STATE_REL" ]; then
   resolve_recorded_options
+fi
+if ! run_addons validate; then
+  if [ "$CREATED_TARGET" -eq 1 ]; then rmdir "$TARGET" 2>/dev/null || true; fi
+  exit 1
 fi
 
 # forge 미지정 + 대화형이면 묻는다 (기본 github)
@@ -1080,13 +1156,14 @@ is_yd_payload() {
   # 영어판이 있는 워크플로 스킬(handoff·docs-sync·memory-factcheck·skill-evolve·review·status·grill-me·security-precheck)은 빼지 않는다
   case "$1" in .claude/skills/dok3-handoff/* | .claude/skills/dok3-docs-sync/* | .claude/skills/dok3-memory-factcheck/* | .claude/skills/dok3-skill-evolve/* \
     | .claude/skills/dok3-review/* | .claude/skills/dok3-status/* | .claude/skills/dok3-grill-me/* | .claude/skills/dok3-security-precheck/*) return 1 ;; esac
-  case "$1" in .claude/skills/dok3-*/* | .claude/agents/dok3-*.md) return 0 ;; esac
+  case "$1" in .claude/skills/dok3-*/* | .agents/src/agents/dok3-*.md) return 0 ;; esac
   return 1
 }
 
 # --dry-run: 같은 선택으로 임시 설치를 만들어 타깃과 비교만 한다(#106)
 if [ "$DRY_RUN" -eq 1 ]; then
   build_stage "$HARNESS"
+  run_addons sync
   dry_add=0; dry_same=0; dry_over=()
   while IFS= read -r -d '' rel; do
     [ "$rel" = "$STATE_REL" ] && continue
@@ -1097,7 +1174,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
     else
       dry_over+=("$rel")
     fi
-  done < <(stage_files .claude .agents .codex AGENTS.md AGENTS.yaml scripts/check-agents-yaml.sh)
+  done < <(stage_files .claude .agents .codex .opencode/agents AGENTS.md AGENTS.yaml scripts/check-agents-yaml.sh)
   echo "== --dry-run: target=$TARGET forge=$FORGE stacks=[${STACKS:-none}] lang=$LANG_OPT harness=$HARNESS — nothing was changed ==" >&2
   echo "Would add: $dry_add file(s)" >&2
   echo "Already identical: $dry_same file(s)" >&2
@@ -1107,6 +1184,8 @@ if [ "$DRY_RUN" -eq 1 ]; then
 fi
 
 echo "== agents-scaffold $SCAFFOLD_VERSION: target=$TARGET name=$NAME forge=$FORGE stacks=[${STACKS:-none}] lang=$LANG_OPT harness=$HARNESS inplace=$INPLACE ==" >&2
+
+if [ "$INPLACE" -eq 0 ]; then migrate_definition_sources; fi
 
 # #104: 이미 있는 AGENTS.md 는 설치가 덮어쓴다 — 끝에서 달라졌으면 백업으로 남긴다
 PRE_AGENTS_MD=""
@@ -1157,7 +1236,12 @@ else
         fi
         ;;
       *)
-        if [ "$WITH_YD" != "1" ] && is_yd_payload "$tr"; then rm -f "$TARGET/$tr"; fi
+        if [ "$WITH_YD" != "1" ] && is_yd_payload "$tr"; then
+          rm -f "$TARGET/$bf"
+        elif [ "$bf" != "$tr" ] && [[ "$tr" == .agents/src/agents/* || "$tr" == .agents/src/rules/* ]]; then
+          mkdir -p "$TARGET/${tr%/*}"
+          cp -p "$TARGET/$bf" "$TARGET/$tr"
+        fi
         ;;
     esac
   done < <(list_claude_files)
@@ -1169,14 +1253,18 @@ else
   fi
 fi
 
-# 프리셋 머지 헬퍼 — 프리셋 디렉터리의 .claude/ 하위 파일을 타깃에 복사(덮어쓰기).
+# 프리셋의 공통 자료와 중립 정의를 타깃에 덮어쓴다.
 # pre-commit.partial.sh 만 특수: 베이스 pre-commit.sh 의 STACK CHECKS 마커 뒤에 삽입.
 # skip_partial=1 이면 pre-commit.partial.sh 를 통째로 무시한다(lang 오버레이 등
 # 파셜을 두지 않기로 약속된 디렉터리에서, 실수로 들어와도 방어).
 merge_preset() {
   local pdir="$1"
   local skip_partial="${2:-0}"
-  [ -d "$pdir/.claude" ] || return 0
+  local roots=() root
+  for root in "$pdir/.claude" "$pdir/.agents/src"; do
+    [ ! -d "$root" ] || roots+=("$root")
+  done
+  [ "${#roots[@]}" -gt 0 ] || return 0
   while IFS= read -r f; do
     local rel="${f#"$pdir"/}"
     if [ "$(basename "$f")" = "pre-commit.partial.sh" ]; then
@@ -1218,10 +1306,11 @@ merge_preset() {
           .claude/skills/*) continue ;;
         esac
       fi
+      rel="$(payload_target_rel "$rel")"
       mkdir -p "$TARGET/$(dirname "$rel")"
       cp "$f" "$TARGET/$rel"
     fi
-  done < <(find "$pdir/.claude" -type f ! -path '*/__pycache__/*' ! -name '*.pyc')
+  done < <(find "${roots[@]}" -type f ! -path '*/__pycache__/*' ! -name '*.pyc')
 }
 
 # 2a) forge 프리셋 머지 (스택보다 먼저 — forge 워크플로 규약을 베이스에 얹는다)
@@ -1330,6 +1419,9 @@ fi
 #   find 는 링크를 따라가지 않으므로 원본 경로도 대상에 넣는다 (#61).
 #   처음 설치라면 .agents/skills 에는 사용자 소유 스킬만 있으므로 링크일 때만 넣는다.
 subst_roots=("$TARGET/.claude" "$TARGET/AGENTS.md")
+for source_dir in "$TARGET/.agents/src/agents" "$TARGET/.agents/src/rules"; do
+  [ ! -d "$source_dir" ] || subst_roots+=("$source_dir")
+done
 if is_ssot_link && [ -d "$TARGET/.agents/skills" ]; then
   subst_roots+=("$TARGET/.agents/skills")
 fi
@@ -1347,11 +1439,11 @@ ensure_hook_eol_attributes
 #     무관하게 같으므로 나중에 다른 하네스를 붙여도 재설치가 필요 없다.
 #   codex/agy: Claude Code 전용 계층을 제거하되 공통 자료와 git gate 는 유지한다.
 #   전 하네스 공통: pre-commit 게이트를 진짜 git hook 으로 배선 (#21).
+run_addons sync
 skills_to_ssot "$PRE_CLAUDE_SKILLS"
+if [ "$CLAUDE_SKILLS_COPY_CREATED" -eq 1 ]; then run_addons record-mirrors; fi
+harness_apply_claude
 case "$HARNESS" in
-  claude)
-    type harness_apply_claude >/dev/null 2>&1 && harness_apply_claude
-    ;;
   agy)
     type harness_apply_agy >/dev/null 2>&1 && harness_apply_agy
     ;;
@@ -1362,16 +1454,16 @@ case "$HARNESS" in
     type harness_apply_pi >/dev/null 2>&1 && harness_apply_pi
     ;;
   opencode)
-    # OpenCode reads the shared AGENTS.md and .agents/skills directly.
+    emit_agents opencode
     ;;
   all)
-    type harness_apply_claude >/dev/null 2>&1 && harness_apply_claude
     type harness_apply_agy >/dev/null 2>&1 && harness_apply_agy
     type harness_apply_codex >/dev/null 2>&1 && harness_apply_codex
     type harness_apply_pi >/dev/null 2>&1 && harness_apply_pi
+    emit_agents opencode
     ;;
 esac
-#   .claude/agents(#64)와 .claude/settings.json(훅 원본, #65)은 다른 하네스에서도 원본으로 남긴다.
+# .claude/settings.json 은 옛 설치의 훅 마이그레이션과 Claude 호환에 사용한다.
 if [ "$HARNESS" != "claude" ] && [ "$HARNESS" != "all" ]; then
   echo "== harness=$HARNESS: removing Claude Code-only layers ==" >&2
   rm -rf "$TARGET/.claude/commands" "$TARGET/.claude/workflows"

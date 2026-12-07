@@ -24,6 +24,13 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Generate Claude agent and rule files
+        run: |
+          . harnesses/common.sh
+          . harnesses/claude/adapter.sh
+          TARGET="$PWD"
+          harness_apply_claude
+
       - uses: anthropics/claude-code-action@4fa93a88de49bbef68b10eb15aabedf28ca0e1ed # v1.0.271
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}

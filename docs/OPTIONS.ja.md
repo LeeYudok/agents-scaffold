@@ -54,6 +54,10 @@
 
 重さの順に上げていき、**下から上へだけ**動かします — 軽い手段で足りる作業に Ouroboros を使ってもコストが増えるだけです。3 つとも入っていても自動では発動せず、タスクごとに使う側が選びます。
 
+## オプションのアドオン
+
+`--with-pae`、`--with-dok3orchestrator`、`--with-ecc` を使うと、ローカル導入または必要時に参照する方法を表示します。既定ではすべて無効です。`--dry-run` を併用すると、ハーネスごとの処理を確認できます。[アドオンのマニフェスト](../presets/addons/README.md)
+
 ## ハーネス (`--harness`)
 
 | 値 | 対象 | 動作 |
@@ -62,7 +66,8 @@
 | `codex` | Codex | `AGENTS.md`、skills、共有 rules/hooks/memory を導入し、`.codex/agents` TOML（#64）と `.codex/hooks.json`（#65）を生成、Claude 専用層（commands・workflows）を除去 |
 | `agy` | Antigravity | `codex` の共通レイアウトに加え、`.claude/` から `.agents/rules`（`trigger: glob`、#63）・`.agents/agents`（#64）・`.agents/hooks.json`（#65）を生成 |
 | `pi` | Pi | 共通の指示・スキル・Git の pre-commit フックを導入 |
-| `opencode` | OpenCode | 共通の指示・スキル・Git の pre-commit フックを導入 |
+| `opencode` | OpenCode | 共通の指示・スキル・Git の pre-commit フックと `.opencode/agents/` を導入 |
+| `hermes` | Hermes Agent | 共通の指示・スキル・Git の pre-commit フックを導入。プロジェクトスキルを読み込むには `hermes skills trust` を実行 |
 | `all` | 混在チーム | `claude` の全内容 + すべてのアダプタ（agy ルール、Codex・agy のサブエージェントとフック）。skills のレイアウトはハーネスに依存しない（#61） |
 
 **skills の原本は 1 か所です（#61）。** ハーネスに関係なく skills は `.agents/skills/`（Codex・agy のネイティブパス）に 1 回だけ置き、Claude Code はシンボリックリンク `.claude/skills -> ../.agents/skills` 経由で同じファイルを読みます（claude 2.1.318 で実測 — リンクなしで `.agents/skills` だけを置くと Claude Code は skills を見つけられません）。2 つのコピーが食い違うことはなくなり、後から別のハーネスを加えても再インストールは不要です。
@@ -72,7 +77,7 @@
 - インストール前から実ディレクトリの `.claude/skills` がある場合は `.agents/skills` へ移してリンクにします。同じパスの内容が `.agents/skills` と異なる場合は `.agents/skills` を原本とし、元のディレクトリを `.claude/skills.pre-ssot-<時刻>/` に残します。
 - ルールとサブエージェントはリンクしません。`.codex/rules` はコマンド実行ポリシー、agy の `.agents/rules` は Claude の `paths:` 条件付きロードを解釈せず、Claude の `.md` と Codex の `.toml` サブエージェントは形式が異なります。代わりにインストールと `--update` 時に各ハーネスの形式で生成します（#63、#64）。
 
-5 つのハーネスはいずれもルートの `AGENTS.md` を直接読み込みます。OpenCode は `.agents/skills/` のスキルも検出します。OpenCode の [指示](https://opencode.ai/docs/instructions/) と [スキル](https://opencode.ai/docs/skills/) のドキュメントを参照してください。
+6 つのハーネスはいずれもルートの `AGENTS.md` を直接読み込みます。OpenCode は `.agents/skills/` のスキルも検出します。OpenCode の [指示](https://opencode.ai/docs/instructions/) と [スキル](https://opencode.ai/docs/skills/) のドキュメントを参照してください。
 
 **保証レベルは 2 段階です（#21）** — 「対応している/していない」の二分法ではありません。
 
@@ -97,17 +102,17 @@ Codex（codex-cli 0.172.0）と agy（1.5.0）は、各モード成果物の AGE
 
 サポート状況の単一の真実の源は [`docs/harness-matrix.json`](harness-matrix.json) です。この表はその manifest と突き合わされ、CI では `scripts/dev/check-harness-matrix.py` が検査します — 判定に根拠がない、またはバージョンが食い違う場合、**ビルドは失敗します**。`full` 等級が 90 日以上再実測されていない場合は週次の `harness-matrix` ワークフローが失敗し、プルリクエストでは期限の 14 日前から警告だけを出します。再実測は `scripts/dev/spike-codex-contract.sh --dynamic` と `scripts/dev/spike-agy-contract.sh --dynamic` で行います。
 
-**agy ルールアダプタ（#63）。** `--harness agy|all` では `.claude/rules/*.md` を `.agents/rules/*.md` として生成します。`paths:` があれば `trigger: glob` + `globs:`、なければ `trigger: always_on` になります。パターンは agy 1.2.16 の実測どおりに変換します — スラッシュを含む相対パターン（`src/**`）は `**/src/**` に、スラッシュのないパターン（`Dockerfile`・`*.py`）はファイル名に一致するのでそのまま残します。複数のパターンは空白なしのカンマでつなぎます（カンマの後の空白は次のパターンの一部になり、一致しなくなります）。`.claude/rules` が原本で、`--update` 時に再生成し（既存プロジェクトは `--update --harness agy` で初回生成）、原本がなくなった生成物は削除します。生成マークのない同名ファイル（ユーザー所有）には触れません。
+**agy ルールアダプタ（#63）。** `--harness agy|all` では `.agents/src/rules/*.md` を `.agents/rules/*.md` として生成します。`paths:` があれば `trigger: glob` + `globs:`、なければ `trigger: always_on` になります。パターンは agy 1.2.16 の実測どおりに変換します — スラッシュを含む相対パターン（`src/**`）は `**/src/**` に、スラッシュのないパターン（`Dockerfile`・`*.py`）はファイル名に一致するのでそのまま残します。複数のパターンは空白なしのカンマでつなぎます（カンマの後の空白は次のパターンの一部になり、一致しなくなります）。`.agents/src/rules` が原本で、`--update` 時に再生成し（既存プロジェクトは `--update --harness agy` で初回生成）、原本がなくなった生成物は削除します。生成マークのない同名ファイル（ユーザー所有）には触れません。
 
-**サブエージェントアダプタ（#64）。** `.claude/agents/*.md` を Codex（`--harness codex|all`）用の `.codex/agents/<名前>.toml` と agy（`--harness agy|all`）用の `.agents/agents/<名前>.md` として生成します。Codex は `name`・`description`・`developer_instructions`（本文を TOML リテラル文字列 `'''` でそのまま格納）で、本文に `'''` があれば警告してスキップします。agy は `name` と `description` だけを残します — frontmatter に Claude の `tools`・`model`・`memory` があると agy 1.2.16 はそのエージェントを黙って除外するためです（実測）。ツールとモデルは各ハーネスの既定値を継承し、本文の Claude 専用の指示はそのまま残ります。`.claude/agents` が原本なので codex/agy モードでも削除しません。Codex の `.codex/` 層は信頼済みプロジェクトでのみ読み込まれるため、生成しただけでは有効になりません。更新規則はルールアダプタと同じです（`--update` で再生成、原本がなくなった生成物は削除、マークのないユーザーファイルは保持、既存プロジェクトは `--update --harness codex|agy|all` で初回生成）。
+**サブエージェントアダプタ（#64）。** `.agents/src/agents/*.md` を Codex（`--harness codex|all`）用の `.codex/agents/<名前>.toml` と agy（`--harness agy|all`）用の `.agents/agents/<名前>.md` として生成します。Codex は `name`・`description`・`developer_instructions`（本文を TOML リテラル文字列 `'''` でそのまま格納）で、本文に `'''` があれば警告してスキップします。agy は `name` と `description` だけを残します — frontmatter に Claude の `tools`・`model`・`memory` があると agy 1.2.16 はそのエージェントを黙って除外するためです（実測）。ツールとモデルは各ハーネスの既定値を継承し、本文の Claude 専用の指示はそのまま残ります。`.claude/agents` には互換用の生成コピーを置きます。Codex の `.codex/` 層は信頼済みプロジェクトでのみ読み込まれるため、生成しただけでは有効になりません。更新規則はルールアダプタと同じです（`--update` で再生成、原本がなくなった生成物は削除、マークのないユーザーファイルは保持、既存プロジェクトは `--update --harness codex|agy|all` で初回生成）。
 
-**フックアダプタ（#65）。** フックは Claude 形式（`.claude/settings.json` の `hooks` + `.claude/hooks/*`）で書き、`.claude/hooks/hook-adapter.py` が Codex（`--harness codex|all`）用の `.codex/hooks.json` と agy（`--harness agy|all`）用の `.agents/hooks.json` を生成します。実行時も同じアダプタがハーネスの入力を Claude 形式に変換して元のスクリプトを呼び出し、応答をハーネス形式に戻します（2026-10-04 実測）。
+**フックアダプタ（#65 #201）。** フックはランタイム中立の原本 `.agents/src/hooks.json`（スクリプトは `.claude/hooks/*`）に書き、`.claude/hooks/hook-adapter.py` が Claude の `.claude/settings.json` の `hooks`、Codex（`--harness codex|all`）用の `.codex/hooks.json`、agy（`--harness agy|all`）用の `.agents/hooks.json` を生成します。原本のない旧インストールは `--update` が `settings.json` のフックを原本に移し、以後 `settings.json` の `hooks` が原本と異なればバックアップしてから書き直します。実行時も同じアダプタがハーネスの入力を Claude 形式に変換して元のスクリプトを呼び出し、応答をハーネス形式に戻します（2026-10-04 実測）。
 
 - Codex の入力は Claude とほぼ同じです。シェルは `Bash`、ファイル編集は `apply_patch`（パッチテキストからファイルごとに分けて `Edit` として渡す）。Stop の `{"decision":"block"}` をそのまま受け取り、もう 1 ターン回ります。プロジェクトの信頼とフック定義の信頼（`/hooks` での確認）が必要です。
 - agy の入力は camelCase（`conversationId`・`toolCall`）です。`run_command` は `Bash`、`write_to_file` などは `Write`/`Edit` に変換し、Stop の `block` は agy の `continue` に変換します。コマンド出力が渡されないため、テスト結果通知は成否を判定できません。**信頼確認なしで実行されます**（clone するだけでリポジトリの `.claude/hooks/*` が動きます — `security-audit` が検査します）。
 - 移さないもの: PreToolUse のコミットゲート（`.git/hooks` が担当）、prompt タイプのフック、matcher 付きの非ツールイベント（SessionStart `compact` の圧縮リマインド、#72）。
-- アダプタには `python3` が必要です（ない場合は生成をスキップ）。`.claude/settings.json` はフックの原本なので codex/agy モードでも残します。
-- Stop フック（メモリリマインド）は headless（`-p`・`exec`）でももう 1 ターン回ります。自動化で不要なら `settings.json` から外して `--update` します。更新規則は他のアダプタと同じです。
+- アダプタには `python3` が必要です（ない場合は生成をスキップ）。`.claude/settings.json` は旧インストールの移行元なので codex/agy モードでも残します。
+- Stop フック（メモリリマインド）は headless（`-p`・`exec`）でももう 1 ターン回ります。自動化で不要なら `.agents/src/hooks.json` から外して `--update` します。更新規則は他のアダプタと同じです。
 
 スキャフォールドは両ハーネスにサブエージェント（#64）とフック（#65）を、agy にパス条件付きルール（#63）を生成し、それぞれ e2e で実測しました。agy は 1.4.2 まで full でしたが、**1.5.0 で glob ルールが読み込まれなくなったため baseline に下げました**（#90）。生成器はそのままにし、agy の修正版が再実測を通れば full に戻します。**Codex は baseline のまま**です — ファイルパス条件付きの指示がないため、`.claude/rules` の `paths:` ルールを届ける手段がありません（サブディレクトリの `AGENTS.md` は cwd 基準でのみ読み込まれる）。Claude Code と同じく、フックは早期フィードバックであって強制線ではありません。agy はリポジトリの `.agents/hooks.json` を信頼確認なしで実行するため、外部リポジトリで agy を動かす前にそのファイルを確認してください（`security-audit` エージェントが検査します）。
 
@@ -199,7 +204,7 @@ agents-scaffold/bin/agents-scaffold.sh /path/to/new-repo --forge github --stack 
 | `--lang <lang>` | `ko`(デフォルト)または `en` |
 | `--stack <list>` | カンマ区切りのスタックプリセット。省略時は対話的にプロンプト。未知の名前はエラー |
 | `--name <name>` | `{{PROJECT_NAME}}` の置換値。デフォルトは対象ディレクトリ名 |
-| `--harness <harness>` | `claude`(デフォルト)、`codex`、`agy`、`pi`、`opencode`、`all` — [ハーネス](#ハーネス---harness)を参照 |
+| `--harness <harness>` | `claude`(デフォルト)、`codex`、`agy`、`pi`、`opencode`、`hermes`、`all` — [ハーネス](#ハーネス---harness)を参照 |
 | `--with-yd-skills` / `--no-yd-skills` | 韓国語の `dok3-*` スキル 15 個を入れる/入れない。デフォルトは `ko` で入れ、`en` で入れない |
 | `--with-personal-skills` | メンテナー環境専用のスキル 12 個とエージェント 4 個もインストール |
 | `--yes` | 対話プロンプトをスキップ(非対話モード) |

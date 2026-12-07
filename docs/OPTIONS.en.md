@@ -60,6 +60,10 @@ task.** Only `dok3-grill-me` is bundled; the other two install separately.
 Escalate by weight, and **only upward** — reaching for Ouroboros where the light option would do
 just costs more. None of them fire automatically, even with all three installed; you pick per task.
 
+## Optional add-ons
+
+Use `--with-pae`, `--with-dok3orchestrator`, or `--with-ecc` for local installation or on-demand usage guidance. All are off by default. Add `--dry-run` to preview the routes for each harness. [Add-on manifests](../presets/addons/README.md)
+
 ## Harness (`--harness`)
 
 | Value | Target | What it does |
@@ -68,7 +72,8 @@ just costs more. None of them fire automatically, even with all three installed;
 | `codex` | Codex | Installs `AGENTS.md`, skills, and shared rules/hooks/memory; generates `.codex/agents` TOML (#64) and `.codex/hooks.json` (#65); drops Claude-only layers (commands, workflows) |
 | `agy` | Antigravity | The shared `codex` layout, plus `.agents/rules` (`trigger: glob`, #63), `.agents/agents` (#64) and `.agents/hooks.json` (#65) generated from `.claude/` |
 | `pi` | Pi | Installs the shared instructions, skills and Git pre-commit hook |
-| `opencode` | OpenCode | Installs the shared instructions, skills and Git pre-commit hook |
+| `opencode` | OpenCode | Installs the shared instructions, skills, Git pre-commit hook and `.opencode/agents/` |
+| `hermes` | Hermes Agent | Installs shared instructions, skills and the Git pre-commit hook. Run `hermes skills trust` to load project skills |
 | `all` | Mixed teams | Everything from `claude` plus every adapter (agy rules, Codex and agy subagents and hooks). The skill layout does not depend on the harness (#61) |
 
 **Skills have a single source (#61).** Whatever the harness, skills live once in `.agents/skills/`
@@ -93,7 +98,7 @@ later needs no reinstall.
   subagents use different formats. They are generated in each harness's format at install and `--update`
   instead (#63, #64).
 
-All five harnesses read the root `AGENTS.md` directly. OpenCode also discovers skills in
+All six harnesses read the root `AGENTS.md` directly. OpenCode also discovers skills in
 `.agents/skills/`. See the OpenCode documentation for [instructions](https://opencode.ai/docs/instructions/)
 and [skills](https://opencode.ai/docs/skills/).
 
@@ -128,27 +133,29 @@ without evidence or a version mismatch **fails the build**. A `full` tier that h
 re-measurement fails the weekly `harness-matrix` workflow; pull requests only warn, from 14 days before expiry.
 Re-measure with `scripts/dev/spike-codex-contract.sh --dynamic` and `scripts/dev/spike-agy-contract.sh --dynamic`.
 
-**agy rules adapter (#63).** With `--harness agy|all`, `.claude/rules/*.md` is generated as `.agents/rules/*.md`.
+**agy rules adapter (#63).** With `--harness agy|all`, `.agents/src/rules/*.md` is generated as `.agents/rules/*.md`.
 `paths:` becomes `trigger: glob` + `globs:`; without `paths:` it becomes `trigger: always_on`. Patterns are converted as
 measured on agy 1.2.16: a relative pattern containing a slash (`src/**`) becomes `**/src/**`, while a pattern without a
 slash (`Dockerfile`, `*.py`) matches the file name and is kept. Patterns are joined with commas and no spaces (a space
-after a comma becomes part of the next pattern, which then never matches). `.claude/rules` stays the source; `--update`
+after a comma becomes part of the next pattern, which then never matches). `.agents/src/rules` is the source; `--update`
 regenerates (an existing project gets its first generation with `--update --harness agy`) and removes generated files whose source is gone. A same-named file without the generated marker
 (user-owned) is left untouched.
 
-**Subagent adapters (#64).** `.claude/agents/*.md` is generated as `.codex/agents/<name>.toml` for Codex
+**Subagent adapters (#64).** `.agents/src/agents/*.md` is generated as `.codex/agents/<name>.toml` for Codex
 (`--harness codex|all`) and as `.agents/agents/<name>.md` for agy (`--harness agy|all`). Codex gets `name`, `description` and
 `developer_instructions` (the body verbatim as a TOML literal string `'''`); a body containing `'''` is skipped with a
 warning. agy gets only `name` and `description` — with Claude's `tools`, `model` or `memory` in the frontmatter, agy 1.2.16
 silently drops the agent (measured). Tools and model fall back to each harness's defaults, and Claude-specific instructions
-in the body stay as written. `.claude/agents` is the source, so codex/agy modes keep it. Codex loads the `.codex/` layer
+in the body stay as written. `.claude/agents` contains generated compatibility copies. Codex loads the `.codex/` layer
 only for trusted projects, so generating the files does not activate them by itself. Update rules match the rules
 adapter (`--update` regenerates, generated files whose source is gone are removed, user files without the marker are kept,
 and an existing project gets its first generation with `--update --harness codex|agy|all`).
 
-**Hook adapters (#65).** Hooks are authored in Claude format (`hooks` in `.claude/settings.json` + `.claude/hooks/*`).
-`.claude/hooks/hook-adapter.py` generates `.codex/hooks.json` for Codex (`--harness codex|all`) and `.agents/hooks.json` for
-agy (`--harness agy|all`). At run time the same adapter converts the harness input to Claude format, calls the original
+**Hook adapters (#65 #201).** Hooks are authored in the runtime-neutral source `.agents/src/hooks.json` (scripts in
+`.claude/hooks/*`). `.claude/hooks/hook-adapter.py` generates the `hooks` of Claude's `.claude/settings.json`, `.codex/hooks.json`
+for Codex (`--harness codex|all`) and `.agents/hooks.json` for agy (`--harness agy|all`). For older installs without the
+source, `--update` migrates the `settings.json` hooks into it; afterwards it rewrites the `settings.json` hooks after a backup
+whenever they differ from the source. At run time the same adapter converts the harness input to Claude format, calls the original
 script, and converts the reply back (measured 2026-10-04):
 
 - Codex input is almost Claude's. Shell is `Bash`; file edits are `apply_patch` (split per file from the patch text and passed
@@ -159,10 +166,10 @@ script, and converts the reply back (measured 2026-10-04):
   cannot judge pass/fail. **Hooks run without a trust prompt** (cloning is enough to run the repo's `.claude/hooks/*` —
   `security-audit` scans them).
 - Not carried over: the PreToolUse commit gate (`.git/hooks` owns it) and prompt-type hooks, and non-tool events with a matcher (the SessionStart `compact` reminder, #72).
-- The adapter needs `python3` (generation is skipped without it). `.claude/settings.json` is the hook source, so codex/agy
-  modes keep it.
+- The adapter needs `python3` (generation is skipped without it). `.claude/settings.json` is the migration source for older
+  installs, so codex/agy modes keep it.
 - The Stop hook (memory reminder) runs one more turn in headless mode (`-p`, `exec`) too. If that is unwanted in automation,
-  remove it from `settings.json` and run `--update`. Update rules match the other adapters.
+  remove it from `.agents/src/hooks.json` and run `--update`. Update rules match the other adapters.
 
 The scaffold generates subagents (#64) and hooks (#65) for both harnesses and path-scoped rules (#63) for agy, each
 measured end to end. agy was full through 1.4.2, but **on 1.5.0 glob rules no longer load, so agy is now baseline** (#90) —
@@ -263,7 +270,7 @@ and commit the result.
 | `--lang <lang>` | `ko` (default) or `en` |
 | `--stack <list>` | Comma-separated stack presets. Prompts interactively when omitted. An unknown name is an error |
 | `--name <name>` | `{{PROJECT_NAME}}` substitution value. Default = target directory name |
-| `--harness <harness>` | `claude` (default), `codex`, `agy`, `pi`, `opencode` or `all` — see [Harness](#harness---harness) |
+| `--harness <harness>` | `claude` (default), `codex`, `agy`, `pi`, `opencode`, `hermes` or `all` — see [Harness](#harness---harness) |
 | `--with-yd-skills` / `--no-yd-skills` | Install or leave out the 15 Korean `dok3-*` skills. Default: in for `ko`, out for `en` |
 | `--with-personal-skills` | Also install the 12 opt-in skills and 4 agents tied to the maintainer's environment |
 | `--yes` | Skip interactive prompts (non-interactive mode) |

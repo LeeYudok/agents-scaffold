@@ -8,8 +8,8 @@ AI 에이전트(Claude Code 등)가 이 레포에서 작업할 때 자동 주입
 - **스코프 로드**: frontmatter `paths:`(glob 배열)가 있으면 **매칭 파일을 읽거나(Read·단일 파일 `cat`/`head`) 수정·생성할 때** 주입된다.
 - **항상 로드**: `paths:` 가 없으면 세션 시작 시 항상 로드된다 (AGENTS.md 처럼).
 - 각 파일의 정확한 glob 은 **frontmatter 가 단일 진실원천** — 아래 표는 개요.
-- **agy 용 생성물**: `--harness agy|all` 이면 설치·`--update` 때 이 파일들을 `.agents/rules/*.md`(`trigger: glob`/`always_on`)로
-  생성한다(#63). 원본은 여기 하나다 — 생성물은 고치지 않는다. 슬래시가 든 상대 패턴은 agy 에서 `**/` 를 붙여야 일치한다.
+- **agy 용 생성물**: `--harness agy|all` 이면 설치·`--update` 때 중립 원본을 `.agents/rules/*.md`(`trigger: glob`/`always_on`)로
+  생성한다(#63). 규칙은 `.agents/src/rules/`에서 수정한다. 슬래시가 든 상대 패턴은 agy 에서 `**/` 를 붙여야 일치한다.
 
 ```markdown
 ---
@@ -24,10 +24,10 @@ paths:
 
 | 규칙 파일 | 스코프 (개요) | 주요 내용 |
 | :--- | :--- | :--- |
-| **[common.md](common.md)** | *항상 로드* | 우선순위 티어, 워크플로, 시크릿 취급, 소통 |
-| **[security.md](security.md)** | 백엔드+프론트 소스, 설정 파일 | 시크릿/인증 P0, public env 시크릿 금지, 록아웃 |
-| **[testing.md](testing.md)** | 테스트 파일 | 기능당 1테스트(P1), mock 단위 우선, 사용자 관점 어설션 |
-| **[data.md](data.md)** | `data/` 스크립트 | 대량 데이터 스테이징 금지(P0), 인코딩 명시, OOM 방지 |
+| **[common.md](../../.agents/src/rules/common.md)** | *항상 로드* | 우선순위 티어, 워크플로, 시크릿 취급, 소통 |
+| **[security.md](../../.agents/src/rules/security.md)** | 백엔드+프론트 소스, 설정 파일 | 시크릿/인증 P0, public env 시크릿 금지, 록아웃 |
+| **[testing.md](../../.agents/src/rules/testing.md)** | 테스트 파일 | 기능당 1테스트(P1), mock 단위 우선, 사용자 관점 어설션 |
+| **[data.md](../../.agents/src/rules/data.md)** | `data/` 스크립트 | 대량 데이터 스테이징 금지(P0), 인코딩 명시, OOM 방지 |
 | forge 프리셋 추가 **forge.md** | *항상 로드* | forge 별 이슈/PR·MR 절차 |
 | 스택 프리셋 추가 **`<stack>.md`** | 스택 소스 glob | 스택별 컨벤션 |
 

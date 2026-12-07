@@ -56,15 +56,20 @@
 무게 순으로 올라가되, **아래에서 위로만 간다** — 가벼운 걸로 충분한 작업에 Ouroboros 를
 쓰면 비용만 커진다. 셋 다 설치돼 있어도 자동 발동은 안 하며, 작업마다 사용자가 택일한다.
 
+## 선택 설치 애드온
+
+`--with-pae`, `--with-dok3orchestrator`, `--with-ecc`를 주면 각각 로컬 설치 또는 필요할 때 읽는 방법을 안내한다. 기본값은 모두 꺼져 있다. `--dry-run`을 함께 주면 하네스별 계획을 확인할 수 있다. [애드온 매니페스트](../presets/addons/README.md)
+
 ## 하네스 (`--harness`)
 
 | 값 | 대상 | 하는 일 |
 |---|---|---|
 | `claude` (기본) | Claude Code | 전체 설치 — settings.json 훅 바인딩·서브에이전트·슬래시 커맨드·workflows 포함 |
-| `codex` | Codex | `AGENTS.md`·스킬과 공통 rules/hooks/memory 설치, `.claude/agents` 를 `.codex/agents`(TOML, #64)로, 훅을 `.codex/hooks.json`(#65)으로 생성, Claude 전용 계층(commands·workflows) 제거 |
-| `agy` | Antigravity | `codex` 와 같은 공통 레이아웃에 더해 `.claude/rules` 를 `.agents/rules`(`trigger: glob`, #63)로, `.claude/agents` 를 `.agents/agents`(#64)로, 훅을 `.agents/hooks.json`(#65)으로 생성한다 |
+| `codex` | Codex | `AGENTS.md`·스킬과 공통 rules/hooks/memory 설치, `.agents/src/agents` 를 `.codex/agents`(TOML, #64)로, 훅을 `.codex/hooks.json`(#65)으로 생성, Claude 전용 계층(commands·workflows) 제거 |
+| `agy` | Antigravity | `codex` 와 같은 공통 레이아웃에 더해 `.agents/src/rules` 를 `.agents/rules`(`trigger: glob`, #63)로, `.agents/src/agents` 를 `.agents/agents`(#64)로, 훅을 `.agents/hooks.json`(#65)으로 생성한다 |
 | `pi` | Pi | 공통 지침·스킬·Git 커밋 검사 훅 설치 |
-| `opencode` | OpenCode | 공통 지침·스킬·Git 커밋 검사 훅 설치 |
+| `opencode` | OpenCode | 공통 지침·스킬·Git 커밋 검사 훅과 `.opencode/agents/` 설치 |
+| `hermes` | Hermes Agent | 공통 지침·스킬·Git 커밋 검사 훅 설치. 프로젝트 스킬은 `hermes skills trust` 후 로드 |
 | `all` | 혼용 팀 | `claude` 전체 + 모든 어댑터(agy 룰, Codex·agy 서브에이전트·훅). 스킬 레이아웃은 하네스와 무관하다(#61) |
 
 **스킬 원본은 한 곳이다 (#61).** 스킬은 하네스와 무관하게 `.agents/skills/`(Codex·agy 네이티브
@@ -86,7 +91,7 @@
   Claude `paths:` 조건부 로딩을 모르고, Claude `.md` 와 Codex `.toml` 서브에이전트는 포맷이 다르다.
   대신 설치·`--update` 때 하네스 형식으로 생성한다(#63, #64).
 
-다섯 하네스 모두 루트의 `AGENTS.md`를 직접 읽는다. OpenCode는 `.agents/skills/`에서도 스킬을 찾는다.
+여섯 하네스 모두 루트의 `AGENTS.md`를 직접 읽는다. OpenCode는 `.agents/skills/`에서도 스킬을 찾는다.
 OpenCode의 [지침](https://opencode.ai/docs/instructions/)과 [스킬](https://opencode.ai/docs/skills/) 문서를 참고한다.
 
 **보장 수준은 2단이다 (#21)** — "지원한다/안 한다" 이분법이 아니다.
@@ -123,24 +128,24 @@ Codex(codex-cli 0.172.0)와 agy(1.5.0)는 각 모드 산출물의 AGENTS.md 와 
 PR 에서는 만료 14일 전부터 경고만 낸다. 재측정은
 `scripts/dev/spike-codex-contract.sh --dynamic`·`scripts/dev/spike-agy-contract.sh --dynamic` 으로 수행한다.
 
-**agy 룰 어댑터 (#63).** `--harness agy|all` 이면 `.claude/rules/*.md` 를 `.agents/rules/*.md` 로 생성한다. `paths:` 는
+**agy 룰 어댑터 (#63).** `--harness agy|all` 이면 `.agents/src/rules/*.md` 를 `.agents/rules/*.md` 로 생성한다. `paths:` 는
 `trigger: glob` + `globs:`, `paths:` 가 없으면 `trigger: always_on` 이다. 패턴은 agy 1.2.16 실측대로 바꾼다 — 슬래시가 든
 상대 패턴(`src/**`)은 `**/src/**` 로, 슬래시 없는 패턴(`Dockerfile`·`*.py`)은 파일 이름에 일치하므로 그대로 둔다. 여러 패턴은
-공백 없이 쉼표로 잇는다(쉼표 뒤 공백은 패턴에 포함돼 일치하지 않는다). `.claude/rules` 가 원본이며 `--update` 때 다시 생성하고(기존 프로젝트는 `--update --harness agy` 로 처음 생성한다),
+공백 없이 쉼표로 잇는다(쉼표 뒤 공백은 패턴에 포함돼 일치하지 않는다). `.agents/src/rules` 가 원본이며 `--update` 때 다시 생성하고(기존 프로젝트는 `--update --harness agy` 로 처음 생성한다),
 원본이 사라진 생성물은 지운다. 생성 표시가 없는 같은 이름의 파일(사용자 소유)은 건드리지 않는다.
 
-**서브에이전트 어댑터 (#64).** `.claude/agents/*.md` 를 Codex(`--harness codex|all`)용 `.codex/agents/<이름>.toml` 과
+**서브에이전트 어댑터 (#64).** `.agents/src/agents/*.md` 를 Codex(`--harness codex|all`)용 `.codex/agents/<이름>.toml` 과
 agy(`--harness agy|all`)용 `.agents/agents/<이름>.md` 로 생성한다. Codex 는 `name`·`description`·`developer_instructions`
 (본문을 TOML 리터럴 문자열 `'''` 로 그대로) 형식이고, 본문에 `'''` 가 있으면 경고하고 건너뛴다. agy 는 `name`·`description`
 만 둔다 — Claude 의 `tools`·`model`·`memory` 가 frontmatter 에 있으면 agy 1.2.16 이 그 에이전트를 조용히 빼기 때문이다(실측).
-툴·모델은 각 하네스 기본값을 상속하고, 본문의 Claude 전용 지시는 그대로 남는다. `.claude/agents` 가 원본이라 codex/agy
-모드에서도 지우지 않는다. Codex 의 `.codex/` 레이어는 신뢰 프로젝트에서만 로드되므로 생성만으로 활성화되지는 않는다.
+툴·모델은 각 하네스 기본값을 상속하고, 본문의 Claude 전용 지시는 그대로 남는다. `.claude/agents` 에는 호환용 사본을 생성한다. Codex 의 `.codex/` 레이어는 신뢰 프로젝트에서만 로드되므로 생성만으로 활성화되지는 않는다.
 갱신 규칙은 룰 어댑터와 같다(`--update` 재생성, 원본이 사라진 생성물 삭제, 표시 없는 사용자 파일 보존,
 기존 프로젝트는 `--update --harness codex|agy|all` 로 처음 생성).
 
-**훅 어댑터 (#65).** 훅 원본은 Claude 형식(`.claude/settings.json` 의 `hooks` + `.claude/hooks/*`)이고,
-`.claude/hooks/hook-adapter.py` 가 Codex(`--harness codex|all`)용 `.codex/hooks.json` 과 agy(`--harness agy|all`)용
-`.agents/hooks.json` 을 생성한다. 실행할 때도 같은 어댑터가 하네스 입력을 Claude 형식으로 바꿔 원래 스크립트를 부르고
+**훅 어댑터 (#65 #201).** 훅 원본은 런타임 중립 정의 `.agents/src/hooks.json`(스크립트는 `.claude/hooks/*`)이고,
+`.claude/hooks/hook-adapter.py` 가 Claude `.claude/settings.json` 의 `hooks`, Codex(`--harness codex|all`)용 `.codex/hooks.json`,
+agy(`--harness agy|all`)용 `.agents/hooks.json` 을 생성한다. 원본이 없는 옛 설치는 `--update` 가 `settings.json` 의 훅을
+원본으로 옮기고, 이후 `settings.json` 의 `hooks` 가 원본과 다르면 백업한 뒤 다시 쓴다. 실행할 때도 같은 어댑터가 하네스 입력을 Claude 형식으로 바꿔 원래 스크립트를 부르고
 응답을 하네스 형식으로 돌려준다(2026-10-04 실측):
 
 - Codex 입력은 Claude 와 거의 같다. 셸은 `Bash`, 파일 편집은 `apply_patch`(패치 텍스트에서 파일별로 나눠 `Edit` 로 전달).
@@ -149,8 +154,8 @@ agy(`--harness agy|all`)용 `.agents/agents/<이름>.md` 로 생성한다. Codex
   Stop 의 `block` 을 agy 의 `continue` 로 바꾼다. 명령 출력이 오지 않아 테스트 결과 알림은 판정하지 못한다.
   **신뢰 확인 없이 실행된다**(clone 만으로 레포의 `.claude/hooks/*` 가 돈다 — `security-audit` 가 검사한다).
 - 옮기지 않는 것: PreToolUse 커밋 게이트(`.git/hooks` 가 맡는다), prompt 타입 훅, matcher 가 걸린 비-툴 이벤트(SessionStart `compact` 압축 리마인드, #72).
-- 어댑터는 `python3` 가 필요하다(없으면 생성을 건너뛴다). `.claude/settings.json` 은 훅 원본이라 codex/agy 모드에서도 남긴다.
-- Stop 훅(메모리 리마인드)은 headless(`-p`·`exec`)에서도 한 턴을 더 돌린다. 자동화에서 원치 않으면 `settings.json` 에서
+- 어댑터는 `python3` 가 필요하다(없으면 생성을 건너뛴다). `.claude/settings.json` 은 옛 설치의 마이그레이션 원본이라 codex/agy 모드에서도 남긴다.
+- Stop 훅(메모리 리마인드)은 headless(`-p`·`exec`)에서도 한 턴을 더 돌린다. 자동화에서 원치 않으면 `.agents/src/hooks.json` 에서
   빼고 `--update` 한다. 갱신 규칙은 다른 어댑터와 같다.
 
 스캐폴드는 서브에이전트(#64)·훅(#65)을 두 하네스에, 경로 조건부 룰(#63)을 agy 에 생성하고 각각 e2e 로 실측했다. agy 는
@@ -246,7 +251,7 @@ agents-scaffold/bin/agents-scaffold.sh /path/to/new-repo --forge github --stack 
 | `--lang <lang>` | `ko`(기본) 또는 `en` |
 | `--stack <목록>` | 쉼표구분 스택 프리셋. 미지정 시 대화형 프롬프트. 모르는 이름은 오류 |
 | `--name <name>` | `{{PROJECT_NAME}}` 치환값. 기본 = 대상 디렉터리명 |
-| `--harness <harness>` | `claude`(기본)·`codex`·`agy`·`pi`·`opencode`·`all` — [하네스](#하네스---harness) 참조 |
+| `--harness <harness>` | `claude`(기본)·`codex`·`agy`·`pi`·`opencode`·`hermes`·`all` — [하네스](#하네스---harness) 참조 |
 | `--with-yd-skills` / `--no-yd-skills` | 한국어 `dok3-*` 스킬 15개를 넣거나 뺀다. 기본값은 `ko` 설치에 포함, `en` 설치에 제외 |
 | `--with-personal-skills` | 메인테이너 환경 전용 스킬 12개·에이전트 4개도 설치 |
 | `--yes` | 대화형 프롬프트 생략(비대화 모드) |

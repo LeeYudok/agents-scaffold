@@ -44,7 +44,7 @@ curl -fsSL https://raw.githubusercontent.com/leeyudok/agents-scaffold/main/bin/a
 git clone https://github.com/leeyudok/agents-scaffold.git
 agents-scaffold/bin/agents-scaffold.sh /path/to/repo --lang en --forge github --stack nextjs,bun --name my-app
 
-# Select a harness: --harness claude | codex | agy | pi | opencode | all
+# Select a harness: --harness claude | codex | agy | pi | opencode | hermes | all
 agents-scaffold/bin/agents-scaffold.sh /path/to/repo --lang en --harness all --stack python --yes
 
 # look before you leap: list the stacks, preview the files, print the version
@@ -108,7 +108,7 @@ agents-scaffold/bin/agents-scaffold.sh --uninstall . --dry-run # preview removal
 | **支持内网与 Windows** | 离线包无需网络即可安装；Windows 通过 Git Bash 和 `.cmd` 启动器运行（[docs/OFFLINE_INSTALL.en.md](docs/OFFLINE_INSTALL.en.md)）。 |
 | **可以回退** | `--dry-run` 先展示将要写入的内容，`--update` 不会覆盖你的修改，`--uninstall` 会把没动过的文件原样撤走。 |
 | **自我改进** | `dok3-skill-evolve` / `agent-evolve` 会把真实错误提炼成 "Learned warnings"，写回犯错的那个技能或代理。 |
-| **经过测试** | 安装器有 173 个 bats 回归测试，每个技能有契约测试，文档有链接检查器，全部在 CI 中运行。 |
+| **经过测试** | 安装器有 178 个 bats 回归测试，每个技能有契约测试，文档有链接检查器，全部在 CI 中运行。 |
 
 ## 装好之后会发生什么
 
