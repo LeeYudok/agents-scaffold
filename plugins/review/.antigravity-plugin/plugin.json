@@ -1,0 +1,6 @@
+{
+  "name": "review",
+  "version": "1.0.0",
+  "description": "GitHub PR 변경, 연결 이슈, 검사 결과를 읽고 코드 리뷰와 CI 실패 분석을 돕는다.",
+  "skills": "./skills/"
+}

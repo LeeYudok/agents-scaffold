@@ -54,6 +54,20 @@ Claude Code uses the new skill namespace, for example `/skills:dok3-pg`. Refresh
 
 The review plugin uses a GitHub token with read access supplied through `GITHUB_MCP_TOKEN`. The scaffold installer places `AGENTS.md`, stack rules and the Git pre-commit checks. [Review setup](../plugins/review/README.md)
 
+## Install plugins in Antigravity, OpenCode, and Pi
+
+Clone the public [agents-scaffold repository](https://github.com/LeeYudok/agents-scaffold) and select the bundle you want. The examples install `skills`. Replace the folder name with `review` or `toolbox` to install those bundles.
+
+| Tool | Project setup |
+|---|---|
+| Antigravity | Copy `plugins/skills` to `.agents/plugins/skills` in the target repository and reopen the workspace. For a user installation, run `agy plugin install /path/to/agents-scaffold/plugins/skills`. |
+| OpenCode 2.4 | Add `"/path/to/agents-scaffold/plugins/skills"` to the `plugins` array in the project's `opencode.json`, then restart the session. |
+| Pi 1.8 | From the target repository, run `pi install --local /path/to/agents-scaffold/plugins/skills`. Trust the project to load the package. |
+
+`review` uses GitHub's read-only MCP server on all three tools. Enter a token when enabling the plugin in Antigravity. Set `GITHUB_MCP_TOKEN` in the runtime environment for OpenCode and Pi. In Pi, use the session's `/mcp` command to inspect the server registered by the extension. [Antigravity plugins](https://antigravity.google/docs/cli/plugins/) · [OpenCode V2 plugin API](https://github.com/anomalyco/opencode/blob/v2.4.5/packages/plugin/src/promise/plugin.ts) · [Pi packages](https://docs.pi.dev/latest/packages)
+
+Antigravity 1.5.25 loads up to 24,000 bytes of a skill body. For skills flagged by the validator, read the package's `SKILL.md` directly when you need the full procedure.
+
 ## Install with the `skills` CLI
 
 [vercel-labs/skills](https://github.com/vercel-labs/skills) finds this repo's skills (`.claude/skills/` plus the

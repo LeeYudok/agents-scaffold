@@ -1,0 +1,10 @@
+{
+  "name": "@agents-scaffold/review",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "pi": {
+    "skills": ["./skills"],
+    "extensions": ["./extensions/review.js"]
+  }
+}

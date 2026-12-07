@@ -55,6 +55,20 @@ Claude Code에서 범용 스킬 호출명은 `/skills:dok3-pg`처럼 바뀐다. 
 
 리뷰 플러그인은 GitHub 읽기 권한이 있는 `GITHUB_MCP_TOKEN`으로 연결한다. `AGENTS.md`, 스택 규칙, Git 커밋 검사는 스캐폴드 설치기가 배치한다. [리뷰 설치 안내](../plugins/review/README.md)
 
+## Antigravity·OpenCode·Pi에서 플러그인 설치
+
+공개 [agents-scaffold 저장소](https://github.com/LeeYudok/agents-scaffold)를 클론한 뒤 설치할 묶음의 경로를 선택한다. 아래 예시는 `skills`를 설치한다. `review`나 `toolbox`도 같은 방식으로 설치한다.
+
+| 도구 | 프로젝트에서 쓰는 방법 |
+|---|---|
+| Antigravity | `plugins/skills` 폴더를 대상 저장소의 `.agents/plugins/skills`에 복사하고 작업공간을 다시 연다. 사용자 범위 설치는 `agy plugin install /path/to/agents-scaffold/plugins/skills`를 사용한다. |
+| OpenCode 2.4 | 대상 저장소의 `opencode.json`에서 `plugins` 배열에 `"/path/to/agents-scaffold/plugins/skills"`를 추가하고 세션을 다시 연다. |
+| Pi 1.8 | 대상 저장소에서 `pi install --local /path/to/agents-scaffold/plugins/skills`를 실행한다. 프로젝트를 신뢰하면 Pi가 패키지를 로드한다. |
+
+`review`는 세 도구 모두 GitHub의 읽기 전용 MCP를 사용한다. Antigravity에서는 플러그인을 켤 때 토큰을 입력하고, OpenCode와 Pi에서는 런타임 환경에 `GITHUB_MCP_TOKEN`을 제공한다. Pi 확장이 등록한 MCP는 세션의 `/mcp`에서 확인한다. [Antigravity 플러그인](https://antigravity.google/docs/cli/plugins/) · [OpenCode V2 플러그인 API](https://github.com/anomalyco/opencode/blob/v2.4.5/packages/plugin/src/promise/plugin.ts) · [Pi 패키지](https://docs.pi.dev/latest/packages)
+
+Antigravity 1.5.25는 긴 스킬 본문을 24,000바이트까지 읽는다. 검증기에서 본문 길이 경고가 나오는 스킬은 전체 절차가 필요한 경우 패키지의 `SKILL.md`를 직접 읽는다.
+
 ## `skills` CLI 로 설치
 
 [vercel-labs/skills](https://github.com/vercel-labs/skills) 가 이 레포의 스킬(`.claude/skills/` 와 플러그인

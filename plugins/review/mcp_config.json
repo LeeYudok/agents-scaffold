@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "github-review": {
+      "url": "https://api.githubcopilot.com/mcp/readonly",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_MCP_TOKEN}",
+        "X-MCP-Toolsets": "pull_requests,issues,actions"
+      },
+      "variables": [
+        {
+          "name": "GITHUB_MCP_TOKEN",
+          "title": "GitHub 읽기 전용 토큰",
+          "description": "리뷰할 저장소의 PR, 이슈, Actions를 읽을 수 있는 GitHub 토큰.",
+          "link": "https://github.com/settings/personal-access-tokens"
+        }
+      ]
+    }
+  }
+}
