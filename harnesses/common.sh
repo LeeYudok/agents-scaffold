@@ -96,16 +96,33 @@ claude_fm_value() {
   ' "$1"
 }
 
-# --- 이슈 #65: 훅 어댑터. 원본은 Claude 형식(.claude/settings.json 의 hooks + .claude/hooks/*)이고,
-#     .claude/hooks/hook-adapter.py 가 Codex(.codex/hooks.json)·agy(.agents/hooks.json) 설정을 생성한다.
+# --- 이슈 #65·#201: 훅 어댑터. 원본은 런타임 중립 정의 .agents/src/hooks.json 이고(#201) 스크립트는
+#   .claude/hooks/* 에 있다. 옛 설치처럼 중립 정의가 없으면 .claude/settings.json 의 hooks 를 원본으로 쓴다.
+#   생성기는 설치 원본($SRC)의 hook-adapter.py 를 쓴다 — 타깃 사본은 --update 에서 .new 로 남아 옛 버전일 수 있다.
+#   생성된 파일이 실행 시 부르는 어댑터는 타깃의 .claude/hooks/hook-adapter.py 다.
+hook_generator() {
+  if [ -f "$SRC/.claude/hooks/hook-adapter.py" ]; then
+    printf '%s' "$SRC/.claude/hooks/hook-adapter.py"
+  else
+    printf '%s' "$TARGET/.claude/hooks/hook-adapter.py"
+  fi
+}
+hook_source() {
+  if [ -f "$TARGET/.agents/src/hooks.json" ]; then
+    printf '%s' ".agents/src/hooks.json"
+  elif [ -f "$TARGET/.claude/settings.json" ]; then
+    printf '%s' ".claude/settings.json"
+  fi
+}
 emit_hooks() {
-  local target="$1" dst
+  local target="$1" dst src
   case "$target" in
     codex) dst="$TARGET/.codex/hooks.json" ;;
     agy) dst="$TARGET/.agents/hooks.json" ;;
     *) return 0 ;;
   esac
-  [ -f "$TARGET/.claude/settings.json" ] && [ -f "$TARGET/.claude/hooks/hook-adapter.py" ] || return 0
+  src="$(hook_source)"
+  [ -n "$src" ] && [ -f "$TARGET/.claude/hooks/hook-adapter.py" ] || return 0
   if ! command -v python3 >/dev/null 2>&1; then
     echo "Warning: python3 not found — $target hook adapter (${dst#"$TARGET/"}) not generated." >&2
     return 0
@@ -115,11 +132,44 @@ emit_hooks() {
     return 0
   fi
   mkdir -p "$(dirname "$dst")"
-  if python3 "$TARGET/.claude/hooks/hook-adapter.py" emit "$target" "$TARGET/.claude/settings.json" > "$dst.tmp"; then
+  if python3 "$(hook_generator)" emit "$target" "$TARGET/$src" > "$dst.tmp"; then
     mv "$dst.tmp" "$dst"
-    echo "== $target hooks generated at ${dst#"$TARGET/"} from .claude/settings.json ==" >&2
+    echo "== $target hooks generated at ${dst#"$TARGET/"} from $src ==" >&2
   else
     rm -f "$dst.tmp"
-    echo "Warning: could not generate ${dst#"$TARGET/"} from .claude/settings.json." >&2
+    echo "Warning: could not generate ${dst#"$TARGET/"} from $src." >&2
+  fi
+}
+
+# #201: 옛 설치(.agents/src/hooks.json 없음)의 settings.json 훅을 중립 정의로 옮긴다. 사용자가 더한 훅도 그대로 옮겨진다.
+migrate_hooks_source() {
+  local dst="$TARGET/.agents/src/hooks.json"
+  [ ! -e "$dst" ] && [ -f "$TARGET/.claude/settings.json" ] || return 0
+  command -v python3 >/dev/null 2>&1 || return 0
+  mkdir -p "$(dirname "$dst")"
+  if python3 "$(hook_generator)" import "$TARGET/.claude/settings.json" > "$dst.tmp"; then
+    mv "$dst.tmp" "$dst"
+    echo "== hooks migrated: .claude/settings.json hooks -> .agents/src/hooks.json (now the hook source, #201) ==" >&2
+  else
+    rm -f "$dst.tmp"
+    echo "Warning: could not migrate .claude/settings.json hooks to .agents/src/hooks.json." >&2
+  fi
+}
+
+# #201: .claude/settings.json 의 hooks 키를 중립 정의에 맞춘다. 다른 키(permissions 등)는 그대로 둔다.
+#   바뀌는 경우에만 쓰고, 쓰기 전에 원래 파일을 백업한다.
+sync_claude_hooks() {
+  local settings="$TARGET/.claude/settings.json" gen backup
+  [ -f "$TARGET/.agents/src/hooks.json" ] && [ -f "$settings" ] || return 0
+  command -v python3 >/dev/null 2>&1 || return 0
+  gen="$(hook_generator)"
+  if python3 "$gen" sync-claude "$TARGET/.agents/src/hooks.json" "$settings" --check; then return 0; fi
+  backup="$(mktemp "$settings.bak-$(date +%Y%m%d-%H%M%S)-XXXXXX")"
+  cp -p "$settings" "$backup"
+  if python3 "$gen" sync-claude "$TARGET/.agents/src/hooks.json" "$settings"; then
+    echo "== .claude/settings.json hooks regenerated from .agents/src/hooks.json; previous file saved to ${backup#"$TARGET/"} ==" >&2
+  else
+    rm -f "$backup"
+    echo "Warning: could not regenerate .claude/settings.json hooks from .agents/src/hooks.json." >&2
   fi
 }

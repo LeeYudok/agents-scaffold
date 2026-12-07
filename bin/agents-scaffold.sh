@@ -31,12 +31,15 @@ Usage:
                  with AGENTS_SCAFFOLD_NO_SYMLINK=1).
                  codex/agy drop Claude Code-only layers (commands/, workflows/) and
                  keep shared rules/hooks/memory, .claude/agents and .claude/settings.json.
-                 Adapters are generated from .claude/ (which stays the source):
+                 Adapters are generated from .claude/ and .agents/src/:
                    codex/all: .codex/agents/*.toml from .claude/agents,
-                              .codex/hooks.json from .claude/settings.json hooks
+                              .codex/hooks.json from .agents/src/hooks.json
                    agy/all:   .agents/agents/*.md from .claude/agents,
                               .agents/rules/*.md (trigger: glob) from .claude/rules,
-                              .agents/hooks.json from .claude/settings.json hooks
+                              .agents/hooks.json from .agents/src/hooks.json
+                 .agents/src/hooks.json is the runtime-neutral hook source; --update
+                 regenerates the hooks key of .claude/settings.json from it and
+                 migrates older installs whose hooks lived in .claude/settings.json.
                  Hook adapters need python3 and run .claude/hooks/hook-adapter.py.
                  all = claude layers + every adapter.
                  Every harness gets the pre-commit gate as a real .git/hooks/pre-commit.
@@ -311,7 +314,7 @@ skill_group_of() {
 # 소스 .claude/ + skills/README.md + scaffold·common 그룹 스킬 파일 목록(상대경로, NUL 구분).
 # git 소스면 tracked 만(#39), 아니면(tarball) 전부.
 list_claude_files() {
-  local d dirs=(.claude skills/README.md)
+  local d dirs=(.claude .agents/src skills/README.md)
   while IFS= read -r d; do [ -n "$d" ] && dirs+=("skills/$d"); done < <(skill_group scaffold; skill_group common)
   if git -C "$SRC" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     git -C "$SRC" ls-files -z -- "${dirs[@]}"
@@ -790,6 +793,16 @@ run_update() {
   fi
   build_stage "$stage_harness"
 
+  # #201: 훅 원본이 .claude/settings.json 이던 옛 설치는 비교 전에 .agents/src/hooks.json 으로 옮긴다.
+  #   옮긴 원본은 사용자가 더한 훅을 담으므로, 기준과 다르면 아래 비교가 .new 로 남긴다.
+  if [ "$DRY_RUN" -eq 1 ]; then
+    if [ ! -e "$TARGET/.agents/src/hooks.json" ] && [ -f "$TARGET/.claude/settings.json" ]; then
+      echo "Would migrate .claude/settings.json hooks to .agents/src/hooks.json (#201)" >&2
+    fi
+  else
+    migrate_hooks_source
+  fi
+
   local rel tgt
   while IFS= read -r -d '' rel; do
     f="$STAGE/$rel"
@@ -825,7 +838,7 @@ run_update() {
       fi
       updated+=("$rel")
     fi
-  done < <(stage_files .claude .agents/skills AGENTS.md AGENTS.yaml scripts/check-agents-yaml.sh)
+  done < <(stage_files .claude .agents/skills .agents/src AGENTS.md AGENTS.yaml scripts/check-agents-yaml.sh)
 
   if [ "$DRY_RUN" -eq 1 ]; then
     echo "== --update --dry-run: nothing was changed ==" >&2
@@ -866,6 +879,8 @@ run_update() {
     || grep -lqF "$AGENT_MARK" "$TARGET/.codex/agents/"*.toml 2>/dev/null; then
     emit_agents codex
   fi
+  # #201: Claude 훅도 중립 원본에서 생성한다(settings.json 의 hooks 키만, 바뀌면 백업 후)
+  sync_claude_hooks
   # #65: 훅 어댑터도 같은 규칙(생성 표시 = 어댑터 경로 문자열)
   if [ "$HARNESS" = "agy" ] || [ "$HARNESS" = "all" ] \
     || grep -qF "hook-adapter.py" "$TARGET/.agents/hooks.json" 2>/dev/null; then
@@ -1315,7 +1330,8 @@ case "$HARNESS" in
     type harness_apply_pi >/dev/null 2>&1 && harness_apply_pi
     ;;
 esac
-#   .claude/agents(#64)와 .claude/settings.json(훅 원본, #65)은 어댑터의 원본이라 codex/agy/pi 에서도 남긴다.
+#   .claude/agents(#64)는 어댑터의 원본이라 codex/agy/pi 에서도 남긴다. .claude/settings.json 은 훅 원본이
+#   .agents/src/hooks.json 으로 옮겨졌지만(#201), 옛 설치의 마이그레이션 원본이라 남긴다.
 if [ "$HARNESS" = "codex" ] || [ "$HARNESS" = "agy" ] || [ "$HARNESS" = "pi" ]; then
   echo "== harness=$HARNESS: removing Claude Code-only layers ==" >&2
   rm -rf "$TARGET/.claude/commands" "$TARGET/.claude/workflows"

@@ -29,3 +29,7 @@ dist/
 .claude/memory/*
 !.claude/memory/README.md
 !.claude/memory/MEMORY.template.md
+
+# 하네스 훅 생성물 — 원본은 .agents/src/hooks.json, hook-adapter.py 가 만든다 (#201)
+.agents/hooks.json
+.codex/hooks.json
