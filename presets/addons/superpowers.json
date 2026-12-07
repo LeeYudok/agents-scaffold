@@ -25,17 +25,17 @@
     "agy": {
       "via": "guide",
       "scope": "on-demand",
-      "message": "Install the upstream Antigravity plugin with agy plugin install https://github.com/obra/superpowers."
+      "message": "To install only in the workspace, copy the upstream v7.0.2 plugin manifest, assets and skills to .agents/plugins/superpowers/. See https://antigravity.google/docs/cli/plugins/."
     },
     "pi": {
       "via": "guide",
       "scope": "on-demand",
-      "message": "Install the upstream Pi package with pi install git:github.com/obra/superpowers. See the upstream notes on subagents."
+      "message": "From the project, install the package with pi install git:github.com/obra/superpowers@v7.0.2 -l --approve. Then open a new Pi session."
     },
     "opencode": {
       "via": "guide",
       "scope": "on-demand",
-      "message": "Follow the OpenCode setup at https://github.com/obra/superpowers/blob/v7.0.2/.opencode/INSTALL.md."
+      "message": "For OpenCode V2 add superpowers@git+https://github.com/obra/superpowers.git#v7.0.2 to the plugins array in the project config. See https://github.com/obra/superpowers/blob/v7.0.2/.opencode/INSTALL.md."
     },
     "hermes": {
       "via": "guide",

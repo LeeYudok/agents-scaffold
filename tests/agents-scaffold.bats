@@ -2308,6 +2308,25 @@ JSON
   [ "$status" -eq 0 ]
   [ ! -e "$target/.agents/.scaffold-addons.json" ]
   [ ! -e "$target/.claude/settings.json" ]
+
+  local native="$BATS_TEST_TMPDIR/native"
+  mkdir -p "$native"
+  run bash "$SCRIPT" "$native" --harness all --dry-run --with-ouroboros --yes
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Would set .pi/mcp.json: ouroboros"* ]]
+  [[ "$output" == *"Would set .opencode/opencode.json: ouroboros"* ]]
+  [ ! -e "$native/.pi/mcp.json" ]
+  [ ! -e "$native/.opencode/opencode.json" ]
+  run bash "$SCRIPT" "$native" --harness all --with-ouroboros --yes
+  [ "$status" -eq 0 ]
+  grep -Fq 'ouroboros-ai[mcp]==0.51.13' "$native/.pi/mcp.json"
+  grep -Fq 'ouroboros-ai[mcp]==0.51.13' "$native/.opencode/opencode.json"
+  run bash "$SCRIPT" "$native" --update
+  [ "$status" -eq 0 ]
+  run bash "$SCRIPT" "$native" --uninstall --yes
+  [ "$status" -eq 0 ]
+  [ ! -e "$native/.pi/mcp.json" ]
+  [ ! -e "$native/.opencode/opencode.json" ]
 }
 
 @test "bundled add-on preview, pin update and uninstall respect ownership (#220)" {
