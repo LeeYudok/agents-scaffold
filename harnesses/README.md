@@ -11,8 +11,13 @@
 | `common.sh` | 공통 frontmatter 파서(`claude_rule_paths`, `claude_rule_body`, `claude_fm_value`) 및 훅 생성(`emit_hooks`·`migrate_hooks_source`·`sync_claude_hooks`, 원본 `.agents/src/hooks.json`, #201) |
 | `claude/adapter.sh` | Claude Code 어댑터 (`harness_apply_claude` → `.claude/agents/*.md`, `.claude/rules/*.md`) |
 | `codex/adapter.sh` | Codex CLI 어댑터 (`emit_codex_agents`, `harness_apply_codex` → `.codex/agents/*.toml`, `.codex/hooks.json`) |
-| `agy/adapter.sh` | Google Antigravity 어댑터 (`emit_agy_rules`, `emit_agy_agents`, `harness_apply_agy` → `.agents/rules/*.md`, `.agents/agents/*.md`, `.agents/hooks.json`) |
+| `agy/adapter.sh` | Google Antigravity 어댑터 (`harness_apply_agy` → `.agents/rules/*.md`, `.agents/agents/*.md`, `.agents/hooks.json`) |
 | `pi/adapter.sh` | Pi 코딩 에이전트 어댑터 (`harness_apply_pi` — `AGENTS.md`·`.agents/skills/` 네이티브 사용) |
+| `common.sh`의 `emit_markdown_agents` | agy와 OpenCode 에이전트 생성. OpenCode는 `.opencode/agents/*.md`에 `mode: subagent`를 설정 |
+
+Hermes Agent는 공통 `AGENTS.md`와 `.agents/skills/`를 사용한다. 프로젝트의 스킬 로드는 저장소 루트에서 `hermes skills trust`로 승인한다.
+
+OpenCode 2.4.5에서 새 서버를 띄우고 바로 `GET /api/skill`을 호출하면 빈 목록을 받을 수 있다. 같은 서버에서 다시 조회해 프로젝트 스킬을 확인한다. 설치 검증에서는 `.agents/skills/`와 Claude 호환 링크가 함께 있어도 스킬 이름이 한 번씩만 나타났다. [OpenCode #63221](https://github.com/anomalyco/opencode/issues/63221)
 
 ## 어댑터 인터페이스 규약
 
