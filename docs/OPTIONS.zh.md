@@ -54,6 +54,10 @@
 
 按重量逐级升级，且**只向上走** — 轻量方案够用的任务上动用 Ouroboros 只会推高成本。三者即便都已安装也不会自动触发，由使用者按任务选定。
 
+## 可选扩展
+
+使用 `--with-pae`、`--with-dok3orchestrator` 或 `--with-ecc` 查看本地安装或按需使用说明。所有扩展默认关闭。搭配 `--dry-run` 可预览各运行时的处理方式。[扩展清单](../presets/addons/README.md)
+
 ## Harness（`--harness`）
 
 | 取值 | 目标 | 行为 |

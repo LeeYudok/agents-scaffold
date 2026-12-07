@@ -50,6 +50,8 @@ Usage:
                  The general dok3-* expert skills (and their agents) are written in Korean.
                  They are installed with --lang ko and left out with --lang en; these flags
                  override that default.
+  --with-pae / --with-dok3orchestrator / --with-ecc
+                 Show installation or on-demand guidance for the selected add-on.
   --yes          Skip interactive prompts (non-interactive mode).
   --force        With --update, replace differing files after saving unique .bak-* backups.
   --dry-run      Change nothing. Print the files an install (or --update) would add or overwrite.
@@ -114,6 +116,7 @@ EXTENSION_PURPOSE=""
 HARNESS="claude"
 HARNESS_SET=0
 WITH_PERSONAL=0
+ADDONS=()
 WITH_YD=""                 # ""=언어 기본값(ko 1, en 0), 1/0=명시(#105)
 STAGE_MODE="${AGENTS_SCAFFOLD_STAGE:-0}"   # 1=--update·--dry-run·--uninstall 이 비교용으로 부르는 내부 설치
 PERSONAL_PRESET="presets/skills/personal"   # #78: 옵트인 스킬·에이전트 묶음
@@ -146,6 +149,8 @@ while [ $# -gt 0 ]; do
     --with-personal-skills) WITH_PERSONAL=1; shift ;;
     --with-yd-skills) WITH_YD=1; shift ;;
     --no-yd-skills) WITH_YD=0; shift ;;
+    --with-pae|--with-dok3orchestrator|--with-impeccable|--with-ecc|--with-superpowers|--with-ouroboros)
+      ADDONS+=("${1#--with-}"); shift ;;
     --version) echo "agents-scaffold $SCAFFOLD_VERSION"; exit 0 ;;
     -h|--help) print_help; exit 0 ;;
     --*) echo "Unknown option: $1 (see --help)" >&2; exit 1 ;;
@@ -157,6 +162,10 @@ if [ "$FORCE" -eq 1 ] && { [ "$UPDATE" -ne 1 ] || [ "$UNINSTALL" -eq 1 ]; }; the
   echo "Error: --force is only supported with --update (existing files are backed up first)." >&2
   exit 1
 fi
+if [ "${#ADDONS[@]}" -gt 0 ] && { [ "$UNINSTALL" -eq 1 ] || [ "$LIST_STACKS" -eq 1 ]; }; then
+  echo "Error: --with-<add-on> is only supported for install or --update." >&2
+  exit 1
+fi
 
 case "$HARNESS" in
   claude|codex|agy|pi|opencode|hermes|all) ;;
@@ -164,7 +173,7 @@ case "$HARNESS" in
 esac
 
 if [ "$LIST_EXTENSIONS" -eq 1 ]; then
-  if [ "$UPDATE" -eq 1 ] || [ "$UNINSTALL" -eq 1 ] || [ "$LIST_STACKS" -eq 1 ]; then
+  if [ "$UPDATE" -eq 1 ] || [ "$UNINSTALL" -eq 1 ] || [ "$LIST_STACKS" -eq 1 ] || [ "${#ADDONS[@]}" -gt 0 ]; then
     echo "Error: --list-extensions must be used on its own." >&2
     exit 1
   fi
@@ -437,6 +446,7 @@ ensure_hook_eol_attributes() {
 #     아래 함수는 반드시 단독 문장으로 호출한다 — `f && x`·`if f` 문맥에서는 함수 안의 set -e 가
 #     꺼져, 실패한 mv 뒤에 삭제가 이어질 수 있다. 그래서 결과도 반환값이 아니라 변수로 넘긴다.
 SKILLS_LINK_TARGET="../.agents/skills"
+CLAUDE_SKILLS_COPY_CREATED=0
 
 # .claude/skills 가 이 스캐폴드가 만든 SSOT 링크인가
 is_ssot_link() {
@@ -466,6 +476,7 @@ link_claude_skills() {
     rm -rf "$cdir"
   fi
   cp -R "$adir" "$cdir"
+  CLAUDE_SKILLS_COPY_CREATED=1
   echo "Warning: symlink unavailable — .claude/skills is a copy of .agents/skills." >&2
   echo "  Edit .agents/skills only; the pre-commit gate blocks a commit whose staged copy drifts." >&2
 }
@@ -591,6 +602,24 @@ emit_agents() {
 
 # --- #104: 설치 선택 기록. --update·--uninstall·--dry-run 이 같은 선택으로 기대 산출물을 다시 만든다.
 STATE_REL=".claude/.scaffold.json"
+ADDON_STATE_REL=".agents/.scaffold-addons.json"
+
+run_addons() {
+  local operation="$1" id
+  local args=("$operation" --source "$SRC/presets/addons" --target "$TARGET" --harness "$HARNESS")
+  if [ "${#ADDONS[@]}" -eq 0 ] && [ ! -e "$TARGET/$ADDON_STATE_REL" ] && [ ! -L "$TARGET/$ADDON_STATE_REL" ]; then
+    return 0
+  fi
+  if ! command -v python3 >/dev/null 2>&1; then
+    echo "Error: python3 is required to manage add-ons." >&2
+    return 1
+  fi
+  if [ "$DRY_RUN" -eq 1 ]; then args+=(--dry-run); fi
+  if [ "${#ADDONS[@]}" -gt 0 ]; then
+    for id in "${ADDONS[@]}"; do args+=(--addon "$id"); done
+  fi
+  python3 "$SRC/harnesses/addons.py" "${args[@]}" >&2
+}
 
 json_escape() {
   if command -v python3 >/dev/null 2>&1; then
@@ -823,6 +852,7 @@ wire_git_hook() {
 #   베이스와만 비교하던 때는 프리셋이 바꾼 파일을 되돌리는 .new 가 나오고, 영어 설치에 한국어 파일을 제안했다.
 run_update() {
   resolve_recorded_options
+  run_addons validate
   echo "== agents-scaffold --update: target=$TARGET name=$NAME forge=$FORGE stacks=[${STACKS:-none}] lang=$LANG_OPT harness=$HARNESS ($STATE_SOURCE) ==" >&2
 
   local added=() updated=() unchanged=()
@@ -912,6 +942,7 @@ run_update() {
   done < <(stage_files .claude .agents/skills .agents/src AGENTS.md AGENTS.yaml scripts/check-agents-yaml.sh)
 
   if [ "$DRY_RUN" -eq 1 ]; then
+    run_addons sync
     echo "== --update --dry-run: nothing was changed ==" >&2
     echo "Would add: ${#added[@]}" >&2
     if [ "${#added[@]}" -gt 0 ]; then for rel in "${added[@]}"; do echo "  + $rel" >&2; done; fi
@@ -925,6 +956,7 @@ run_update() {
     return 0
   fi
 
+  run_addons sync
   # 원본을 갱신했으니 Claude 쪽 경로를 맞춘다 — 부재면 링크, 사본 모드면 사본을 다시 뜬다.
   if [ "$ssot" -eq 1 ] && [ -d "$TARGET/.agents/skills" ]; then
     if [ ! -e "$TARGET/.claude/skills" ] && [ ! -L "$TARGET/.claude/skills" ]; then
@@ -934,6 +966,7 @@ run_update() {
       link_claude_skills
     fi
   fi
+  if [ "$CLAUDE_SKILLS_COPY_CREATED" -eq 1 ]; then run_addons record-mirrors; fi
 
   harness_apply_claude
   # 기존에 이 어댑터를 쓴 프로젝트도 중립 원본에서 다시 생성한다.
@@ -995,7 +1028,7 @@ run_update() {
 # --- #106: --uninstall. 스캐폴드가 넣은 파일 가운데 손대지 않은 것만 지운다.
 run_uninstall() {
   resolve_recorded_options
-  if [ ! -d "$TARGET/.claude" ] && [ ! -f "$TARGET/AGENTS.md" ]; then
+  if [ ! -d "$TARGET/.claude" ] && [ ! -f "$TARGET/AGENTS.md" ] && [ ! -e "$TARGET/$ADDON_STATE_REL" ]; then
     echo "Nothing to uninstall in $TARGET." >&2
     return 0
   fi
@@ -1011,6 +1044,7 @@ run_uninstall() {
 
   echo "Will remove ${#remove[@]} unmodified scaffold file(s); will keep ${#keep[@]} file(s) you changed." >&2
   if [ "$DRY_RUN" -eq 1 ]; then
+    run_addons uninstall
     if [ "${#remove[@]}" -gt 0 ]; then for rel in "${remove[@]}"; do echo "  - $rel" >&2; done; fi
     if [ "${#keep[@]}" -gt 0 ]; then for rel in "${keep[@]}"; do echo "  = $rel (kept)" >&2; done; fi
     echo "== --uninstall --dry-run: nothing was changed ==" >&2
@@ -1027,6 +1061,7 @@ run_uninstall() {
     case "$answer" in y|Y|yes|YES) ;; *) echo "Aborted." >&2; exit 1 ;; esac
   fi
 
+  run_addons uninstall
   if [ "${#remove[@]}" -gt 0 ]; then
     for rel in "${remove[@]}"; do rm -f "$TARGET/$rel"; done
   fi
@@ -1061,6 +1096,10 @@ fi
 
 if [ "$STAGE_MODE" != "1" ] && [ -f "$TARGET/$STATE_REL" ]; then
   resolve_recorded_options
+fi
+if ! run_addons validate; then
+  if [ "$CREATED_TARGET" -eq 1 ]; then rmdir "$TARGET" 2>/dev/null || true; fi
+  exit 1
 fi
 
 # forge 미지정 + 대화형이면 묻는다 (기본 github)
@@ -1124,6 +1163,7 @@ is_yd_payload() {
 # --dry-run: 같은 선택으로 임시 설치를 만들어 타깃과 비교만 한다(#106)
 if [ "$DRY_RUN" -eq 1 ]; then
   build_stage "$HARNESS"
+  run_addons sync
   dry_add=0; dry_same=0; dry_over=()
   while IFS= read -r -d '' rel; do
     [ "$rel" = "$STATE_REL" ] && continue
@@ -1399,7 +1439,9 @@ ensure_hook_eol_attributes
 #     무관하게 같으므로 나중에 다른 하네스를 붙여도 재설치가 필요 없다.
 #   codex/agy: Claude Code 전용 계층을 제거하되 공통 자료와 git gate 는 유지한다.
 #   전 하네스 공통: pre-commit 게이트를 진짜 git hook 으로 배선 (#21).
+run_addons sync
 skills_to_ssot "$PRE_CLAUDE_SKILLS"
+if [ "$CLAUDE_SKILLS_COPY_CREATED" -eq 1 ]; then run_addons record-mirrors; fi
 harness_apply_claude
 case "$HARNESS" in
   agy)

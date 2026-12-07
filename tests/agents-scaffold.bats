@@ -2255,3 +2255,96 @@ PY_STATE
   [ "$status" -eq 1 ]
   [ ! -e "$BATS_TEST_TMPDIR/not-created" ]
 }
+
+@test "optional guidance is off by default and writes no add-on receipts (#220)" {
+  command -v python3 >/dev/null || skip "python3 not installed"
+  local target="$BATS_TEST_TMPDIR/project"
+  mkdir -p "$target" "$BATS_TEST_TMPDIR/claude/plugins"
+  cat > "$BATS_TEST_TMPDIR/claude/plugins/known_marketplaces.json" <<'JSON'
+{"pae-tools":{"source":{"source":"directory","path":"local-marketplace"}}}
+JSON
+  run bash "$SCRIPT" "$target" --lang en --yes
+  [ "$status" -eq 0 ]
+  [[ "$output" != *"Add-on "* ]]
+  [ ! -e "$target/.agents/.scaffold-addons.json" ]
+
+  local addon
+  for addon in pae ecc dok3orchestrator; do
+    [ -f "$REPO_ROOT/presets/addons/$addon.json" ] || continue
+    run env CLAUDE_CONFIG_DIR="$BATS_TEST_TMPDIR/claude" bash "$SCRIPT" "$target" --update --dry-run "--with-$addon"
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"Add-on $addon@"*"for claude: guide"* ]]
+    case "$addon" in pae) [[ "$output" == *"local marketplace registered"* ]] ;; esac
+    [ ! -e "$target/.agents/.scaffold-addons.json" ]
+    run env CLAUDE_CONFIG_DIR="$BATS_TEST_TMPDIR/claude" bash "$SCRIPT" "$target" --update "--with-$addon"
+    [ "$status" -eq 0 ]
+  done
+  [ ! -e "$target/.agents/.scaffold-addons.json" ]
+  [ ! -e "$target/.mcp.json" ]
+  [ ! -e "$target/.agents/skills/ecc" ]
+  [ ! -e "$target/.agents/skills/eval-driven-pae" ]
+}
+
+@test "bundled add-on preview, pin update and uninstall respect ownership (#220)" {
+  command -v python3 >/dev/null || skip "python3 not installed"
+  local copy="$BATS_TEST_TMPDIR/source" target="$BATS_TEST_TMPDIR/project"
+  mkdir -p "$copy" "$target"
+  git -C "$REPO_ROOT" archive HEAD | tar -xf - -C "$copy"
+  cp "$SCRIPT" "$copy/bin/agents-scaffold.sh"
+  cp "$REPO_ROOT/harnesses/addons.py" "$copy/harnesses/addons.py"
+  mkdir -p "$copy/presets/addons/payload/impeccable/1.0" "$copy/presets/addons/payload/impeccable/2.0"
+  python3 - "$copy/presets/addons/impeccable.json" <<'PY_ADDON'
+import json
+import sys
+from pathlib import Path
+
+harnesses = ("claude", "codex", "agy", "pi", "opencode", "hermes")
+route = {"via": "files", "scope": "project", "files": {
+    ".agents/skills/addon-probe/SKILL.md": "SKILL.md",
+    ".agents/skills/addon-probe/notes.md": "notes.md",
+}}
+manifest = {
+    "schema_version": 1, "id": "impeccable", "source": {"kind": "bundled", "pin": "1.0"},
+    "license": "MIT", "components": ["skills"], "targets": dict.fromkeys(harnesses, route),
+    "unsupported": {}, "verify": "Check addon-probe.", "conflicts": ["dok3-grill-me"],
+}
+Path(sys.argv[1]).write_text(json.dumps(manifest), encoding="utf-8")
+PY_ADDON
+  local pin_dir
+  for pin_dir in "$copy/presets/addons/payload/impeccable/"*; do
+    printf 'fixture %s\n' "${pin_dir##*/}" > "$pin_dir/SKILL.md"
+    printf 'identical user file\n' > "$pin_dir/notes.md"
+  done
+
+  run bash "$copy/bin/agents-scaffold.sh" "$target" --harness all --lang en --dry-run --with-impeccable
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Add-on impeccable@1.0 for hermes: files (project)"* ]]
+  [[ "$output" == *".agents/skills/addon-probe/SKILL.md"* ]]
+  [ -z "$(ls -A "$target")" ]
+
+  mkdir -p "$target/.agents/skills/addon-probe"
+  printf 'identical user file\n' > "$target/.agents/skills/addon-probe/notes.md"
+  run env AGENTS_SCAFFOLD_NO_SYMLINK=1 bash "$copy/bin/agents-scaffold.sh" "$target" --harness all --lang en --yes --with-impeccable
+  [ "$status" -eq 0 ]
+  grep -qx 'fixture 1.0' "$target/.agents/skills/addon-probe/SKILL.md"
+  grep -qx 'fixture 1.0' "$target/.claude/skills/addon-probe/SKILL.md"
+  [ -f "$target/.agents/.scaffold-addons.json" ]
+
+  sed -i.bak 's/"pin": "1.0"/"pin": "2.0"/' "$copy/presets/addons/impeccable.json"
+  run env AGENTS_SCAFFOLD_NO_SYMLINK=1 bash "$copy/bin/agents-scaffold.sh" "$target" --update --yes
+  [ "$status" -eq 0 ]
+  grep -qx 'fixture 2.0' "$target/.agents/skills/addon-probe/SKILL.md"
+  grep -qx 'fixture 2.0' "$target/.claude/skills/addon-probe/SKILL.md"
+
+  run bash "$copy/bin/agents-scaffold.sh" "$target" --uninstall --dry-run
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Would remove .agents/skills/addon-probe/SKILL.md"* ]]
+  [ -f "$target/.agents/skills/addon-probe/SKILL.md" ]
+
+  run bash "$copy/bin/agents-scaffold.sh" "$target" --uninstall --yes
+  [ "$status" -eq 0 ]
+  [ ! -e "$target/.agents/skills/addon-probe/SKILL.md" ]
+  [ ! -e "$target/.claude/skills/addon-probe/SKILL.md" ]
+  [ ! -e "$target/.agents/.scaffold-addons.json" ]
+  grep -qx 'identical user file' "$target/.agents/skills/addon-probe/notes.md"
+}

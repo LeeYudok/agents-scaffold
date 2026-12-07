@@ -60,6 +60,10 @@ task.** Only `dok3-grill-me` is bundled; the other two install separately.
 Escalate by weight, and **only upward** — reaching for Ouroboros where the light option would do
 just costs more. None of them fire automatically, even with all three installed; you pick per task.
 
+## Optional add-ons
+
+Use `--with-pae`, `--with-dok3orchestrator`, or `--with-ecc` for local installation or on-demand usage guidance. All are off by default. Add `--dry-run` to preview the routes for each harness. [Add-on manifests](../presets/addons/README.md)
+
 ## Harness (`--harness`)
 
 | Value | Target | What it does |
