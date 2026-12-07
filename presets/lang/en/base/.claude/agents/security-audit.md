@@ -127,7 +127,7 @@ for f in .claude/hooks/*; do
 done
 grep -rn -E "crontab|launchctl|systemctl.*enable|sudo |chown root" .claude/hooks/ 2>/dev/null
 # Codex/agy hook definitions (#60): the command strings live inside JSON — apply the same patterns
-grep -nE '\.env|printenv|curl|wget|nc |crontab|launchctl|sudo |chown root' .codex/hooks.json .agents/hooks.json 2>/dev/null
+grep -nE '\.env|printenv|curl|wget|nc |crontab|launchctl|sudo |chown root' .agents/src/hooks.json .codex/hooks.json .agents/hooks.json 2>/dev/null
 ```
 
 **16. [P1] permissions hardening (settings.json)**

@@ -1,7 +1,8 @@
 # hooks/ — Automation rules (hook scripts)
 
 The harness runs these automatically on events (before/after tool calls, etc.). "Always/every time do X" automation must live here to be enforced.
-The `hooks` block in `settings.json` wires events to scripts.
+Events are wired to scripts in the runtime-neutral source `.agents/src/hooks.json` (#201). The `hooks` block in
+`settings.json` is generated from it, so do not edit it by hand — edit the source, then run `--update` or `sync-claude` below.
 
 **Exit code convention**: `exit 2` = block the action, `exit 0` = allow.
 
@@ -26,11 +27,17 @@ A lightweight version of ECC continuous-learning-v2. No background observer — 
 
 See [../memory/README.md](../memory/README.md) for the instinct format.
 
-## Codex/agy hook adapters (#65)
+## Harness hook adapters (#65 #201)
 
-`hook-adapter.py` generates Codex `.codex/hooks.json` and agy `.agents/hooks.json` from the hooks in `settings.json`
-(`--harness codex|agy|all`), and at run time converts the harness input to Claude format and calls the scripts in this
-directory unchanged. Write hooks in Claude format only.
+`hook-adapter.py` generates the `hooks` of Claude `settings.json`, Codex `.codex/hooks.json` and agy `.agents/hooks.json`
+from `.agents/src/hooks.json` (`--harness codex|agy|all`), and at run time converts the harness input to Claude format and
+calls the scripts in this directory unchanged. The source format (`event`, `tools`, `when`, `run`, ...) is documented in the
+header of `hook-adapter.py`.
+
+- Generate: `python3 .claude/hooks/hook-adapter.py emit <claude|codex|agy> .agents/src/hooks.json`; apply to Claude with
+  `python3 .claude/hooks/hook-adapter.py sync-claude .agents/src/hooks.json .claude/settings.json`.
+- `--update` rewrites the `hooks` of `settings.json` after a backup when it differs from the source. Older installs without
+  the source get their `settings.json` hooks migrated into it (`import`).
 
 - Carried over: `PostToolUse` (Bash/Edit/Write → Codex `Bash`/`apply_patch`, agy `run_command`/`write_to_file`, ...) and
   `Stop`. Codex also gets `SessionStart` and `UserPromptSubmit`.

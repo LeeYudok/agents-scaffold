@@ -1,7 +1,8 @@
 # hooks/ — 자동 실행 규칙 (훅 스크립트)
 
 이벤트(도구 호출 전/후 등)에 harness가 자동 실행. "항상/매번 X" 자동화는 여기 둬야 강제된다.
-`settings.json` 의 `hooks` 블록에서 이벤트와 스크립트를 연결한다.
+이벤트와 스크립트의 연결은 런타임 중립 원본 `.agents/src/hooks.json` 에 쓴다(#201). `settings.json` 의 `hooks` 블록은
+그 원본에서 생성되므로 직접 고치지 않는다 — 원본을 고친 뒤 `--update` 하거나 아래 `sync-claude` 를 실행한다.
 
 **종료코드 규약**: `exit 2` = 동작 차단(block), `exit 0` = 허용.
 
@@ -25,10 +26,16 @@ ECC continuous-learning-v2 의 경량판. 백그라운드 관찰자 없이 훅 2
 
 instinct 포맷은 [../memory/README.md](../memory/README.md) 참고.
 
-## Codex·agy 훅 어댑터 (#65)
+## 하네스 훅 어댑터 (#65 #201)
 
-`hook-adapter.py` 가 `settings.json` 의 훅을 Codex `.codex/hooks.json`·agy `.agents/hooks.json` 으로 생성하고(`--harness codex|agy|all`),
-실행 때 하네스 입력을 Claude 형식으로 바꿔 이 디렉터리의 스크립트를 그대로 부른다. 그래서 훅은 Claude 형식으로만 쓰면 된다.
+`hook-adapter.py` 가 `.agents/src/hooks.json` 에서 Claude `settings.json` 의 `hooks`·Codex `.codex/hooks.json`·agy `.agents/hooks.json` 을
+생성하고(`--harness codex|agy|all`), 실행 때 하네스 입력을 Claude 형식으로 바꿔 이 디렉터리의 스크립트를 그대로 부른다.
+원본 형식(`event`·`tools`·`when`·`run` 등)은 `hook-adapter.py` 머리 주석에 있다.
+
+- 생성: `python3 .claude/hooks/hook-adapter.py emit <claude|codex|agy> .agents/src/hooks.json`,
+  Claude 반영은 `python3 .claude/hooks/hook-adapter.py sync-claude .agents/src/hooks.json .claude/settings.json`.
+- `--update` 는 `settings.json` 의 `hooks` 가 원본과 다르면 백업한 뒤 다시 쓴다. 원본이 없는 옛 설치는 `settings.json` 의 훅을
+  원본으로 옮긴다(`import`).
 
 - 옮기는 것: `PostToolUse`(Bash·Edit·Write → Codex `Bash`·`apply_patch`, agy `run_command`·`write_to_file` 등), `Stop`.
   Codex 는 `SessionStart`·`UserPromptSubmit` 도 옮긴다.

@@ -1,12 +1,12 @@
 # 하네스 어댑터 (`harnesses/`)
 
-중립 원천(`.claude/rules`, `.claude/agents`, `.claude/settings.json`, `skills/`)을 각 AI 코딩 하네스가 읽는 형식으로 변환·배치하는 어댑터 모음이다.
+중립 원천(`.agents/src/hooks.json`, `.claude/rules`, `.claude/agents`, `skills/`)을 각 AI 코딩 하네스가 읽는 형식으로 변환·배치하는 어댑터 모음이다.
 
 ## 디렉터리 구조
 
 | 경로 | 역할 |
 |---|---|
-| `common.sh` | 공통 frontmatter 파서(`claude_rule_paths`, `claude_rule_body`, `claude_fm_value`) 및 `emit_hooks` |
+| `common.sh` | 공통 frontmatter 파서(`claude_rule_paths`, `claude_rule_body`, `claude_fm_value`) 및 훅 생성(`emit_hooks`·`migrate_hooks_source`·`sync_claude_hooks`, 원본 `.agents/src/hooks.json`, #201) |
 | `claude/adapter.sh` | Claude Code 어댑터 (`harness_apply_claude`) |
 | `codex/adapter.sh` | Codex CLI 어댑터 (`emit_codex_agents`, `harness_apply_codex` → `.codex/agents/*.toml`, `.codex/hooks.json`) |
 | `agy/adapter.sh` | Google Antigravity 어댑터 (`emit_agy_rules`, `emit_agy_agents`, `harness_apply_agy` → `.agents/rules/*.md`, `.agents/agents/*.md`, `.agents/hooks.json`) |

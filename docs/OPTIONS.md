@@ -137,9 +137,10 @@ agy(`--harness agy|all`)용 `.agents/agents/<이름>.md` 로 생성한다. Codex
 갱신 규칙은 룰 어댑터와 같다(`--update` 재생성, 원본이 사라진 생성물 삭제, 표시 없는 사용자 파일 보존,
 기존 프로젝트는 `--update --harness codex|agy|all` 로 처음 생성).
 
-**훅 어댑터 (#65).** 훅 원본은 Claude 형식(`.claude/settings.json` 의 `hooks` + `.claude/hooks/*`)이고,
-`.claude/hooks/hook-adapter.py` 가 Codex(`--harness codex|all`)용 `.codex/hooks.json` 과 agy(`--harness agy|all`)용
-`.agents/hooks.json` 을 생성한다. 실행할 때도 같은 어댑터가 하네스 입력을 Claude 형식으로 바꿔 원래 스크립트를 부르고
+**훅 어댑터 (#65 #201).** 훅 원본은 런타임 중립 정의 `.agents/src/hooks.json`(스크립트는 `.claude/hooks/*`)이고,
+`.claude/hooks/hook-adapter.py` 가 Claude `.claude/settings.json` 의 `hooks`, Codex(`--harness codex|all`)용 `.codex/hooks.json`,
+agy(`--harness agy|all`)용 `.agents/hooks.json` 을 생성한다. 원본이 없는 옛 설치는 `--update` 가 `settings.json` 의 훅을
+원본으로 옮기고, 이후 `settings.json` 의 `hooks` 가 원본과 다르면 백업한 뒤 다시 쓴다. 실행할 때도 같은 어댑터가 하네스 입력을 Claude 형식으로 바꿔 원래 스크립트를 부르고
 응답을 하네스 형식으로 돌려준다(2026-10-04 실측):
 
 - Codex 입력은 Claude 와 거의 같다. 셸은 `Bash`, 파일 편집은 `apply_patch`(패치 텍스트에서 파일별로 나눠 `Edit` 로 전달).
@@ -148,8 +149,8 @@ agy(`--harness agy|all`)용 `.agents/agents/<이름>.md` 로 생성한다. Codex
   Stop 의 `block` 을 agy 의 `continue` 로 바꾼다. 명령 출력이 오지 않아 테스트 결과 알림은 판정하지 못한다.
   **신뢰 확인 없이 실행된다**(clone 만으로 레포의 `.claude/hooks/*` 가 돈다 — `security-audit` 가 검사한다).
 - 옮기지 않는 것: PreToolUse 커밋 게이트(`.git/hooks` 가 맡는다), prompt 타입 훅, matcher 가 걸린 비-툴 이벤트(SessionStart `compact` 압축 리마인드, #72).
-- 어댑터는 `python3` 가 필요하다(없으면 생성을 건너뛴다). `.claude/settings.json` 은 훅 원본이라 codex/agy 모드에서도 남긴다.
-- Stop 훅(메모리 리마인드)은 headless(`-p`·`exec`)에서도 한 턴을 더 돌린다. 자동화에서 원치 않으면 `settings.json` 에서
+- 어댑터는 `python3` 가 필요하다(없으면 생성을 건너뛴다). `.claude/settings.json` 은 옛 설치의 마이그레이션 원본이라 codex/agy 모드에서도 남긴다.
+- Stop 훅(메모리 리마인드)은 headless(`-p`·`exec`)에서도 한 턴을 더 돌린다. 자동화에서 원치 않으면 `.agents/src/hooks.json` 에서
   빼고 `--update` 한다. 갱신 규칙은 다른 어댑터와 같다.
 
 스캐폴드는 서브에이전트(#64)·훅(#65)을 두 하네스에, 경로 조건부 룰(#63)을 agy 에 생성하고 각각 e2e 로 실측했다. agy 는
