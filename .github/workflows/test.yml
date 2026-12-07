@@ -246,4 +246,4 @@ jobs:
       - name: Validate marketplace and plugins
         run: |
           claude plugin validate .
-          for p in plugins/yd-skills plugins/yd-skills-personal; do claude plugin validate "$p"; done
+          for p in plugins/skills plugins/review plugins/toolbox; do claude plugin validate "$p"; done

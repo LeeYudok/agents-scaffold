@@ -32,22 +32,27 @@ Skills live once in `.agents/skills/` (the path Codex and Antigravity read) and 
 through the symlink `.claude/skills -> ../.agents/skills`. See
 [OPTIONS.en.md](OPTIONS.en.md#harness---harness) for the copy mode used where symlinks are unavailable.
 
-## Install the skills globally as a plugin
+## Install from the GitHub marketplace
 
-Claude Code and Codex read the same `.claude-plugin/marketplace.json`:
+Add the same GitHub marketplace to Claude Code or Codex, then install the plugins you need.
+
+| Plugin ID | Contents |
+|---|---|
+| `skills@agents-scaffold` | 20 general-purpose development, database, planning, documentation and security skills |
+| `review@agents-scaffold` | PR review and CI failure analysis skills with read-only GitHub MCP |
+| `toolbox@agents-scaffold` | 12 skills for the maintainer’s environment |
 
 ```bash
-claude plugin marketplace add LeeYudok/agents-scaffold && claude plugin install yd-skills@agents-scaffold
-codex plugin marketplace add LeeYudok/agents-scaffold && codex plugin add yd-skills@agents-scaffold
+claude plugin marketplace add LeeYudok/agents-scaffold
+claude plugin install skills@agents-scaffold
+
+codex plugin marketplace add LeeYudok/agents-scaffold
+codex plugin add skills@agents-scaffold
 ```
 
-- `yd-skills` carries the 15 `dok3-*` skills plus `dok3-handoff`, `dok3-docs-sync`, `dok3-memory-factcheck` and `dok3-skill-evolve`.
-  `yd-skills-personal` carries the 12 opt-in ones. Both are Korean.
-- In Claude Code, plugin skills are namespaced (`yd-skills:dok3-pg`).
-- A plugin carries skills only. Project rules, hooks and subagents come from the installer, because Claude Code
-  plugins cannot ship rules and Codex plugins cannot ship subagents.
-- Each plugin also has an Antigravity manifest (`.antigravity-plugin/plugin.json`), written from the agy docs.
-  `agy plugin validate` passes on agy 1.5.0; installation has not been measured.
+Claude Code uses the new skill namespace, for example `/skills:dok3-pg`. Refresh the marketplace to pick up the rename map from `yd-skills` to `skills` and from `yd-skills-personal` to `toolbox`. If an old ID is still installed, install its replacement and disable the old plugin. This manual path also works for clients that do not migrate names. [Claude Code plugin renames](https://code.claude.com/docs/en/plugins/host-marketplace#rename-or-remove-a-plugin)
+
+The review plugin uses a GitHub token with read access supplied through `GITHUB_MCP_TOKEN`. The scaffold installer places `AGENTS.md`, stack rules and the Git pre-commit checks. [Review setup](../plugins/review/README.md)
 
 ## Install with the `skills` CLI
 

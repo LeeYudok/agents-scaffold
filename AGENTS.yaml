@@ -55,9 +55,17 @@ nodes:
   label: 'LeeYudok/skills 동기화 사본(skills/<이름>/ 평탄, 그룹은 skills.yaml). 직접 수정 금지'
   path: skills
 - id: plugins
-  type: generated
-  label: '플러그인 마켓플레이스 매니페스트. 소스는 plugins/yd-skills·yd-skills-personal (skills/ 사본은 scripts/dev/build-plugins.py 가 생성)'
+  type: registry
+  label: 'GitHub 마켓플레이스 매니페스트. plugins/skills, plugins/review, plugins/toolbox'
   path: .claude-plugin/marketplace.json
+- id: github-review
+  type: plugin
+  label: 'GitHub PR 리뷰와 CI 실패 분석. GitHub MCP 읽기 전용 연결'
+  path: plugins/review
+- id: github-mcp
+  type: external-service
+  label: 'GitHub 공식 원격 MCP의 읽기 전용 주소'
+  url: https://api.githubcopilot.com/mcp/readonly
 - id: sync-skills
   type: script
   label: 'skills 사본 동기화'
@@ -81,6 +89,8 @@ edges:
 - {from: installer, to: presets, rel: merges}
 - {from: sync-skills, to: skills-repo, rel: pulls_from}
 - {from: sync-skills, to: skills-copy, rel: writes}
+- {from: plugins, to: github-review, rel: lists}
+- {from: github-review, to: github-mcp, rel: reads, env: [GITHUB_MCP_TOKEN]}
 - {from: related-repos, to: skills-repo, rel: defines_url}
 - {from: related-repos, to: dotfiles-repo, rel: defines_url}
 

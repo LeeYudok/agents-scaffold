@@ -9,7 +9,7 @@
 
 노출 스킬(metadata.internal 이 아닌 것) 전부를 임시 플러그인 하나로 묶어 `claude plugin eval` 에 넘긴다.
 스킬끼리 경쟁하는 상태에서 재야 하므로 --skill 을 줘도 플러그인에는 전부 들어간다.
-케이스는 임시 폴더에만 만든다 — plugins/ 아래에는 skills 만 둔다는 계약(tests/test_build_plugins.py)을 지킨다.
+평가용 플러그인과 케이스는 임시 폴더에서만 만든다.
 """
 from __future__ import annotations
 

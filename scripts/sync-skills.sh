@@ -40,7 +40,8 @@ fi
 
 # 동기화 대상. skills 리포와 이 리포가 같은 상대 경로를 쓴다.
 # skills/ 는 skills/<이름>/ 로 평탄하고 그룹은 skills.yaml 에 있다(skills#272).
-PATHS=(skills skills.yaml templates plugins .claude/agents presets/skills/personal/.claude/agents
+# 마켓플레이스와 플러그인 매니페스트는 이 레포에서 관리한다. 스킬 사본만 아래에서 재생성한다.
+PATHS=(skills skills.yaml templates .claude/agents presets/skills/personal/.claude/agents
        scripts/install-skills.sh tests/test_install_skills.sh tests/test_skills_manifest.py)
 
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/sync-skills.XXXXXX")"
@@ -64,9 +65,6 @@ for p in "${PATHS[@]}"; do
     # .claude/agents 는 이 리포 고유 에이전트(code-reviewer 등)도 담는다 — dok3-* 만 맞춘다.
     if [[ "$p" == ".claude/agents" ]]; then
       filter=(--include='dok3-*.md' --exclude='*')
-    elif [[ "$p" == "plugins" ]]; then
-      # plugins/<묶음>/skills/ 는 scripts/dev/build-plugins.py 가 만드는 사본이라 지우지 않는다
-      filter=(--exclude='/*/skills/' --exclude='.DS_Store')
     else
       filter=(--exclude='__pycache__/' --exclude='*.pyc' --exclude='.DS_Store')
     fi
@@ -87,13 +85,21 @@ for p in "${PATHS[@]}"; do
 done
 
 if [[ $CHECK -eq 1 ]]; then
-  if [[ $changed -eq 0 ]]; then echo "같음 — LeeYudok/skills@${sha:0:12}"; exit 0; fi
+  if [[ $changed -eq 0 ]]; then
+    python3 "$ROOT/scripts/dev/build-plugins.py" --check
+    echo "같음 — LeeYudok/skills@${sha:0:12}"
+    exit 0
+  fi
   echo "다름 — LeeYudok/skills@${sha:0:12} 와 차이가 있다 (scripts/sync-skills.sh 로 반영)" >&2
   exit 1
 fi
+python3 "$ROOT/scripts/dev/build-plugins.py"
 printf '%s\n' "$sha" > "$ROOT/.skills-upstream"
 if [[ $STAGE -eq 1 ]]; then
   git -C "$ROOT" add -A -- "${PATHS[@]}" .skills-upstream
+  git -C "$ROOT" ls-files -z --modified --deleted --others --exclude-standard \
+    -- plugins/skills/skills plugins/toolbox/skills \
+    | git -C "$ROOT" add --pathspec-from-file=- --pathspec-file-nul
 fi
 if [[ $changed -eq 1 ]]; then
   echo "반영 — LeeYudok/skills@${sha:0:12}"

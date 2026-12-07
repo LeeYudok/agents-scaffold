@@ -1,12 +1,12 @@
-# yd-skills-personal
+# toolbox
 
 agents-scaffold 메인테이너 환경 전용 스킬 묶음이다(`--with-personal-skills` 와 같은 12개). dok3-hugo-tech-blog·git-sync·
 git-ship·claude-auth-sync·finguard·doksam-ui·script-editor·sdlc-orchestrator·session-recording·agents-mem·naver-blog·dok3-orchestrator
 를 담고, 특정 서버·계정·사내 도구·Hugo 블로그를 전제하는 내용이 있어 범용 묶음과 나눴다. 스킬 본문은 한국어다.
 
 ```bash
-claude plugin install yd-skills-personal@agents-scaffold
-codex plugin add yd-skills-personal@agents-scaffold
+claude plugin install toolbox@agents-scaffold
+codex plugin add toolbox@agents-scaffold
 ```
 
 `skills/` 는 원본 `LeeYudok/skills` 의 `skills/<이름>/`(그룹 `personal`) 에서 `scripts/dev/build-plugins.py` 가 생성한 사본이다.
