@@ -8,9 +8,10 @@
 
 ```
 presets/stacks/<stack>/
-  .claude/
+  .agents/src/
     rules/
-      <stack>.md                 # 필수: paths 스코프 룰 파일
+      <stack>.md                 # 필수: paths 스코프 규칙 원본
+  .claude/
     hooks/
       pre-commit.partial.sh      # 선택: 빌드/린트/테스트 게이트 조각
 ```
@@ -19,6 +20,8 @@ presets/stacks/<stack>/
 복사된다. 단 하나 예외가 있는데, `pre-commit.partial.sh` 라는 이름의 파일은
 독립 파일로 복사되지 않고 대상의 `.claude/hooks/pre-commit.sh` 안으로
 스플라이스(삽입)된다(아래 참조).
+
+선택 설치용 매니페스트는 스택 프리셋과 별도로 관리한다. [애드온 매니페스트](../presets/addons/README.md)
 
 자동화할 게이트가 없는 프리셋(예: 대부분 lint/scan 툴링이라 보편적으로 설치돼
 있지 않은 `ops`)은 룰 파일만 제공하고 `pre-commit.partial.sh` 를 아예 생략해도

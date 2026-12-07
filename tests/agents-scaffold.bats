@@ -1492,7 +1492,7 @@ PY
 @test "stack presets live under presets/stacks; a pre-#81 presets/<stack> still installs with a warning (#81)" {
   # 모든 스택은 presets/stacks/ 아래에 있고, 그룹 디렉터리 밖에 남은 스택이 없다
   for d in "$REPO_ROOT"/presets/*/; do
-    case "$(basename "$d")" in forge|lang|skills|stacks|agents-yaml) ;; *) echo "stray preset dir: $d"; return 1 ;; esac
+    case "$(basename "$d")" in forge|lang|skills|stacks|agents-yaml|addons) ;; *) echo "stray preset dir: $d"; return 1 ;; esac
   done
   copy="$BATS_TEST_TMPDIR/repo-copy-oldlayout"
   cp -R "$REPO_ROOT" "$copy"
@@ -1505,8 +1505,11 @@ PY
   [ -f "$t/.claude/rules/go.md" ]
   # a group directory is not a stack
   mkdir -p "$BATS_TEST_TMPDIR/grp"
-  run "$SCRIPT" "$BATS_TEST_TMPDIR/grp" --stack forge --yes
-  [[ "$output" == *"unknown stack 'forge'"* ]]
+  for group in forge addons; do
+    run "$SCRIPT" "$BATS_TEST_TMPDIR/grp" --stack "$group" --yes
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"unknown stack '$group'"* ]]
+  done
 }
 
 @test "every stack preset has a P0 section and an AGENTS.partial.md (#21)" {
