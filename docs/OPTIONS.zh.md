@@ -58,6 +58,8 @@
 
 使用 `--with-pae`、`--with-dok3orchestrator` 或 `--with-ecc` 查看本地安装或按需使用说明。所有扩展默认关闭。搭配 `--dry-run` 可预览各运行时的处理方式。[扩展清单](../presets/addons/README.md)
 
+选择 `--with-impeccable`、`--with-superpowers` 或 `--with-ouroboros` 可在 Claude Code 的项目设置中注册指定版本的插件。信任项目后可在 `/plugin` 中查看。Codex、Antigravity、Pi、OpenCode 和 Hermes 会显示各工具的官方安装说明。Ouroboros 的 MCP 服务需要 `uvx` 和 Python 3.12 或更高版本。
+
 ## Harness（`--harness`）
 
 | 取值 | 目标 | 行为 |

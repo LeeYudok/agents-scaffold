@@ -58,6 +58,8 @@
 
 `--with-pae`、`--with-dok3orchestrator`、`--with-ecc` を使うと、ローカル導入または必要時に参照する方法を表示します。既定ではすべて無効です。`--dry-run` を併用すると、ハーネスごとの処理を確認できます。[アドオンのマニフェスト](../presets/addons/README.md)
 
+`--with-impeccable`、`--with-superpowers`、`--with-ouroboros` を選ぶと、指定バージョンのプラグインを Claude Code のプロジェクト設定に登録します。プロジェクトを信頼してから `/plugin` で確認できます。Codex・Antigravity・Pi・OpenCode・Hermes では公式の導入手順を表示します。Ouroboros の MCP サーバーには `uvx` と Python 3.12 以上が必要です。
+
 ## ハーネス (`--harness`)
 
 | 値 | 対象 | 動作 |

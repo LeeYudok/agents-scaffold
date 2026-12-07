@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "superpowers",
+  "source": {
+    "kind": "marketplace",
+    "repo": "obra/superpowers",
+    "pin": "v7.0.2"
+  },
+  "license": "MIT",
+  "components": [
+    "skills",
+    "hooks",
+    "plugin"
+  ],
+  "targets": {
+    "claude": {
+      "via": "claude-plugin",
+      "scope": "project"
+    },
+    "codex": {
+      "via": "guide",
+      "scope": "on-demand",
+      "message": "Install Superpowers from the official Codex plugin catalog. See https://github.com/obra/superpowers#codex-cli."
+    },
+    "agy": {
+      "via": "guide",
+      "scope": "on-demand",
+      "message": "Install the upstream Antigravity plugin with agy plugin install https://github.com/obra/superpowers."
+    },
+    "pi": {
+      "via": "guide",
+      "scope": "on-demand",
+      "message": "Install the upstream Pi package with pi install git:github.com/obra/superpowers. See the upstream notes on subagents."
+    },
+    "opencode": {
+      "via": "guide",
+      "scope": "on-demand",
+      "message": "Follow the OpenCode setup at https://github.com/obra/superpowers/blob/v7.0.2/.opencode/INSTALL.md."
+    },
+    "hermes": {
+      "via": "guide",
+      "scope": "on-demand",
+      "message": "Install the upstream Hermes plugin with hermes plugins install obra/superpowers --enable."
+    }
+  },
+  "unsupported": {
+    "hooks": [
+      "codex",
+      "agy",
+      "pi",
+      "opencode",
+      "hermes"
+    ]
+  },
+  "verify": "Trust the project, open /plugin, and check that Superpowers is installed. Its SessionStart hook supplies the workflow bootstrap.",
+  "conflicts": [
+    "dok3-grill-me",
+    "ouroboros.interview"
+  ]
+}
