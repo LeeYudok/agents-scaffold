@@ -1321,7 +1321,7 @@ PY
   grep -q 'extra-stop-hook' "$t/.codex/hooks.json"
   grep -q 'extra-stop-hook' "$t/.claude/settings.json"
   [[ "$output" == *".claude/settings.json hooks regenerated from .agents/src/hooks.json"* ]]
-  ls "$t/.claude/" | grep -q '^settings.json.bak-'
+  compgen -G "$t/.claude/settings.json.bak-*" >/dev/null
 }
 
 @test "--update migrates hooks of an older install from .claude/settings.json (#201)" {
