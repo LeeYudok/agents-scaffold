@@ -50,16 +50,68 @@ class AddonContracts(unittest.TestCase):
     def sync(self, dry=False):
         state = addons.load_state(self.receipt)
         with redirect_stdout(io.StringIO()) as output:
-            plan, enabled = addons.plan(self.manifests, ["impeccable"], "all", dry, self.target)
+            plan, enabled, claude = addons.plan(self.manifests, ["impeccable"], "all", dry, self.target)
+            addons.sync_claude(self.target, self.receipt, state, claude, dry)
             addons.sync_files(self.target, self.receipt, state, plan, enabled, dry)
         return output.getvalue()
 
     def test_manifests_cover_each_harness_and_explicit_modes(self):
         directory = ROOT / "presets" / "addons"
+        self.assertEqual({p.stem for p in directory.glob("*.json")}, set(addons.ADDON_IDS))
         for manifest in sorted(directory.glob("*.json")):
             with self.subTest(name=manifest.stem):
                 item = addons.load_manifest(directory, manifest.stem)
                 self.assertEqual(set(item["targets"]), set(addons.HARNESSES))
+
+    def test_claude_settings_update_and_remove_owned_keys(self):
+        self.config["source"] = {"kind": "marketplace", "repo": "pbakaus/impeccable", "pin": "v1"}
+        guide = {"via": "guide", "scope": "on-demand", "message": "Follow the upstream setup."}
+        self.config["targets"] = dict.fromkeys(addons.HARNESSES, guide)
+        self.config["targets"]["claude"] = {"via": "claude-plugin", "scope": "project"}
+        self.write_manifest()
+
+        settings = self.target / addons.CLAUDE_SETTINGS
+        settings.parent.mkdir()
+        original = {"permissions": {"deny": ["Read(.env)"]}, "enabledPlugins": {"other@local": True}}
+        settings.write_text(json.dumps(original))
+        self.assertIn("Would set", self.sync(dry=True))
+        self.assertEqual(addons.read_json(settings), original)
+        self.assertFalse(self.receipt.exists())
+
+        self.sync()
+        market = "impeccable"
+        plugin = "impeccable@impeccable"
+        registered = addons.read_json(settings)
+        self.assertTrue(registered["enabledPlugins"][plugin])
+        self.assertEqual(registered["extraKnownMarketplaces"][market]["source"]["ref"], "v1")
+        self.assertEqual(registered["permissions"], original["permissions"])
+
+        self.config["source"]["pin"] = "v2"
+        self.write_manifest()
+        self.sync()
+        registered = addons.read_json(settings)
+        self.assertEqual(registered["extraKnownMarketplaces"][market]["source"]["ref"], "v2")
+        registered["enabledPlugins"][plugin] = False
+        settings.write_text(json.dumps(registered))
+        self.sync()
+        self.assertIs(addons.read_json(settings)["enabledPlugins"][plugin], False)
+        state = addons.load_state(self.receipt)
+        addons.sync_claude(self.target, self.receipt, state, {}, False)
+        self.assertEqual(addons.read_json(settings), registered)
+
+    def test_claude_keeps_existing_marketplace_and_does_not_enable_its_plugin(self):
+        desired = {"extraKnownMarketplaces": {"source": {"source": "github", "repo": "pbakaus/impeccable",
+                                                        "ref": "v2"}}, "enabledPlugins": True}
+        settings = self.target / addons.CLAUDE_SETTINGS
+        settings.parent.mkdir()
+        existing = {"extraKnownMarketplaces": {
+            "impeccable": {"source": {"source": "github", "repo": "pbakaus/impeccable", "ref": "v1"}}
+        }}
+        settings.write_text(json.dumps(existing))
+        state = addons.load_state(self.receipt)
+        addons.sync_claude(self.target, self.receipt, state, {"impeccable": desired}, False)
+        self.assertEqual(addons.read_json(settings), existing)
+        self.assertFalse(self.receipt.exists())
 
     def test_rejects_unknown_harness_and_missing_scope(self):
         invalid = deepcopy(self.config)

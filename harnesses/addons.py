@@ -15,6 +15,9 @@ COMPONENTS = {"skills", "agents", "commands", "hooks", "mcp", "plugin", "binary"
 ADDON_IDS = ("pae", "dok3orchestrator", "impeccable", "ecc", "superpowers", "ouroboros")
 STATE_REL = ".agents/.scaffold-addons.json"
 SKILL_ROOT = ".agents/skills/"
+CLAUDE_SETTINGS = ".claude/settings.json"
+CLAUDE_MARKETS = {"impeccable": "impeccable", "superpowers": "superpowers-dev", "ouroboros": "ouroboros"}
+CLAUDE_FIELDS = ("extraKnownMarketplaces", "enabledPlugins")
 PORTABLE_PART = re.compile(r"[A-Za-z0-9_.-]+")
 DIGEST = re.compile(r"[a-f0-9]{64}")
 RESERVED = {"con", "prn", "aux", "nul", *(f"{kind}{n}" for kind in ("com", "lpt") for n in range(1, 10))}
@@ -105,10 +108,16 @@ def load_manifest(directory, addon):
         for harnesses in config["unsupported"].values():
             string_list(harnesses, HARNESSES)
         require_keys(config["targets"], HARNESSES)
-        for route in config["targets"].values():
+        for harness, route in config["targets"].items():
             validate_route(route)
             if route["via"] == "files" and source["kind"] != "bundled":
                 raise ValueError("file routes require a bundled source")
+            if route["via"] == "claude-plugin" and (
+                harness != "claude" or addon not in CLAUDE_MARKETS or
+                source["kind"] != "marketplace" or "repo" not in source or
+                not PORTABLE_PART.fullmatch(source["pin"])
+            ):
+                raise ValueError("Claude plugins require a pinned GitHub marketplace and a Claude target")
     except (TypeError, ValueError) as error:
         raise ValueError(f"{path.name}: {error}") from error
     return config
@@ -131,6 +140,10 @@ def validate_route(route):
         for dest, source in route["files"].items():
             skill_path(dest)
             parts(source)
+    elif route["via"] == "claude-plugin":
+        require_keys(route, ("via", "scope"))
+        if route["scope"] != "project":
+            raise ValueError("Claude plugin routes must be project scoped")
     else:
         raise ValueError("invalid installation route")
 
@@ -139,7 +152,7 @@ def load_state(path):
     if not path.exists():
         return {"schema_version": 1, "enabled": [], "files": {}}
     state = read_json(path)
-    require_keys(state, ("schema_version", "enabled", "files"))
+    require_keys(state, ("schema_version", "enabled", "files"), ("claude",))
     if type(state["schema_version"]) is not int or state["schema_version"] != 1:
         raise ValueError("unsupported add-on receipt schema")
     string_list(state["enabled"], ADDON_IDS)
@@ -157,6 +170,21 @@ def load_state(path):
             not isinstance(receipt["mirror"], str) or not DIGEST.fullmatch(receipt["mirror"])
         ):
             raise ValueError(f"invalid Claude copy checksum: {relative}")
+    require_keys(state.get("claude", {}), (), CLAUDE_MARKETS)
+    for addon, entries in state.get("claude", {}).items():
+        require_keys(entries, (), CLAUDE_FIELDS)
+        if addon not in state["enabled"] or not entries:
+            raise ValueError("invalid Claude plugin receipt")
+        for field, versions in entries.items():
+            if not isinstance(versions, list) or not 1 <= len(versions) <= 2:
+                raise ValueError("invalid Claude setting versions")
+            for value in versions:
+                if field == "enabledPlugins":
+                    if value is not True:
+                        raise ValueError("invalid Claude plugin activation")
+                else:
+                    require_keys(value, ("source",))
+                    require_keys(value["source"], ("source", "repo", "ref"))
     return state
 
 
@@ -211,6 +239,7 @@ def guide_status(check):
 def plan(directory, selected, harness, dry_run, target, *, preview=True):
     desired = {}
     enabled = set()
+    claude = {}
     selected_harnesses = HARNESSES if harness == "all" else (harness,)
     for addon in selected:
         manifest = load_manifest(directory, addon)
@@ -226,6 +255,17 @@ def plan(directory, selected, harness, dry_run, target, *, preview=True):
                 status = guide_status(route.get("check"))
                 if status:
                     print(f"  {status}")
+                continue
+            if route["via"] == "claude-plugin":
+                claude[addon] = {
+                    "extraKnownMarketplaces": {
+                        "source": {"source": "github", "repo": manifest["source"]["repo"], "ref": pin},
+                    },
+                    "enabledPlugins": True,
+                }
+                if preview:
+                    print(f"  {CLAUDE_SETTINGS}: {addon}@{CLAUDE_MARKETS[addon]}")
+                    print(f"  {manifest['verify']}")
                 continue
             enabled.add(addon)
             payload_root = directory / "payload" / addon / pin
@@ -245,7 +285,111 @@ def plan(directory, selected, harness, dry_run, target, *, preview=True):
                             if x.split(".")[0] in selected or x.startswith("dok3-")]
         if preview and active_conflicts:
             print(f"  Overlapping skill triggers: {', '.join(active_conflicts)}")
-    return desired, enabled
+    return desired, enabled, claude
+
+
+def claude_key(addon, field):
+    market = CLAUDE_MARKETS[addon]
+    return market if field == "extraKnownMarketplaces" else f"{addon}@{market}"
+
+
+def owns_claude_value(field, value, versions):
+    return value is True and bool(versions) if field == "enabledPlugins" else value in versions
+
+
+def read_claude(path):
+    settings = read_json(path) if path.exists() else {}
+    if not isinstance(settings, dict) or any(
+        field in settings and not isinstance(settings[field], dict) for field in CLAUDE_FIELDS
+    ):
+        raise ValueError(f"{CLAUDE_SETTINGS}: expected objects for Claude plugin settings")
+    return settings
+
+
+def write_claude(path, settings):
+    mode = path.stat().st_mode & 0o777 if path.exists() else 0o644
+    atomic_write(path, (json.dumps(settings, indent=2, ensure_ascii=False) + "\n").encode(), mode=mode)
+
+
+def stage_claude(target, stage, owned):
+    if not owned:
+        return
+    settings = read_claude(project_path(target, CLAUDE_SETTINGS))
+    staged_path = project_path(stage, CLAUDE_SETTINGS)
+    staged = read_claude(staged_path)
+    for field in CLAUDE_FIELDS:
+        for addon, fields in owned.items():
+            if field not in fields:
+                continue
+            key = claude_key(addon, field)
+            value = settings.get(field, {}).get(key)
+            if owns_claude_value(field, value, fields[field]):
+                staged.setdefault(field, {})[key] = value
+    if staged_path.exists() or staged:
+        write_claude(staged_path, staged)
+
+
+def sync_claude(target, state_path, state, desired, dry_run):
+    owned = state.get("claude", {})
+    if not owned and not desired:
+        return
+    path = project_path(target, CLAUDE_SETTINGS)
+    settings = read_claude(path)
+    final = {}
+    pending = {addon: dict(fields) for addon, fields in owned.items()}
+    changed = False
+    for addon in sorted(owned.keys() | desired.keys()):
+        entries = desired.get(addon, {})
+        previous = owned.get(addon, {})
+        market = CLAUDE_MARKETS[addon]
+        if entries:
+            existing = settings.get("extraKnownMarketplaces", {}).get(market)
+            if market in settings.get("extraKnownMarketplaces", {}) and (
+                existing != entries["extraKnownMarketplaces"]
+                and existing not in previous.get("extraKnownMarketplaces", [])
+            ):
+                print(f"  Keep Claude marketplace {market} (pre-existing or locally changed)")
+                entries = {}
+        for field in CLAUDE_FIELDS if entries else reversed(CLAUDE_FIELDS):
+            group = settings.get(field, {})
+            key = claude_key(addon, field)
+            current = group.get(key)
+            versions = previous.get(field, [])
+            if key in group and not owns_claude_value(field, current, versions):
+                continue
+            if not entries:
+                if key not in group:
+                    continue
+                if field == "extraKnownMarketplaces" and any(
+                    name.endswith(f"@{market}") for name in settings.get("enabledPlugins", {})
+                ):
+                    continue
+                print(f"  {'Would remove' if dry_run else 'Remove'} {CLAUDE_SETTINGS}: {field}.{key}")
+                del group[key]
+                if not group:
+                    del settings[field]
+                changed = True
+                continue
+            value = entries[field]
+            final.setdefault(addon, {})[field] = [value]
+            if key in group and current == value:
+                continue
+            pending.setdefault(addon, {})[field] = [value] if key not in group else [current, value]
+            print(f"  {'Would set' if dry_run else 'Set'} {CLAUDE_SETTINGS}: {field}.{key}")
+            settings.setdefault(field, {})[key] = value
+            changed = True
+    if dry_run:
+        return
+    if changed:
+        # Record accepted old and new values before replacement so an interrupted write is retryable.
+        state["claude"] = pending
+        state["enabled"] = sorted(set(state["enabled"]) | pending.keys())
+        save_state(state_path, state)
+        write_claude(path, settings)
+    if final:
+        state["claude"] = final
+    else:
+        state.pop("claude", None)
 
 
 def remove_file(target, relative, hashes, dry_run):
@@ -292,7 +436,7 @@ def sync_files(target, state_path, state, desired, enabled, dry_run):
         return
     for relative in obsolete:
         del files[relative]
-    state["enabled"] = sorted(enabled | {r["addon"] for r in files.values()})
+    state["enabled"] = sorted(enabled | {r["addon"] for r in files.values()} | state.get("claude", {}).keys())
     for relative, (addon, _, dest, data) in sorted(desired.items()):
         receipt = files.get(relative)
         current = file_hash(dest)
@@ -334,21 +478,26 @@ def sync_files(target, state_path, state, desired, enabled, dry_run):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("operation", choices=("validate", "sync", "uninstall", "record-mirrors"))
+    parser.add_argument("operation", choices=("validate", "sync", "uninstall", "record-mirrors", "stage-claude"))
     parser.add_argument("--source", required=True, type=Path)
     parser.add_argument("--target", required=True, type=Path)
     parser.add_argument("--harness", required=True, choices=(*HARNESSES, "all"))
     parser.add_argument("--addon", action="append", default=[], choices=ADDON_IDS)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--stage", type=Path)
     args = parser.parse_args()
     target = args.target.resolve()
     state_path = project_path(target, STATE_REL)
     state = load_state(state_path)
+    if args.operation == "stage-claude":
+        stage_claude(target, args.stage, state.get("claude", {}))
+        return
     if args.operation == "record-mirrors":
         if state_path.is_file():
             record_mirrors(target, state_path, state)
         return
     if args.operation == "uninstall":
+        sync_claude(target, state_path, state, {}, args.dry_run)
         remove_owned(target, state, state["files"], args.dry_run)
         if not args.dry_run and state_path.exists():
             state_path.unlink()
@@ -356,9 +505,12 @@ def main():
     recorded = {addon for addon in state["enabled"] if (args.source / f"{addon}.json").is_file()}
     selected = sorted(set(args.addon) | recorded)
     if args.operation == "validate":
-        plan(args.source, selected, args.harness, False, target, preview=False)
+        _, _, claude = plan(args.source, selected, args.harness, False, target, preview=False)
+        if claude or state.get("claude"):
+            read_claude(project_path(target, CLAUDE_SETTINGS))
     else:
-        desired, enabled = plan(args.source, selected, args.harness, args.dry_run, target)
+        desired, enabled, claude = plan(args.source, selected, args.harness, args.dry_run, target)
+        sync_claude(target, state_path, state, claude, args.dry_run)
         sync_files(target, state_path, state, desired, enabled, args.dry_run)
 
 

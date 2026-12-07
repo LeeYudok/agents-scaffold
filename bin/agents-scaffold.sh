@@ -52,6 +52,8 @@ Usage:
                  override that default.
   --with-pae / --with-dok3orchestrator / --with-ecc
                  Show installation or on-demand guidance for the selected add-on.
+  --with-impeccable / --with-superpowers / --with-ouroboros
+                 Enable the project plugin in Claude Code or show the upstream setup for other harnesses.
   --yes          Skip interactive prompts (non-interactive mode).
   --force        With --update, replace differing files after saving unique .bak-* backups.
   --dry-run      Change nothing. Print the files an install (or --update) would add or overwrite.
@@ -616,6 +618,7 @@ run_addons() {
     return 1
   fi
   if [ "$DRY_RUN" -eq 1 ]; then args+=(--dry-run); fi
+  if [ "$operation" = "stage-claude" ]; then args+=(--stage "$STAGE"); fi
   if [ "${#ADDONS[@]}" -gt 0 ]; then
     for id in "${ADDONS[@]}"; do args+=(--addon "$id"); done
   fi
@@ -802,6 +805,7 @@ build_stage() {
     echo "Error: could not build the reference install for comparison." >&2
     exit 1
   fi
+  run_addons stage-claude
 }
 
 # 기대 산출물의 파일 목록(상대경로, NUL 구분). $@ = 볼 루트.

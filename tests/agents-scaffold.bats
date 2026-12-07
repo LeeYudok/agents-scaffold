@@ -2290,6 +2290,24 @@ JSON
   [ ! -e "$target/.mcp.json" ]
   [ ! -e "$target/.agents/skills/ecc" ]
   [ ! -e "$target/.agents/skills/eval-driven-pae" ]
+
+  run bash "$SCRIPT" "$target" --update --dry-run --with-impeccable --with-superpowers --with-ouroboros
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Would set .claude/settings.json: enabledPlugins.impeccable@impeccable"* ]]
+  [[ "$output" == *"Overlapping skill triggers:"*"dok3-grill-me"* ]]
+  [ ! -e "$target/.agents/.scaffold-addons.json" ]
+
+  run bash "$SCRIPT" "$target" --update --with-impeccable --with-superpowers --with-ouroboros
+  [ "$status" -eq 0 ]
+  grep -q '"superpowers@superpowers-dev": true' "$target/.claude/settings.json"
+  grep -q '"ouroboros@ouroboros": true' "$target/.claude/settings.json"
+  run bash "$SCRIPT" "$target" --update
+  [ "$status" -eq 0 ]
+  [ ! -e "$target/.claude/settings.json.new" ]
+  run bash "$SCRIPT" "$target" --uninstall --yes
+  [ "$status" -eq 0 ]
+  [ ! -e "$target/.agents/.scaffold-addons.json" ]
+  [ ! -e "$target/.claude/settings.json" ]
 }
 
 @test "bundled add-on preview, pin update and uninstall respect ownership (#220)" {
