@@ -1,7 +1,7 @@
 # skills
 
 agents-scaffold 의 범용 스킬 묶음이다. DB(공통·PostgreSQL·Oracle·SQLite), Go, React, TypeScript, 프런트 빌드,
-모바일 화면설계와 구현, 한국어 글쓰기, 의존성 CVE 점검(`dok3-cve-check`), 그리고 `dok3-handoff`·`dok3-docs-sync`·
+모바일 화면설계와 구현, 한국어 글쓰기, 개인정보 점검, 시스템 구성도, 의존성 CVE 점검(`dok3-cve-check`), 그리고 `dok3-handoff`·`dok3-docs-sync`·
 `dok3-memory-factcheck`·`dok3-skill-evolve` 를 담는다. 스킬 본문은 한국어다.
 
 ```bash

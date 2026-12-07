@@ -1,0 +1,16 @@
+{
+  "claims": [
+    {
+      "id": "ALLOW-EMAIL-LOOPBACK",
+      "kind": "경계",
+      "rule": "이메일 주소와 `localhost.localdomain`은 기본 허용한다.",
+      "test": "test_scan.py::test_default_allowance"
+    },
+    {
+      "id": "REDACT-VALUES",
+      "kind": "정상",
+      "rule": "값 자체나 원문 줄은 로그·응답·PR에 복사하지 않는다.",
+      "test": "test_scan.py::test_staged_contents_and_redaction"
+    }
+  ]
+}

@@ -176,24 +176,25 @@ Codex 쪽 추가 제약 두 가지도 설계에 영향을 준다.
 
 | 설치 | 스킬 | 서브에이전트 |
 |---|---|---|
-| `--lang ko` (기본) | 25 — 워크플로 10 + `dok3-*` 15 | 20 — 7 + `dok3-*` 13 |
-| `--lang en` | 10 — 워크플로 스킬 | 7 |
-| `--with-personal-skills` 추가 | +12 | +4 |
+| `--lang ko` (기본) | 27 — 워크플로 9 + `dok3-*` 18 | 20 — 7 + `dok3-*` 13 |
+| `--lang en` | 9 — 워크플로 스킬 | 7 |
+| `--with-personal-skills` 추가 | +13 | +4 |
 
-워크플로 스킬 10개는 `review`·`status`·`search-first`·`dok3-security-precheck`·`dok3-docs-sync`·`dok3-handoff`·
-`dok3-memory-factcheck`·`dok3-skill-evolve`·`dok3-grill-me` 와 템플릿 `example-skill` 이다. `dok3-*` 15개는
+워크플로 스킬 9개는 `review`·`status`·`dok3-security-precheck`·`dok3-docs-sync`·`dok3-handoff`·
+`dok3-memory-factcheck`·`dok3-skill-evolve`·`dok3-grill-me` 와 템플릿 `example-skill` 이다. `dok3-*` 18개는
 [LeeYudok/doksam-skills](https://github.com/LeeYudok/doksam-skills) 에서 옮겨 온 13개(DB·Go·React·TypeScript·빌드·
-화면설계·글쓰기 등)와 의존성 CVE 점검 `dok3-cve-check`(#79), 그림 중심 결재 문서 `dok3-visual-brief`(#153)다. 딸린 에이전트 13개(`.claude/agents/dok3-*.md`)도 함께
+화면설계·글쓰기 등)와 `dok3-cve-check`(의존성 CVE 점검), `dok3-visual-brief`(결재 문서), `dok3-pentest-report-kr`(보안 보고서),
+`dok3-privacy-gate`(개인정보 점검), `dok3-system-architecture-diagram`(시스템 구성도)이다. 딸린 에이전트 13개(`.claude/agents/dok3-*.md`)도 함께
 들어간다(#78).
 
 | 옵션 | 효과 |
 |---|---|
-| `--with-yd-skills` | `dok3-*` 15개와 그 에이전트를 설치한다. `--lang ko` 의 기본값 |
+| `--with-yd-skills` | `dok3-*` 18개와 그 에이전트를 설치한다. `--lang ko` 의 기본값 |
 | `--no-yd-skills` | 뺀다. `--lang en` 의 기본값이다. `dok3-*` 스킬은 한국어로 쓰여 있고 영어 오버레이가 없다(#105) |
 | `--with-personal-skills` | 옵트인 묶음 `presets/skills/personal/` 도 스택 프리셋 다음에 머지한다 |
 
-옵트인 묶음은 스킬 12개(`dok3-hugo-tech-blog`·`dok3-agents-mem`·`dok3-claude-auth-sync`·`dok3-git-sync`·`dok3-git-ship`·
-`dok3-doksam-ui`·`dok3-finguard`·`dok3-sdlc-orchestrator`·`dok3-orchestrator`·`dok3-script-editor`·`dok3-session-recording`·`dok3-naver-blog`)와
+옵트인 묶음은 스킬 13개(`dok3-hugo-tech-blog`·`dok3-agents-mem`·`dok3-claude-auth-sync`·`dok3-git-sync`·`dok3-git-ship`·
+`dok3-doksam-ui`·`dok3-finguard`·`dok3-sdlc-orchestrator`·`dok3-orchestrator`·`dok3-script-editor`·`dok3-session-recording`·`dok3-naver-blog`·`dok3-thesis`)와
 에이전트 4개다. 특정 GitLab·호스트·ui.doksam.com·FinGuard·Hugo 블로그를 전제하므로 다른 환경에서는 쓰지 않는다.
 
 ```bash
@@ -252,8 +253,8 @@ agents-scaffold/bin/agents-scaffold.sh /path/to/new-repo --forge github --stack 
 | `--stack <목록>` | 쉼표구분 스택 프리셋. 미지정 시 대화형 프롬프트. 모르는 이름은 오류 |
 | `--name <name>` | `{{PROJECT_NAME}}` 치환값. 기본 = 대상 디렉터리명 |
 | `--harness <harness>` | `claude`(기본)·`codex`·`agy`·`pi`·`opencode`·`hermes`·`all` — [하네스](#하네스---harness) 참조 |
-| `--with-yd-skills` / `--no-yd-skills` | 한국어 `dok3-*` 스킬 15개를 넣거나 뺀다. 기본값은 `ko` 설치에 포함, `en` 설치에 제외 |
-| `--with-personal-skills` | 메인테이너 환경 전용 스킬 12개·에이전트 4개도 설치 |
+| `--with-yd-skills` / `--no-yd-skills` | 한국어 `dok3-*` 스킬 18개를 넣거나 뺀다. 기본값은 `ko` 설치에 포함, `en` 설치에 제외 |
+| `--with-personal-skills` | 메인테이너 환경 전용 스킬 13개·에이전트 4개도 설치 |
 | `--yes` | 대화형 프롬프트 생략(비대화 모드) |
 | `--dry-run` | 아무것도 바꾸지 않는다. 설치·`--update`·`--uninstall` 이 할 일을 출력한다 (아래 참조) |
 | `--update` | 이미 부트스트랩된 프로젝트를 최신화 (아래 참조) |

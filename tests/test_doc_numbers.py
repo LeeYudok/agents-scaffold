@@ -3,6 +3,7 @@
 레포 자체에서 통과하는지, 숫자·등급을 틀리게 고친 사본에서 잡아내는지 본다.
 """
 
+import re
 import shutil
 import subprocess
 import sys
@@ -73,7 +74,6 @@ class DocNumbersTest(unittest.TestCase):
 
     def test_wrong_test_count_in_readme_fails(self):
         path = self.tmp / "README.md"
-        import re
         text = path.read_text()
         text = re.sub(r"\d+ bats regression tests", "99999 bats regression tests", text)
         path.write_text(text)
@@ -138,9 +138,10 @@ class DocNumbersTest(unittest.TestCase):
         self.assertIn("README.ko.md", result.stderr)
 
     def test_wrong_skill_count_fails(self):
-        replace_once(
-            self.tmp / "README.ja.md", "| `--lang en` | 10 |", "| `--lang en` | 24 |"
-        )
+        path = self.tmp / "README.ja.md"
+        text, count = re.subn(r"(\| `--lang en` \| )\d+", r"\g<1>99999", path.read_text())
+        self.assertEqual(count, 1)
+        path.write_text(text)
         result = run_check(self.tmp)
         self.assertEqual(result.returncode, 1)
         self.assertIn("README.ja.md", result.stderr)

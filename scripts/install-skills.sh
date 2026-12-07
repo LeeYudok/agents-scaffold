@@ -3,7 +3,8 @@
 # Claude Code / Codex / Antigravity(agy) / Pi / Hermes / OpenCode 가 인식하는 경로에 스킬을 노출한다.
 # 기본은 심링크라 이 레포의 skills/ 에서 SKILL.md 를 고치면 모든 런타임에 바로 반영된다(#181).
 #
-# 대상: skills.yaml 의 common 그룹. --personal 이면 personal 그룹도. scaffold 그룹
+# 대상: skills.yaml 의 common 그룹. --personal 이면 personal 그룹도(한 번 주면 기록돼 유지된다,
+#       빼려면 --no-personal — #315). scaffold 그룹
 #       (review·status 등)은 {{PROJECT_NAME}} 치환이 필요해 프로젝트 설치(bin/agents-scaffold.sh) 전용이다.
 #
 # 설치 원천은 매번 다시 만드는 .skills-dist/ 다(git 무시). skills/<스킬> 은 원본 스킬 폴더를 가리키는
@@ -14,13 +15,29 @@ set -uo pipefail
 
 SRC_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PERSONAL=0
+NO_PERSONAL=0
 _args=()
 for _a in "$@"; do
-  if [[ "$_a" == "--personal" ]]; then PERSONAL=1; else _args+=("$_a"); fi
+  case "$_a" in
+    --personal) PERSONAL=1 ;;
+    --no-personal) NO_PERSONAL=1 ;;
+    *) _args+=("$_a") ;;
+  esac
 done
 set -- ${_args[@]+"${_args[@]}"}
 
 DIST="$SRC_ROOT/.skills-dist"
+# .skills-dist 는 실행마다 다시 만든다. 그룹을 기록해 두지 않으면 --personal 없이 돈
+# --verify·--list(테스트 포함)가 personal 스킬을 빼고 다시 만들어, 이미 걸린 personal
+# 링크가 전부 끊긴다(#315). 플래그가 없으면 직전 그룹을 따른다.
+GROUPS_MARK="$DIST/.groups"
+if [[ $PERSONAL -eq 1 && $NO_PERSONAL -eq 1 ]]; then
+  echo "오류: --personal 과 --no-personal 은 함께 쓸 수 없다" >&2
+  exit 2
+fi
+if [[ $PERSONAL -eq 0 && $NO_PERSONAL -eq 0 && -f "$GROUPS_MARK" ]] && grep -qx personal "$GROUPS_MARK"; then
+  PERSONAL=1
+fi
 if ! python3 - "$SRC_ROOT" "$DIST" "$PERSONAL" <<'PY'
 import os, shutil, sys
 src, dist, personal = sys.argv[1], sys.argv[2], sys.argv[3] == "1"
@@ -96,6 +113,7 @@ then
   echo "오류: 설치 원천(.skills-dist) 생성 실패 — python3 가 필요하다" >&2
   exit 1
 fi
+if [[ $PERSONAL -eq 1 ]]; then echo personal >"$GROUPS_MARK"; else echo common >"$GROUPS_MARK"; fi
 
 REPO_ROOT="$DIST"
 SKILL_NAMES=()
@@ -123,7 +141,12 @@ failed=0
 
 usage() {
   cat <<'USAGE'
-사용법: scripts/install-skills.sh [--personal] [옵션]
+사용법: scripts/install-skills.sh [--personal | --no-personal] [옵션]
+
+그룹:
+  --personal          common 에 personal 그룹을 더한다. 기록돼 다음 실행에도 유지된다
+  --no-personal       personal 그룹을 빼고 common 만 둔다(기록도 common 으로 바꾼다)
+  (둘 다 없음)        직전 실행의 그룹을 따른다. 처음이면 common
 
 옵션:
   (없음)              전역 3경로에 심링크를 만든다

@@ -125,24 +125,25 @@ Codex（codex-cli 0.172.0）与 agy（1.5.0）会在不调用任何工具的情�
 
 | 安装方式 | 技能 | 子代理 |
 |---|---|---|
-| `--lang ko`（默认） | 25 — 10 个工作流技能 + 15 个 `dok3-*` | 20 — 7 + 13 个 `dok3-*` |
-| `--lang en` | 10 — 工作流技能 | 7 |
-| 加上 `--with-personal-skills` | +12 | +4 |
+| `--lang ko`（默认） | 27 — 9 个工作流技能 + 18 个 `dok3-*` | 20 — 7 + 13 个 `dok3-*` |
+| `--lang en` | 9 — 工作流技能 | 7 |
+| 加上 `--with-personal-skills` | +13 | +4 |
 
-10 个工作流技能是 `review`、`status`、`search-first`、`dok3-security-precheck`、`dok3-docs-sync`、`dok3-handoff`、
-`dok3-memory-factcheck`、`dok3-skill-evolve`、`dok3-grill-me` 以及模板 `example-skill`。15 个 `dok3-*` 技能包括从
+9 个工作流技能是 `review`、`status`、`dok3-security-precheck`、`dok3-docs-sync`、`dok3-handoff`、
+`dok3-memory-factcheck`、`dok3-skill-evolve`、`dok3-grill-me` 以及模板 `example-skill`。18 个 `dok3-*` 技能包括从
 [LeeYudok/doksam-skills](https://github.com/LeeYudok/doksam-skills) 迁入的 13 个（DB、Go、React、TypeScript、构建、
-界面设计、韩文写作等）、依赖 CVE 检查 `dok3-cve-check`（#79）和以图为主的审批文档 `dok3-visual-brief`（#153）；它们附带的 13 个代理（`.claude/agents/dok3-*.md`）
+界面设计、韩文写作等）、`dok3-cve-check`（依赖 CVE 检查）、`dok3-visual-brief`（图解文档）、`dok3-pentest-report-kr`（安全报告）、
+`dok3-privacy-gate`（隐私检查）和 `dok3-system-architecture-diagram`（系统架构图）。附带的 13 个代理（`.claude/agents/dok3-*.md`）
 也一并安装（#78）。
 
 | 选项 | 效果 |
 |---|---|
-| `--with-yd-skills` | 安装 15 个 `dok3-*` 技能及其代理。`--lang ko` 的默认行为 |
+| `--with-yd-skills` | 安装 18 个 `dok3-*` 技能及其代理。`--lang ko` 的默认行为 |
 | `--no-yd-skills` | 不安装。`--lang en` 的默认行为，因为 `dok3-*` 技能是用韩文写的，没有英文覆盖层（#105） |
 | `--with-personal-skills` | 在技术栈预设之后再合并可选包 `presets/skills/personal/` |
 
-可选包含 12 个技能（`dok3-hugo-tech-blog`、`dok3-agents-mem`、`dok3-claude-auth-sync`、`dok3-git-sync`、`dok3-git-ship`、
-`dok3-doksam-ui`、`dok3-finguard`、`dok3-sdlc-orchestrator`、`dok3-orchestrator`、`dok3-script-editor`、`dok3-session-recording`、`dok3-naver-blog`）
+可选包含 13 个技能（`dok3-hugo-tech-blog`、`dok3-agents-mem`、`dok3-claude-auth-sync`、`dok3-git-sync`、`dok3-git-ship`、
+`dok3-doksam-ui`、`dok3-finguard`、`dok3-sdlc-orchestrator`、`dok3-orchestrator`、`dok3-script-editor`、`dok3-session-recording`、`dok3-naver-blog`、`dok3-thesis`）
 和 4 个代理。它们以特定的 GitLab、主机、ui.doksam.com、FinGuard 和 Hugo 博客为前提，不适用于其他环境。
 
 ```bash
@@ -201,8 +202,8 @@ agents-scaffold/bin/agents-scaffold.sh /path/to/new-repo --forge github --stack 
 | `--stack <list>` | 逗号分隔的技术栈预设列表。省略时进入交互式提问。未知名称会报错 |
 | `--name <name>` | `{{PROJECT_NAME}}` 的替换值。默认 = 目标目录名 |
 | `--harness <harness>` | `claude`（默认）、`codex`、`agy`、`pi`、`opencode`、`hermes` 或 `all` — 见 [Harness](#harness--harness) |
-| `--with-yd-skills` / `--no-yd-skills` | 安装或略去 15 个韩文 `dok3-*` 技能。默认：`ko` 安装包含，`en` 安装不包含 |
-| `--with-personal-skills` | 额外安装绑定维护者环境的 12 个技能和 4 个代理 |
+| `--with-yd-skills` / `--no-yd-skills` | 安装或略去 18 个韩文 `dok3-*` 技能。默认：`ko` 安装包含，`en` 安装不包含 |
+| `--with-personal-skills` | 额外安装绑定维护者环境的 13 个技能和 4 个代理 |
 | `--yes` | 跳过交互式提问（非交互模式） |
 | `--dry-run` | 不做任何改动。打印安装、`--update` 或 `--uninstall` 将要做的事（见下文） |
 | `--update` | 刷新已引导的项目（见下文） |

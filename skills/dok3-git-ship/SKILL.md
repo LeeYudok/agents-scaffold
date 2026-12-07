@@ -1,6 +1,6 @@
 ---
 name: dok3-git-ship
-description: 'GitLab 레포에 에이전트(Claude Code·Codex·Antigravity)가 작업을 올리는 절차 — 이슈 등록, batch/<agent>-<날짜>-<8자리 hex> 브랜치, "[<model>] <type>: <desc> (#N)" 커밋, Closes MR, merge commit(squash 금지), CI 추적, commit-msg hook 설치. "커밋", "푸시", "MR", "머지", "올려", "이슈 등록", "ship" 등 git/GitLab 에 뭔가 남길 때마다 사용.'
+description: 'GitLab 레포에 에이전트(Claude Code·Codex·Antigravity)가 작업을 올리는 절차 — 이슈 등록, batch/<agent>-<날짜>-<8자리 hex> 브랜치, "[<model>] <type>: <desc> (#N)" 커밋, Closes MR, merge commit(squash 금지), CI 추적, commit-msg hook 설치, 공개 GitHub 저장소 유출 검사(public-leak-guard). "커밋", "푸시", "MR", "머지", "올려", "이슈 등록", "ship" 등 git/GitLab 에 뭔가 남길 때마다 사용.'
 metadata:
   internal: true
 ---
@@ -43,6 +43,30 @@ $SK/install-hook.sh --check || $SK/install-hook.sh   # 없으면 설치 → scri
 - 레포 AGENTS.md 에 "squash 머지" 같은 옛 문구가 있으면 원본 규칙이 우선이고, 이번 배치에서 같이 고친다.
 - hook 은 본문의 `Co-Authored-By: Claude` 와 `Generated with Claude Code` 줄을 사람 커밋이어도 거부한다. `Merge` 로 시작하는 제목은 형식 검사에서 뺀다.
 - jj 레포(`.jj/`)는 `jj commit` 이 git hook 을 안 돌린다. 커밋 제목을 직접 맞추고 push 전 `git log` 로 확인한다.
+
+## 1-1. 공개 GitHub 유출 검사 (무조건)
+
+공개(PUBLIC) GitHub 저장소로 나가는 내용에는 회사·사내 프로젝트명, 사내 저장소 경로, 내부망 IP, 개인 로컬 경로, 개인 이메일을 쓰지 않는다. 이슈·PR 본문, 코멘트, 커밋 메시지, 코드·문서 모두 해당한다. 예외는 없다.
+
+- 금지어 패턴은 저장소 밖 `~/.config/dok3/public-leak-patterns.txt` 에 정규식으로 한 줄씩 둔다(권한 600). 이 저장소나 다른 공개 저장소에 패턴을 넣지 않는다.
+- `scripts/public-leak-guard.py` 가 검사한다. 대상이 PUBLIC 일 때만 보고, 추가된 줄과 커밋 메시지만 본다. 유출을 지우는 커밋은 통과한다. 공개 여부를 알 수 없으면 공개로 본다.
+- Claude Code: `~/.claude/settings.json` 의 PreToolUse(`Bash|mcp__gitlab__.*`)에 훅으로 건다. `gh pr/issue` 작성, `gh api` 쓰기, `git commit`(staged diff), `git push`(올라갈 커밋)를 deny 한다.
+
+```json
+{"matcher": "Bash|mcp__gitlab__.*",
+ "hooks": [{"type": "command", "command": "python3 ~/.claude/skills/dok3-git-ship/scripts/public-leak-guard.py", "timeout": 30}]}
+```
+
+- Codex·Antigravity·사람: git pre-push hook 으로 막는다. GitHub 저장소에서 작업을 시작할 때 설치를 확인한다.
+
+```bash
+$SK/install-leak-guard.sh --check || $SK/install-leak-guard.sh      # 현재 저장소
+$SK/install-leak-guard.sh --all ~/workspace/github.com              # GitHub 클론 전부
+```
+
+- 훅이 없는 경로(웹 UI, 다른 도구)로 공개 저장소에 쓸 때는 본문을 `python3 $SK/public-leak-guard.py` 와 같은 패턴으로 직접 검사한다.
+- 막히면 표현을 일반화한다(예: "외부 코드 영향도 분석기", "기존 전용 검색 엔진", 환경변수). `--no-verify` 로 우회하지 않는다.
+- 이미 올라갔다면 본문 수정 → 수정 이력(edited) 리비전 삭제 → 필요하면 히스토리 재작성 순서로 지운다. 히스토리 재작성·force push 는 사용자 확인 후에만 한다.
 
 ## 2. 이슈
 
@@ -106,5 +130,7 @@ git log -1 --format='%an %s'                                   # 작성자·태�
 main 직접 커밋이 허용되는 예외지만 제목 규칙은 지킨다: `[Claude Opus 5.5] chore: sync memory mirror (#N)`.
 
 ## Learned warnings
+
+- (2026-12-05) 공개 GitHub 저장소의 이슈·PR 본문과 커밋에 사내 프로젝트명·내부망 IP·로컬 경로가 그대로 올라갔다. 본문 수정, 히스토리 재작성, force push 까지 해야 했다. 공개 저장소로 나가는 쓰기는 public-leak-guard 를 거친다 (#312).
 
 - (2026-10-05) 같은 에이전트(claude)의 세션 두 개가 같은 날 각자 `batch/claude-20261005-8` 을 골랐다. 한쪽이 llmgw#57 을 머지하며 브랜치를 지웠다. 직후 다른 쪽이 같은 이름으로 같은 기능을 push 했다. 작업이 중복되고 MR(!46)이 충돌로 남았다. 날짜 뒤 순번 대신 배치마다 `openssl rand -hex 4` 8자리를 붙인다 (#205).

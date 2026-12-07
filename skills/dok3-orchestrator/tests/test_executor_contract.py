@@ -58,12 +58,13 @@ class ExecutorContract(unittest.TestCase):
                     self.assertIn(phrase, text)
 
     def test_bridge_rename_reflected(self):
-        # 옛 이름(a2a-acp-bridge)이 새 이름(dok3-orchestrator)으로 리네임됐는지.
+        # 옛 이름(a2a-acp-bridge → dok3-orchestrator)이 새 이름(dok3orchestrator, #63)으로 리네임됐는지.
         for text in (self.skill, self.contract, self.repo_map):
-            self.assertIn("dok3-orchestrator", text)
+            self.assertIn("dok3orchestrator", text)
         # 빌드 경로는 계약 문서와 repo-map 에만 있다(SKILL.md 는 실행 경로를 안 쓴다).
         for text in (self.contract, self.repo_map):
-            self.assertIn("./cmd/dok3-orchestrator", text)
+            self.assertIn("./cmd/dok3orchestrator", text)
+            self.assertNotIn("cmd/dok3-orchestrator", text)
 
     def test_pi_sandbox_mutation_needs_workspace_write(self):
         for text in (self.skill, self.contract):

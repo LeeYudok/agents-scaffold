@@ -1,0 +1,26 @@
+[
+  {
+    "query": "공개 PR을 올리기 전에 스테이징한 파일에 토큰이나 개인 경로가 있는지 검사해 줘.",
+    "should_trigger": true
+  },
+  {
+    "query": "공개 배포할 문서에서 전화번호와 내부 호스트 이름을 찾아 줘.",
+    "should_trigger": true
+  },
+  {
+    "query": "이 저장소의 Git 이력에 남은 인증정보 후보를 로컬에서 찾아 줘.",
+    "should_trigger": true
+  },
+  {
+    "query": "이 브랜치에서 새로 추가된 함수 목록만 뽑아 줘.",
+    "should_trigger": false
+  },
+  {
+    "query": "설치 안내의 한국어 문장을 다듬어 줘.",
+    "should_trigger": false
+  },
+  {
+    "query": "공개 PR에 새 스크린샷을 첨부하는 방법을 알려 줘.",
+    "should_trigger": false
+  }
+]

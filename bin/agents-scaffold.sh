@@ -347,13 +347,14 @@ stack_dir() {
   fi
 }
 
-# 배포 경로 — 설치용 인덱스는 타깃의 MEMORY.md 가 되고, skills/* 는 .claude/skills/* 로 매핑된다
+# 배포 경로 — 설치용 인덱스는 타깃의 MEMORY.md 가 되고, 스킬과 예제 템플릿은 .claude/skills/ 로 매핑된다
 payload_target_rel() {
   case "$1" in
     .claude/memory/MEMORY.template.md) printf '%s' ".claude/memory/MEMORY.md" ;;
     .claude/agents/README.md | .claude/rules/README.md) printf '%s' "$1" ;;
     .claude/agents/* | .claude/rules/*) printf '%s' ".agents/src/${1#.claude/}" ;;
     skills/*) printf '%s' ".claude/skills/${1#skills/}" ;;
+    templates/example-skill/*) printf '%s' ".claude/skills/${1#templates/}" ;;
     *) printf '%s' "$1" ;;
   esac
 }
@@ -377,10 +378,10 @@ skill_group_of() {
   done
 }
 
-# 소스 .claude/ + skills/README.md + scaffold·common 그룹 스킬 파일 목록(상대경로, NUL 구분).
+# 소스 .claude/ + 스킬 README·예제·scaffold·common 그룹 파일 목록(상대경로, NUL 구분).
 # git 소스면 tracked 만(#39), 아니면(tarball) 전부.
 list_claude_files() {
-  local d dirs=(.claude .agents/src skills/README.md)
+  local d dirs=(.claude .agents/src skills/README.md templates/example-skill)
   while IFS= read -r d; do [ -n "$d" ] && dirs+=("skills/$d"); done < <(skill_group scaffold; skill_group common)
   if git -C "$SRC" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     git -C "$SRC" ls-files -z -- "${dirs[@]}"
