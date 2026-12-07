@@ -9,5 +9,7 @@ claude plugin install toolbox@agents-scaffold
 codex plugin add toolbox@agents-scaffold
 ```
 
+[Antigravity·OpenCode·Pi 설치](../../docs/SKILLS.md#antigravityopencodepi에서-플러그인-설치)
+
 `skills/` 는 원본 `LeeYudok/skills` 의 `skills/<이름>/`(그룹 `personal`) 에서 `scripts/dev/build-plugins.py` 가 생성한 사본이다.
 여기를 직접 고치지 말고 원본을 고친 뒤 다시 생성한다(CI 가 드리프트를 막는다).

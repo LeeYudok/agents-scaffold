@@ -1,0 +1,9 @@
+{
+  "name": "@agents-scaffold/toolbox",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "pi": {
+    "skills": ["./skills"]
+  }
+}

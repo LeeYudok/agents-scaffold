@@ -10,6 +10,7 @@ agy 는 frontmatter 를 엄격한 YAML 로 파싱하고, 실패한 파일은 조
 실행: python3 -m unittest discover -s tests -p 'test_*.py'
 """
 import glob
+from collections import Counter
 import os
 import re
 import sys
@@ -26,6 +27,7 @@ PATTERNS = (
     "presets/**/.claude/agents/*.md",
 )
 KEY_VALUE = re.compile(r"^([A-Za-z0-9_-]+):[ \t]+(.+)$")
+TOP_LEVEL_KEY = re.compile(r"^([A-Za-z0-9_-]+):", re.M)
 QUOTED_OR_BLOCK = ("'", '"', "[", "{", "|", ">")
 
 
@@ -69,6 +71,9 @@ class FrontmatterIsStrictYaml(unittest.TestCase):
             fm = frontmatter(path)
             if fm is None:
                 continue
+            keys = Counter(TOP_LEVEL_KEY.findall(fm))
+            bad.extend(f"{os.path.relpath(path, REPO_ROOT)}: duplicate key {key}"
+                       for key, count in keys.items() if count > 1)
             for p in plain_scalar_problems(fm):
                 bad.append(f"{os.path.relpath(path, REPO_ROOT)}: {p}")
         self.assertEqual(bad, [], "\n".join(bad))
