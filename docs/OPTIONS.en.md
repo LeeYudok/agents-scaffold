@@ -67,6 +67,8 @@ just costs more. None of them fire automatically, even with all three installed;
 | `claude` (default) | Claude Code | Full install — settings.json hook bindings, subagents, slash commands, workflows |
 | `codex` | Codex | Installs `AGENTS.md`, skills, and shared rules/hooks/memory; generates `.codex/agents` TOML (#64) and `.codex/hooks.json` (#65); drops Claude-only layers (commands, workflows) |
 | `agy` | Antigravity | The shared `codex` layout, plus `.agents/rules` (`trigger: glob`, #63), `.agents/agents` (#64) and `.agents/hooks.json` (#65) generated from `.claude/` |
+| `pi` | Pi | Installs the shared instructions, skills and Git pre-commit hook |
+| `opencode` | OpenCode | Installs the shared instructions, skills and Git pre-commit hook |
 | `all` | Mixed teams | Everything from `claude` plus every adapter (agy rules, Codex and agy subagents and hooks). The skill layout does not depend on the harness (#61) |
 
 **Skills have a single source (#61).** Whatever the harness, skills live once in `.agents/skills/`
@@ -91,9 +93,9 @@ later needs no reinstall.
   subagents use different formats. They are generated in each harness's format at install and `--update`
   instead (#63, #64).
 
-All three harnesses read the root `AGENTS.md` natively, so no `CLAUDE.md`/`GEMINI.md` pointer or
-`.gemini/settings.json` shim is emitted (#54, #60). Supported targets are the latest Claude Code,
-Codex and Antigravity; Gemini CLI is no longer a target.
+All five harnesses read the root `AGENTS.md` directly. OpenCode also discovers skills in
+`.agents/skills/`. See the OpenCode documentation for [instructions](https://opencode.ai/docs/instructions/)
+and [skills](https://opencode.ai/docs/skills/).
 
 **Support comes in two tiers (#21)** — not a binary "supported / unsupported".
 
@@ -263,7 +265,7 @@ and commit the result.
 | `--lang <lang>` | `ko` (default) or `en` |
 | `--stack <list>` | Comma-separated stack presets. Prompts interactively when omitted. An unknown name is an error |
 | `--name <name>` | `{{PROJECT_NAME}}` substitution value. Default = target directory name |
-| `--harness <harness>` | `claude` (default), `codex`, `agy` or `all` — see [Harness](#harness---harness) |
+| `--harness <harness>` | `claude` (default), `codex`, `agy`, `pi`, `opencode` or `all` — see [Harness](#harness---harness) |
 | `--with-yd-skills` / `--no-yd-skills` | Install or leave out the 15 Korean `dok3-*` skills. Default: in for `ko`, out for `en` |
 | `--with-personal-skills` | Also install the 12 opt-in skills and 4 agents tied to the maintainer's environment |
 | `--yes` | Skip interactive prompts (non-interactive mode) |
@@ -272,6 +274,7 @@ and commit the result.
 | `--force` | With `--update`, replace changed files after saving unique `.bak-*` backups. Preview with `--dry-run` |
 | `--uninstall` | Remove what the scaffold installed and you did not change (see below) |
 | `--list-stacks` | Print the available stack presets, one per line |
+| `--list-extensions` | List recommended extensions and documented install paths. Filter with `--harness` and `--purpose` (e.g. `ui`). Listing installs nothing. |
 | `--version` | Print the scaffold version (`agents-scaffold 1.0.0`) |
 | `-h`, `--help` | Print the usage text |
 

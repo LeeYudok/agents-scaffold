@@ -10,6 +10,7 @@ Usage:
   bin/agents-scaffold.sh --update [<target-dir>] [--dry-run]
   bin/agents-scaffold.sh --uninstall [<target-dir>] [--yes]
   bin/agents-scaffold.sh --list-stacks | --version
+  bin/agents-scaffold.sh --list-extensions [--purpose <purpose>] [--harness <harness>] [--lang en|ko]
   curl -fsSL https://raw.githubusercontent.com/leeyudok/agents-scaffold/main/bin/agents-scaffold.sh | bash -s -- [--stack nextjs] [--name <project>] [--yes]
 
   <target-dir>   Default "." (current directory). In-place (=repo itself) for the GitLab template path.
@@ -23,15 +24,15 @@ Usage:
                  Also install the opt-in skills/agents tied to the maintainer's environment
                  (presets/skills/personal: GitLab agents-mem, host sync, ui.doksam.com, FinGuard, ...).
                  Korean only. --update refreshes them when the target already has any of them.
-  --harness      Target agent harness: claude (default), codex, agy, pi, or all.
-                 All three read AGENTS.md natively. Skills live once in .agents/skills
-                 (Codex/agy native) and Claude Code reads them via the symlink
+  --harness      Target agent harness: claude (default), codex, agy, pi, opencode, or all.
+                 All five read AGENTS.md natively. Skills live once in .agents/skills
+                 and Claude Code reads them via the symlink
                  .claude/skills -> ../.agents/skills, whatever the harness (a copy
                  checked by the pre-commit gate where symlinks are unavailable, or
                  with AGENTS_SCAFFOLD_NO_SYMLINK=1).
-                 codex/agy drop Claude Code-only layers (commands/, workflows/) and
+                 codex/agy/pi/opencode drop Claude Code-only layers (commands/, workflows/) and
                  keep shared rules/hooks/memory, generated Claude Markdown and .claude/settings.json.
-                 Adapters are generated from .claude/ and .agents/src/:
+                 Adapters are generated from .agents/src/:
                    codex/all: .codex/agents/*.toml from .agents/src/agents,
                               .codex/hooks.json from .agents/src/hooks.json
                    agy/all:   .agents/agents/*.md from .agents/src/agents,
@@ -59,6 +60,10 @@ Usage:
   --uninstall    Remove what the scaffold installed. Files you changed are kept and listed;
                  project memory is never removed. Asks for confirmation unless --yes.
   --list-stacks  Print the available stack presets, one per line.
+  --list-extensions
+                 Show recommended extensions, upstream sources and documented paths.
+                 Omit --harness (or use all) to show all targets. Default language: ko.
+  --purpose      Filter --list-extensions: ui, workflow, requirements, migration, coordination.
   --version      Print the scaffold version.
 
 Re-running a normal install over an existing project keeps your files where it can: an AGENTS.md
@@ -102,6 +107,8 @@ UNINSTALL=0
 DRY_RUN=0
 FORCE=0
 LIST_STACKS=0
+LIST_EXTENSIONS=0
+EXTENSION_PURPOSE=""
 HARNESS="claude"
 HARNESS_SET=0
 WITH_PERSONAL=0
@@ -132,6 +139,8 @@ while [ $# -gt 0 ]; do
     --dry-run) DRY_RUN=1; shift ;;
     --force) FORCE=1; shift ;;
     --list-stacks) LIST_STACKS=1; shift ;;
+    --list-extensions) LIST_EXTENSIONS=1; shift ;;
+    --purpose) need_value "$1" $#; EXTENSION_PURPOSE="$2"; shift 2 ;;
     --with-personal-skills) WITH_PERSONAL=1; shift ;;
     --with-yd-skills) WITH_YD=1; shift ;;
     --no-yd-skills) WITH_YD=0; shift ;;
@@ -147,7 +156,29 @@ if [ "$FORCE" -eq 1 ] && { [ "$UPDATE" -ne 1 ] || [ "$UNINSTALL" -eq 1 ]; }; the
   exit 1
 fi
 
-if [ ! -d "$TARGET" ]; then
+case "$HARNESS" in
+  claude|codex|agy|pi|opencode|all) ;;
+  *) echo "Unknown --harness '$HARNESS' (claude|codex|agy|pi|opencode|all)" >&2; exit 1 ;;
+esac
+
+if [ "$LIST_EXTENSIONS" -eq 1 ]; then
+  if [ "$UPDATE" -eq 1 ] || [ "$UNINSTALL" -eq 1 ] || [ "$LIST_STACKS" -eq 1 ]; then
+    echo "Error: --list-extensions must be used on its own." >&2
+    exit 1
+  fi
+  [ "$HARNESS_SET" -eq 1 ] || HARNESS="all"
+  case "$EXTENSION_PURPOSE" in
+    ""|ui|workflow|requirements|migration|coordination) ;;
+    *) echo "Unknown --purpose '$EXTENSION_PURPOSE' (ui|workflow|requirements|migration|coordination)" >&2; exit 1 ;;
+  esac
+  case "$LANG_OPT" in
+    ""|ko|en) ;;
+    *) echo "Unknown --lang '$LANG_OPT' (ko|en)" >&2; exit 1 ;;
+  esac
+elif [ -n "$EXTENSION_PURPOSE" ]; then
+  echo "Error: --purpose requires --list-extensions." >&2
+  exit 1
+elif [ ! -d "$TARGET" ]; then
   if [ "$UPDATE" -eq 1 ] || [ "$UNINSTALL" -eq 1 ] || [ "$DRY_RUN" -eq 1 ] || [ "$LIST_STACKS" -eq 1 ]; then
     echo "Error: target directory does not exist: $TARGET" >&2
     exit 1
@@ -156,13 +187,10 @@ if [ ! -d "$TARGET" ]; then
   mkdir -p "$TARGET"
   CREATED_TARGET=1
 fi
-TARGET="$(cd "$TARGET" && pwd)"
-[ -z "$NAME" ] && NAME="$(basename "$TARGET")"
-
-case "$HARNESS" in
-  claude|codex|agy|pi|all) ;;
-  *) echo "Unknown --harness '$HARNESS' (claude|codex|agy|pi|all)" >&2; exit 1 ;;
-esac
+if [ "$LIST_EXTENSIONS" -eq 0 ]; then
+  TARGET="$(cd "$TARGET" && pwd)"
+  [ -z "$NAME" ] && NAME="$(basename "$TARGET")"
+fi
 
 # --- 이슈 #10: SRC 결정. 로컬 clone 이면 BASH_SOURCE 기준, curl 파이프 등으로
 #     로컬 템플릿이 없으면 tarball 을 받아 임시 디렉터리를 SRC 로 쓴다.
@@ -217,6 +245,31 @@ if [ -n "$SRC_LOCAL" ] && [ -d "$SRC_LOCAL/.claude" ] && [ -d "$SRC_LOCAL/preset
   SRC="$SRC_LOCAL"
 else
   fetch_remote_src
+fi
+
+if [ "$LIST_EXTENSIONS" -eq 1 ]; then
+  catalog="$SRC/presets/extensions.tsv"
+  if [ ! -r "$catalog" ]; then
+    echo "Error: extension catalog not found: $catalog. Use a template that supports --list-extensions." >&2
+    exit 1
+  fi
+  awk -F '\t' -v harness="$HARNESS" -v purpose="$EXTENSION_PURPOSE" -v lang="${LANG_OPT:-ko}" '
+    NR == 1 { next }
+    harness != "all" && index("," $3 ",", "," harness ",") == 0 { next }
+    purpose != "" && index("," $2 ",", "," purpose ",") == 0 { next }
+    {
+      printf "%s [%s] %s\n", $1, $4, (lang == "en" ? $8 : $7)
+      printf "  %s: %s\n", (lang == "en" ? "Targets" : "대상"), $3
+      printf "  %s\n", (lang == "en" ? $10 : $9)
+      if ($6 != "-") printf "  %s\n", $6
+      printf "  %s: %s\n\n", (lang == "en" ? "Scope" : "설치 범위"), $5
+      found = 1
+    }
+    END {
+      if (!found) print (lang == "en" ? "No matching extensions." : "조건에 맞는 확장이 없습니다.")
+    }
+  ' "$catalog"
+  exit 0
 fi
 
 INPLACE=0
@@ -583,7 +636,7 @@ try:
         raise ValueError("state must be an object")
     if "schema_version" in data and data["schema_version"] != 1:
         raise ValueError("unsupported schema_version")
-    for key, choices in (("forge", ("github", "gitlab")), ("lang", ("ko", "en")), ("harness", ("claude", "codex", "agy", "pi", "all"))):
+    for key, choices in (("forge", ("github", "gitlab")), ("lang", ("ko", "en")), ("harness", ("claude", "codex", "agy", "pi", "opencode", "all"))):
         if data.get(key) not in choices:
             raise ValueError(f"invalid {key}")
     stacks = data.get("stacks", "")
@@ -1349,6 +1402,9 @@ case "$HARNESS" in
   pi)
     type harness_apply_pi >/dev/null 2>&1 && harness_apply_pi
     ;;
+  opencode)
+    # OpenCode reads the shared AGENTS.md and .agents/skills directly.
+    ;;
   all)
     type harness_apply_agy >/dev/null 2>&1 && harness_apply_agy
     type harness_apply_codex >/dev/null 2>&1 && harness_apply_codex
@@ -1356,7 +1412,7 @@ case "$HARNESS" in
     ;;
 esac
 # .claude/settings.json 은 옛 설치의 훅 마이그레이션과 Claude 호환에 사용한다.
-if [ "$HARNESS" = "codex" ] || [ "$HARNESS" = "agy" ] || [ "$HARNESS" = "pi" ]; then
+if [ "$HARNESS" != "claude" ] && [ "$HARNESS" != "all" ]; then
   echo "== harness=$HARNESS: removing Claude Code-only layers ==" >&2
   rm -rf "$TARGET/.claude/commands" "$TARGET/.claude/workflows"
 fi
