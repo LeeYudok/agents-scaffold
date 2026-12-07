@@ -43,17 +43,21 @@ exit 1
 ''')
         curl.chmod(0o755)
 
-    def install(self, checksum):
-        target = self.base / 'target'
-        target.mkdir()
+    def run_standalone(self, checksum, target, *args):
         env = dict(os.environ, PATH=str(self.tools) + os.pathsep + os.environ['PATH'],
                    REMOTE_PAYLOAD=str(self.archive), REMOTE_URL_LOG=str(self.base / 'url'),
                    REMOTE_PATH_LOG=str(self.base / 'download'), AGENTS_SCAFFOLD_REPO='https://example.invalid/project',
                    AGENTS_SCAFFOLD_REF='v1.0.0', AGENTS_SCAFFOLD_SHA256=checksum)
-        result = subprocess.run(['bash', str(self.script), str(target), '--lang', 'en', '--stack', 'python', '--yes'],
+        result = subprocess.run(['bash', str(self.script), str(target), *args],
                                 env=env, capture_output=True, text=True)
         downloaded = Path((self.base / 'download').read_text().strip())
         self.assertFalse(downloaded.parent.exists(), '원격 소스 임시 폴더가 남았다')
+        return result
+
+    def install(self, checksum):
+        target = self.base / 'target'
+        target.mkdir()
+        result = self.run_standalone(checksum, target, '--lang', 'en', '--stack', 'python', '--yes')
         return result, target
 
     def test_tag_ref_and_checksum_install_without_network(self):
@@ -70,3 +74,12 @@ exit 1
         self.assertIn('checksum mismatch', result.stderr)
         self.assertFalse((target / '.claude').exists())
         self.assertFalse((target / 'AGENTS.md').exists())
+
+    def test_extension_catalog_can_be_read_from_remote_archive_without_creating_target(self):
+        target = self.base / 'missing-target'
+        checksum = hashlib.sha256(self.archive.read_bytes()).hexdigest()
+        result = self.run_standalone(checksum, target, '--list-extensions', '--purpose', 'ui', '--lang', 'en')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('impeccable [skill/plugin]', result.stdout)
+        self.assertNotIn('ecc [skill/plugin]', result.stdout)
+        self.assertFalse(target.exists())

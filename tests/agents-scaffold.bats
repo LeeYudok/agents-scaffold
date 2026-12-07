@@ -2113,3 +2113,52 @@ PY_STATE
   [ ! -d "$BATS_TEST_TMPDIR/.claude/commands" ]
   [ ! -d "$BATS_TEST_TMPDIR/.claude/workflows" ]
 }
+
+@test "--harness opencode installs shared project files and keeps its selection on update" {
+  local target="$BATS_TEST_TMPDIR"
+  git -C "$target" init -q
+  run bash "$SCRIPT" "$target" --lang en --harness opencode --yes
+  [ "$status" -eq 0 ]
+  [ -f "$target/AGENTS.md" ]
+  [ -f "$target/.agents/skills/dok3-grill-me/SKILL.md" ]
+  [ -x "$target/.git/hooks/pre-commit" ]
+  [ ! -d "$target/.claude/commands" ]
+  [ ! -d "$target/.claude/workflows" ]
+
+  run bash "$SCRIPT" "$target" --update --yes
+  [ "$status" -eq 0 ]
+  grep -q '"harness": "opencode"' "$target/.claude/.scaffold.json"
+  [ ! -d "$target/.claude/commands" ]
+}
+
+@test "--list-extensions recommends six extensions without bootstrapping a project" {
+  local target="$BATS_TEST_TMPDIR/not-created"
+  run bash "$SCRIPT" "$target" --list-extensions
+  [ "$status" -eq 0 ]
+  [ ! -e "$target" ]
+  for extension in impeccable ecc superpowers ouroboros pae dok3orchestrator; do
+    [[ "$output" == *"$extension ["* ]]
+  done
+  [[ "$output" == *"https://github.com/LeeYudok/dok3orchestrator"* ]]
+
+  run bash "$SCRIPT" "$target" --list-extensions --purpose requirements --harness pi --lang en
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"superpowers ["* && "$output" == *"ouroboros ["* ]]
+  [[ "$output" != *"impeccable ["* && "$output" != *"pae ["* ]]
+  [[ "$output" == *"Targets:"* && "$output" == *"Scope:"* ]]
+  [ ! -e "$target" ]
+}
+
+@test "--list-extensions handles incompatible targets and rejects invalid filters" {
+  run bash "$SCRIPT" --list-extensions --purpose migration --harness agy --lang en
+  [ "$status" -eq 0 ]
+  [ "$output" = "No matching extensions." ]
+
+  run bash "$SCRIPT" --list-extensions --purpose nonexistent
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"Unknown --purpose"* ]]
+
+  run bash "$SCRIPT" "$BATS_TEST_TMPDIR/not-created" --purpose ui
+  [ "$status" -eq 1 ]
+  [ ! -e "$BATS_TEST_TMPDIR/not-created" ]
+}
