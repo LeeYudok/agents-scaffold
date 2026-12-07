@@ -64,7 +64,7 @@ just costs more. None of them fire automatically, even with all three installed;
 
 Use `--with-pae`, `--with-dok3orchestrator`, or `--with-ecc` for local installation or on-demand usage guidance. All are off by default. Add `--dry-run` to preview the routes for each harness. [Add-on manifests](../presets/addons/README.md)
 
-Select `--with-impeccable`, `--with-superpowers`, or `--with-ouroboros` to register the pinned plugin in Claude Code project settings. Trust the project and check `/plugin`. On Pi and OpenCode, `--with-ouroboros` also registers a project MCP server. Use subprocess mode on OpenCode 2.x and use Antigravity as an Ouroboros worker. Other combinations show upstream setup directions. The Ouroboros MCP server requires `uvx` and Python 3.12 or later. Superpowers and Ouroboros can both respond to design interview requests.
+Select `--with-impeccable`, `--with-superpowers`, or `--with-ouroboros` to register the pinned plugin in Claude Code project settings. Trust the project and check `/plugin`. On Pi and OpenCode, `--with-ouroboros` also registers a project MCP server. OpenCode 2.x uses Pi to run Ouroboros jobs and model requests. Antigravity serves as an Ouroboros worker. Other combinations show upstream setup directions. The Ouroboros MCP server requires `uvx` and Python 3.12 or later. Superpowers and Ouroboros can both respond to design interview requests.
 
 ## Harness (`--harness`)
 

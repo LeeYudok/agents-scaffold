@@ -315,7 +315,8 @@ def plan(directory, selected, harness, dry_run, target, *, preview=True):
 def ouroboros_mcp(harness, version):
     command = [
         "uvx", "--isolated", "--python", ">=3.12", "--from", f"ouroboros-ai[mcp]=={version}",
-        "ouroboros", "mcp", "serve", "--runtime", harness, "--llm-backend", harness,
+        # OpenCode V2 is a client here. Ouroboros's OpenCode worker still uses the removed --pure flag.
+        "ouroboros", "mcp", "serve", "--runtime", "pi", "--llm-backend", "pi",
     ]
     if harness == "pi":
         return {"command": command[0], "args": command[1:]}

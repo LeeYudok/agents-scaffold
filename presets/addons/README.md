@@ -27,18 +27,18 @@ Ouroboros를 Pi 또는 OpenCode에서 선택하면 `via: "project-mcp"`로 프�
 | --- | --- | --- | --- |
 | Impeccable | 원본의 `.pi/skills/impeccable`을 프로젝트에 복사하고 신뢰 설정 | 원본의 `.opencode/skills/impeccable`과 `.opencode/commands/impeccable.md`를 프로젝트에 복사 | 원본의 `.agent/skills/impeccable`을 작업공간에 복사 |
 | Superpowers | `pi install git:github.com/obra/superpowers@v7.0.2 -l --approve` | 프로젝트 설정의 `plugins` 배열에 `superpowers@git+https://github.com/obra/superpowers.git#v7.0.2` 추가 | 원본 v7.0.2의 `.antigravity-plugin`, `assets`, `skills`를 작업공간 `.agents/plugins/superpowers/`에 복사 |
-| Ouroboros | `--with-ouroboros`로 등록 후 프로젝트를 신뢰하고 `pi mcp list` | `--with-ouroboros`로 등록 후 OpenCode 세션의 MCP 목록에서 확인 | Ouroboros 실행기의 `antigravity` 워커로 사용 |
+| Ouroboros | `--with-ouroboros`로 등록 후 프로젝트를 신뢰하고 `pi mcp list` | `--with-ouroboros`로 등록 후 OpenCode 세션의 MCP 목록에서 확인. 실행용 Pi 필요 | Ouroboros 실행기의 `antigravity` 워커로 사용 |
 
 Impeccable의 수동 복사는 스킬과 OpenCode 명령을 제공한다. Superpowers는 원본 패키지가 제공하는 구성요소를 사용한다. Pi의 Ouroboros MCP 도구는 프로젝트 신뢰 후 바로 조회할 수 있고, `/ooo` 단축 명령은 원본 Pi 브리지가 제공한다. [Impeccable 배포](https://github.com/pbakaus/impeccable/blob/d4dcd9d717d126dd95eb2b16fa8cde0b78296b16/README.md) · [Superpowers 배포](https://github.com/obra/superpowers/tree/v7.0.2) · [Ouroboros Pi 안내](https://github.com/Q00/ouroboros/blob/v0.51.13/docs/getting-started.md) · [agy 워커 안내](https://github.com/Q00/ouroboros/blob/v0.51.13/docs/runtime-guides/antigravity.md)
 
-OpenCode 2.x에서는 Ouroboros 서브프로세스 모드를 사용한다. Ouroboros 0.51.13 브리지는 개별 TypeScript 파일과 V1 `server` 진입점을 등록하고, OpenCode 2.x는 디렉터리와 V2 `setup` 또는 `effect` 진입점을 요구한다. 이 프로젝트 등록은 MCP 도구를 제공하며, 작업은 OpenCode 서브프로세스에서 실행된다. 기존에 Ouroboros 브리지 모드를 설정했다면 사용자 범위에서 `ouroboros setup --runtime opencode --opencode-mode subprocess --non-interactive`로 전환한 뒤 OpenCode를 재시작한다. [Ouroboros OpenCode 모드](https://github.com/Q00/ouroboros/blob/v0.51.13/docs/runtime-guides/opencode.md) · [OpenCode 2.x 플러그인 설치](https://github.com/obra/superpowers/blob/v7.0.2/.opencode/INSTALL.md)
+OpenCode 2.x에서는 OpenCode가 MCP 클라이언트로 연결하고, 설치된 Pi가 Ouroboros 작업을 실행하고 모델을 호출한다. Pi를 실행 경로에 둔 뒤 사용할 모델 공급자를 Pi에서 설정한다. Ouroboros 0.51.13의 브리지는 개별 TypeScript 파일과 V1 `server`를 등록하지만, OpenCode 2.x는 디렉터리와 V2 `setup` 또는 `effect`를 요구한다. Ouroboros의 OpenCode 워커도 OpenCode 2.4.5에 없는 `--pure` 옵션을 넘긴다. [Ouroboros OpenCode 모드](https://github.com/Q00/ouroboros/blob/v0.51.13/docs/runtime-guides/opencode.md) · [OpenCode 2.x 플러그인 설치](https://github.com/obra/superpowers/blob/v7.0.2/.opencode/INSTALL.md)
 
 기존 OpenCode JSONC나 루트 `opencode.json`에 Ouroboros 등록이 있으면 해당 파일에서 설정을 관리한다. 프로젝트 MCP를 수동으로 등록할 때 OpenCode의 `mcp.ouroboros`에 다음 항목을 넣는다.
 
 ```json
 {
   "type": "local",
-  "command": ["uvx", "--isolated", "--python", ">=3.12", "--from", "ouroboros-ai[mcp]==0.51.13", "ouroboros", "mcp", "serve", "--runtime", "opencode", "--llm-backend", "opencode"],
+  "command": ["uvx", "--isolated", "--python", ">=3.12", "--from", "ouroboros-ai[mcp]==0.51.13", "ouroboros", "mcp", "serve", "--runtime", "pi", "--llm-backend", "pi"],
   "timeout": 300000
 }
 ```

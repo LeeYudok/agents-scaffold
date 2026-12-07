@@ -36,7 +36,7 @@
     "opencode": {
       "via": "project-mcp",
       "scope": "project",
-      "message": "Use the MCP tools with the OpenCode subprocess runtime. If Ouroboros was set up in bridge plugin mode, switch with ouroboros setup --runtime opencode --opencode-mode subprocess. The pinned bridge cannot load in OpenCode V2."
+      "message": "OpenCode uses this MCP server with Pi as the worker and model host. Install Pi and configure a model provider there. See presets/addons/README.md for the OpenCode V2 compatibility details."
     },
     "hermes": {
       "via": "guide",

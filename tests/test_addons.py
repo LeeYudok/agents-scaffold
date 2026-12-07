@@ -127,6 +127,7 @@ class AddonContracts(unittest.TestCase):
 
         addons.sync_mcp(self.target, self.receipt, state, first, False)
         self.assertEqual(addons.read_json(path)["mcp"]["ouroboros"], first["opencode"])
+        self.assertEqual(first["opencode"]["command"][-4:], ["--runtime", "pi", "--llm-backend", "pi"])
         pi = self.target / ".pi/mcp.json"
         self.assertIn("ouroboros-ai[mcp]==0.51.13", addons.read_json(pi)["mcpServers"]["ouroboros"]["args"])
         second = {h: addons.ouroboros_mcp(h, "0.52.0") for h in first}
