@@ -19,7 +19,7 @@ EN = ROOT / "presets" / "lang" / "en" / "base" / ".claude" / "skills"
 PERSONAL = skill_dirs(ROOT, "personal")
 # 템플릿, 그리고 code-reviewer·security-audit·sdlc-* 에이전트가 있어야 도는 스킬
 SCAFFOLD_ONLY = {"example-skill", "dok3-review", "dok3-security-precheck"}
-INTERNAL = re.compile(r"^metadata:\n  internal: true$", re.M)
+INTERNAL = re.compile(r"^metadata:\n(?:  [^\n]*\n)*?  internal: true$", re.M)
 
 
 def frontmatter(path: Path) -> str:

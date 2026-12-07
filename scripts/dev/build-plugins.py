@@ -2,8 +2,8 @@
 """플러그인 사본(plugins/<묶음>/skills/)을 skills.yaml 그룹에서 만들고 드리프트를 검사한다.
 
 스킬 원본은 LeeYudok/skills 의 skills/<이름>/ 이고 이 리포의 skills/ 는 그 동기화 사본이다(#183).
-그룹은 skills.yaml 에 있다(skills#272). 이 스크립트는 아래 두 플러그인의 skills/만 생성한다.
-매니페스트와 review 플러그인은 agents-scaffold에서 관리한다.
+그룹은 skills.yaml 에 있다(skills#272). 아래 두 플러그인의 skills/와 세 패키지의 OpenCode 진입점을 생성한다.
+매니페스트와 review 스킬은 agents-scaffold에서 관리한다.
 
   skills  ← common 그룹
   toolbox ← personal 그룹
@@ -23,6 +23,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PLUGINS = {"skills": "common", "toolbox": "personal"}
+OPENCODE_ENTRY = Path(__file__).with_name("opencode-plugin-entry.js")
+ALL_PLUGINS = ("skills", "review", "toolbox")
 FORBIDDEN_DUPES = (
     ROOT / ".claude" / "skills",
     ROOT / "presets" / "skills" / "personal" / ".claude" / "skills",
@@ -53,6 +55,10 @@ def build(dest_root: Path, groups: dict[str, list[str]]) -> None:
         out.mkdir(parents=True)
         for name in groups.get(group, []):
             shutil.copytree(ROOT / "skills" / name, out / name, ignore=IGNORE, symlinks=False)
+    for plugin in ALL_PLUGINS:
+        package = dest_root / plugin
+        package.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(OPENCODE_ENTRY, package / "index.js")
 
 
 def diff_tree(a: Path, b: Path) -> list[str]:
@@ -86,6 +92,10 @@ def check(groups: dict[str, list[str]]) -> list[str]:
             d = diff_tree(want, have)
             if d:
                 errors.append(f"[DRIFT] {have.relative_to(ROOT)} 가 원본과 다르다 ({len(d)}건) — build-plugins.py 를 돌린다")
+        for plugin in ALL_PLUGINS:
+            have = ROOT / "plugins" / plugin / "index.js"
+            if not have.is_file() or not filecmp.cmp(Path(tmp) / plugin / "index.js", have, shallow=False):
+                errors.append(f"[DRIFT] {have.relative_to(ROOT)} — build-plugins.py 를 돌린다")
     return errors
 
 

@@ -4,7 +4,6 @@ description: 한국어 학위논문을 작성·교정·분석하고 연구질문
 compatibility: 내용 대조 도구는 Go가 필요하다. HWPX 변환과 쪽 수 확인에는 macOS의 한컴오피스 한글을 사용한다.
 metadata:
   version: "1.6.0"
-metadata:
   internal: true
 ---
 
