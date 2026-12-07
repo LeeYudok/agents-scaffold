@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "github-review": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/readonly",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_MCP_TOKEN}",
+        "X-MCP-Toolsets": "pull_requests,issues,actions"
+      }
+    }
+  }
+}

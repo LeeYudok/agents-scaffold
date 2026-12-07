@@ -40,6 +40,8 @@ Claude Code(v2.1.277+)·Codex·Antigravity(agy) 모두 이 파일을 네이티�
 
 `Sync skills` 워크플로는 `scripts/sync-skills.sh --stage`로 스킬 파일과 `skills.yaml`을 함께 스테이징한다. PR을 열기 전에 스킬 폴더와 설치 목록이 일치하는지 검증한다.
 
+GitHub 마켓플레이스와 `review` 플러그인은 이 저장소에서 관리한다. 동기화할 때는 `skills`와 `toolbox`의 배포용 스킬 사본만 원본에서 다시 만든다.
+
 ## .claude/ 인프라
 
 개요는 [.claude/README.md](.claude/README.md), 각 하위 디렉터리 README 에 작성 골격과

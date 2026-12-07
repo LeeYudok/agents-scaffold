@@ -2,11 +2,11 @@
 """플러그인 사본(plugins/<묶음>/skills/)을 skills.yaml 그룹에서 만들고 드리프트를 검사한다.
 
 스킬 원본은 LeeYudok/skills 의 skills/<이름>/ 이고 이 리포의 skills/ 는 그 동기화 사본이다(#183).
-그룹은 skills.yaml 에 있다(skills#272). 플러그인 매니페스트(plugins/<묶음>/.claude-plugin 등)도
-동기화되고, 플러그인 안의 skills/ 만 이 스크립트가 만든다 — 플러그인 안에는 심링크를 두지 않는다.
+그룹은 skills.yaml 에 있다(skills#272). 이 스크립트는 아래 두 플러그인의 skills/만 생성한다.
+매니페스트와 review 플러그인은 agents-scaffold에서 관리한다.
 
-  yd-skills          ← common 그룹
-  yd-skills-personal ← personal 그룹
+  skills  ← common 그룹
+  toolbox ← personal 그룹
 
 사용:
   python3 scripts/dev/build-plugins.py --check   # 차이가 있으면 1
@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PLUGINS = {"yd-skills": "common", "yd-skills-personal": "personal"}
+PLUGINS = {"skills": "common", "toolbox": "personal"}
 FORBIDDEN_DUPES = (
     ROOT / ".claude" / "skills",
     ROOT / "presets" / "skills" / "personal" / ".claude" / "skills",

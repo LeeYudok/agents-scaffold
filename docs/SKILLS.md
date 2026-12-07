@@ -33,22 +33,27 @@
 `.claude/skills -> ../.agents/skills` 로 같은 파일을 읽는다. 링크를 만들 수 없는 환경의 사본 모드는
 [OPTIONS.md](OPTIONS.md#하네스---harness) 를 본다.
 
-## 플러그인으로 전역 설치
+## GitHub 마켓플레이스에서 설치
 
-Claude Code 와 Codex 가 같은 `.claude-plugin/marketplace.json` 을 읽는다.
+Claude Code와 Codex에서 같은 GitHub 마켓플레이스를 추가한다. 필요한 플러그인을 개별 설치한다.
+
+| 설치 ID | 구성 |
+|---|---|
+| `skills@agents-scaffold` | 범용 개발·DB·기획·문서·보안 스킬 20개 |
+| `review@agents-scaffold` | PR 리뷰·CI 실패 분석 스킬과 읽기 전용 GitHub MCP |
+| `toolbox@agents-scaffold` | 메인테이너 작업 환경용 스킬 12개 |
 
 ```bash
-claude plugin marketplace add LeeYudok/agents-scaffold && claude plugin install yd-skills@agents-scaffold
-codex plugin marketplace add LeeYudok/agents-scaffold && codex plugin add yd-skills@agents-scaffold
+claude plugin marketplace add LeeYudok/agents-scaffold
+claude plugin install skills@agents-scaffold
+
+codex plugin marketplace add LeeYudok/agents-scaffold
+codex plugin add skills@agents-scaffold
 ```
 
-- `yd-skills` 에는 `dok3-*` 15개와 `dok3-handoff`·`dok3-docs-sync`·`dok3-memory-factcheck`·`dok3-skill-evolve` 가, `yd-skills-personal`
-  에는 옵트인 12개가 들어 있다. 둘 다 한국어다.
-- Claude Code 에서는 플러그인 스킬 이름 앞에 플러그인 이름이 붙는다(`yd-skills:dok3-pg`).
-- 플러그인은 스킬만 싣는다. Claude Code 플러그인은 rules 를, Codex 플러그인은 서브에이전트를 싣지 못하므로
-  프로젝트 규칙·훅·서브에이전트는 설치 스크립트가 맡는다.
-- 각 플러그인에는 Antigravity 용 매니페스트(`.antigravity-plugin/plugin.json`)도 있다. agy 문서를 보고 만들었다.
-  agy 1.5.0 의 `agy plugin validate` 는 통과하고, 설치는 아직 실측하지 않았다.
+Claude Code에서 범용 스킬 호출명은 `/skills:dok3-pg`처럼 바뀐다. 마켓플레이스를 갱신하면 `yd-skills → skills`, `yd-skills-personal → toolbox` 이름 이전 매핑을 받는다. 예전 이름이 설치 목록에 남아 있으면 새 이름으로 설치한 뒤 기존 플러그인을 끈다. 이름 이전을 지원하지 않는 클라이언트에서도 이 방법을 쓴다. [Claude Code 이름 이전](https://code.claude.com/docs/en/plugins/host-marketplace#rename-or-remove-a-plugin)
+
+리뷰 플러그인은 GitHub 읽기 권한이 있는 `GITHUB_MCP_TOKEN`으로 연결한다. `AGENTS.md`, 스택 규칙, Git 커밋 검사는 스캐폴드 설치기가 배치한다. [리뷰 설치 안내](../plugins/review/README.md)
 
 ## `skills` CLI 로 설치
 

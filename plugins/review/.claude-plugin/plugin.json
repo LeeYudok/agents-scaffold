@@ -1,0 +1,10 @@
+{
+  "name": "review",
+  "displayName": "코드 리뷰 · CI 분석",
+  "description": "GitHub PR 변경, 연결 이슈, CI 실패를 읽고 근거가 있는 리뷰 초안을 작성한다.",
+  "author": {
+    "name": "LeeYudok"
+  },
+  "homepage": "https://github.com/LeeYudok/agents-scaffold",
+  "license": "MIT"
+}
