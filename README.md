@@ -42,7 +42,7 @@ curl -fsSL https://raw.githubusercontent.com/leeyudok/agents-scaffold/main/bin/a
 git clone https://github.com/leeyudok/agents-scaffold.git
 agents-scaffold/bin/agents-scaffold.sh /path/to/repo --lang en --forge github --stack nextjs,bun --name my-app
 
-# Select a harness: --harness claude | codex | agy | pi | opencode | all
+# Select a harness: --harness claude | codex | agy | pi | opencode | hermes | all
 agents-scaffold/bin/agents-scaffold.sh /path/to/repo --lang en --harness all --stack python --yes
 
 # look before you leap: list the stacks, preview the files, print the version
@@ -106,7 +106,7 @@ agents-scaffold/bin/agents-scaffold.sh --uninstall . --dry-run # preview removal
 | **Air-gapped and Windows ready** | An offline bundle installs with no network; Windows runs through Git Bash with a `.cmd` launcher ([docs/OFFLINE_INSTALL.en.md](docs/OFFLINE_INSTALL.en.md)). |
 | **Reversible** | `--dry-run` shows what would be written, `--update` never overwrites your edits, `--uninstall` takes the untouched files back out. |
 | **Self-improving** | `dok3-skill-evolve` / `agent-evolve` turn real mistakes into "Learned warnings" in the skill or agent that made them. |
-| **Tested** | 174 bats regression tests for the installer, per-skill contract tests, a link checker for the docs, all in CI. |
+| **Tested** | 176 bats regression tests for the installer, per-skill contract tests, a link checker for the docs, all in CI. |
 
 ## What happens the moment it's installed
 

@@ -44,3 +44,4 @@ dist/
 /.codex/agents/
 /.agents/agents/
 /.agents/rules/
+/.opencode/agents/

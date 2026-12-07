@@ -62,7 +62,8 @@
 | `codex` | Codex | 安装 `AGENTS.md`、skills 与共享 rules/hooks/memory，生成 `.codex/agents` TOML（#64）与 `.codex/hooks.json`（#65），并移除 Claude 专用层（commands、workflows） |
 | `agy` | Antigravity | 在 `codex` 的共享布局之外，从 `.claude/` 生成 `.agents/rules`（`trigger: glob`，#63）、`.agents/agents`（#64）与 `.agents/hooks.json`（#65） |
 | `pi` | Pi | 安装共用说明、技能和 Git pre-commit 钩子 |
-| `opencode` | OpenCode | 安装共用说明、技能和 Git pre-commit 钩子 |
+| `opencode` | OpenCode | 安装共用说明、技能、Git pre-commit 钩子和 `.opencode/agents/` |
+| `hermes` | Hermes Agent | 安装共用说明、技能和 Git pre-commit 钩子。运行 `hermes skills trust` 后加载项目技能 |
 | `all` | 混合团队 | `claude` 的全部内容 + 所有适配器（agy 规则、Codex 与 agy 子代理和钩子）。skills 布局与 harness 无关（#61） |
 
 **skills 只有一个源（#61）。** 无论使用哪个 harness，skills 只存放在 `.agents/skills/`（Codex、agy 的原生路径）一处，Claude Code 通过符号链接 `.claude/skills -> ../.agents/skills` 读取同一份文件（claude 2.1.318 实测 — 只有 `.agents/skills` 而没有链接时，Claude Code 找不到任何 skill）。两份副本不会再分叉，日后加入其他 harness 也无需重新安装。
@@ -72,7 +73,7 @@
 - 安装前已存在的真实目录 `.claude/skills` 会被移入 `.agents/skills` 并改为链接。若同一路径的内容与 `.agents/skills` 不同，则以 `.agents/skills` 为源，旧目录保留为 `.claude/skills.pre-ssot-<时间戳>/`。
 - rules 与子代理不做链接：`.codex/rules` 是命令执行策略，agy 的 `.agents/rules` 不理解 Claude 的 `paths:` 条件加载，Claude 的 `.md` 与 Codex 的 `.toml` 子代理格式也不同。它们改为在安装与 `--update` 时按各 harness 的格式生成（#63、#64）。
 
-五种 harness 都直接读取根目录的 `AGENTS.md`。OpenCode 也会发现 `.agents/skills/` 中的技能。详见 OpenCode 的[说明文件](https://opencode.ai/docs/instructions/)和[技能](https://opencode.ai/docs/skills/)文档。
+六种 harness 都直接读取根目录的 `AGENTS.md`。OpenCode 也会发现 `.agents/skills/` 中的技能。详见 OpenCode 的[说明文件](https://opencode.ai/docs/instructions/)和[技能](https://opencode.ai/docs/skills/)文档。
 
 **保障分为两级（#21）** — 不是"支持/不支持"的二分法。
 
@@ -195,7 +196,7 @@ agents-scaffold/bin/agents-scaffold.sh /path/to/new-repo --forge github --stack 
 | `--lang <lang>` | `ko`（默认）或 `en` |
 | `--stack <list>` | 逗号分隔的技术栈预设列表。省略时进入交互式提问。未知名称会报错 |
 | `--name <name>` | `{{PROJECT_NAME}}` 的替换值。默认 = 目标目录名 |
-| `--harness <harness>` | `claude`（默认）、`codex`、`agy`、`pi`、`opencode` 或 `all` — 见 [Harness](#harness--harness) |
+| `--harness <harness>` | `claude`（默认）、`codex`、`agy`、`pi`、`opencode`、`hermes` 或 `all` — 见 [Harness](#harness--harness) |
 | `--with-yd-skills` / `--no-yd-skills` | 安装或略去 15 个韩文 `dok3-*` 技能。默认：`ko` 安装包含，`en` 安装不包含 |
 | `--with-personal-skills` | 额外安装绑定维护者环境的 12 个技能和 4 个代理 |
 | `--yes` | 跳过交互式提问（非交互模式） |

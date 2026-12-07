@@ -64,7 +64,8 @@
 | `codex` | Codex | `AGENTS.md`·스킬과 공통 rules/hooks/memory 설치, `.agents/src/agents` 를 `.codex/agents`(TOML, #64)로, 훅을 `.codex/hooks.json`(#65)으로 생성, Claude 전용 계층(commands·workflows) 제거 |
 | `agy` | Antigravity | `codex` 와 같은 공통 레이아웃에 더해 `.agents/src/rules` 를 `.agents/rules`(`trigger: glob`, #63)로, `.agents/src/agents` 를 `.agents/agents`(#64)로, 훅을 `.agents/hooks.json`(#65)으로 생성한다 |
 | `pi` | Pi | 공통 지침·스킬·Git 커밋 검사 훅 설치 |
-| `opencode` | OpenCode | 공통 지침·스킬·Git 커밋 검사 훅 설치 |
+| `opencode` | OpenCode | 공통 지침·스킬·Git 커밋 검사 훅과 `.opencode/agents/` 설치 |
+| `hermes` | Hermes Agent | 공통 지침·스킬·Git 커밋 검사 훅 설치. 프로젝트 스킬은 `hermes skills trust` 후 로드 |
 | `all` | 혼용 팀 | `claude` 전체 + 모든 어댑터(agy 룰, Codex·agy 서브에이전트·훅). 스킬 레이아웃은 하네스와 무관하다(#61) |
 
 **스킬 원본은 한 곳이다 (#61).** 스킬은 하네스와 무관하게 `.agents/skills/`(Codex·agy 네이티브
@@ -86,7 +87,7 @@
   Claude `paths:` 조건부 로딩을 모르고, Claude `.md` 와 Codex `.toml` 서브에이전트는 포맷이 다르다.
   대신 설치·`--update` 때 하네스 형식으로 생성한다(#63, #64).
 
-다섯 하네스 모두 루트의 `AGENTS.md`를 직접 읽는다. OpenCode는 `.agents/skills/`에서도 스킬을 찾는다.
+여섯 하네스 모두 루트의 `AGENTS.md`를 직접 읽는다. OpenCode는 `.agents/skills/`에서도 스킬을 찾는다.
 OpenCode의 [지침](https://opencode.ai/docs/instructions/)과 [스킬](https://opencode.ai/docs/skills/) 문서를 참고한다.
 
 **보장 수준은 2단이다 (#21)** — "지원한다/안 한다" 이분법이 아니다.
@@ -246,7 +247,7 @@ agents-scaffold/bin/agents-scaffold.sh /path/to/new-repo --forge github --stack 
 | `--lang <lang>` | `ko`(기본) 또는 `en` |
 | `--stack <목록>` | 쉼표구분 스택 프리셋. 미지정 시 대화형 프롬프트. 모르는 이름은 오류 |
 | `--name <name>` | `{{PROJECT_NAME}}` 치환값. 기본 = 대상 디렉터리명 |
-| `--harness <harness>` | `claude`(기본)·`codex`·`agy`·`pi`·`opencode`·`all` — [하네스](#하네스---harness) 참조 |
+| `--harness <harness>` | `claude`(기본)·`codex`·`agy`·`pi`·`opencode`·`hermes`·`all` — [하네스](#하네스---harness) 참조 |
 | `--with-yd-skills` / `--no-yd-skills` | 한국어 `dok3-*` 스킬 15개를 넣거나 뺀다. 기본값은 `ko` 설치에 포함, `en` 설치에 제외 |
 | `--with-personal-skills` | 메인테이너 환경 전용 스킬 12개·에이전트 4개도 설치 |
 | `--yes` | 대화형 프롬프트 생략(비대화 모드) |

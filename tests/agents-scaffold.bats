@@ -2190,14 +2190,38 @@ PY_STATE
   [ "$status" -eq 0 ]
   [ -f "$target/AGENTS.md" ]
   [ -f "$target/.agents/skills/dok3-grill-me/SKILL.md" ]
+  grep -qx 'mode: subagent' "$target/.opencode/agents/code-reviewer.md"
+  [ ! -e "$target/.opencode/skills" ]
   [ -x "$target/.git/hooks/pre-commit" ]
   [ ! -d "$target/.claude/commands" ]
   [ ! -d "$target/.claude/workflows" ]
 
+  rm "$target/.opencode/agents/code-reviewer.md"
   run bash "$SCRIPT" "$target" --update --yes
   [ "$status" -eq 0 ]
   grep -q '"harness": "opencode"' "$target/.claude/.scaffold.json"
+  grep -qx 'mode: subagent' "$target/.opencode/agents/code-reviewer.md"
   [ ! -d "$target/.claude/commands" ]
+
+  run bash "$SCRIPT" "$target" --uninstall --yes
+  [ "$status" -eq 0 ]
+  [ ! -e "$target/.opencode/agents/code-reviewer.md" ]
+}
+
+@test "--harness hermes installs shared skills and retains the selection on update (#201)" {
+  local target="$BATS_TEST_TMPDIR"
+  git -C "$target" init -q
+  run bash "$SCRIPT" "$target" --lang en --harness hermes --yes
+  [ "$status" -eq 0 ]
+  [ -f "$target/AGENTS.md" ]
+  [ -f "$target/.agents/skills/dok3-grill-me/SKILL.md" ]
+  [ -x "$target/.git/hooks/pre-commit" ]
+  [ ! -e "$target/.hermes" ]
+  [ ! -e "$target/.claude/commands" ]
+  run bash "$SCRIPT" "$target" --update --yes
+  [ "$status" -eq 0 ]
+  grep -q '"harness": "hermes"' "$target/.claude/.scaffold.json"
+  [ ! -e "$target/.claude/commands" ]
 }
 
 @test "--list-extensions recommends six extensions without bootstrapping a project" {
