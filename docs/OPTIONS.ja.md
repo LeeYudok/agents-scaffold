@@ -125,24 +125,25 @@ Codex 側の制約がもう 2 点、設計に効いてきます。
 
 | インストール | スキル | サブエージェント |
 |---|---|---|
-| `--lang ko`(デフォルト) | 25 — ワークフロー 10 + `dok3-*` 15 | 20 — 7 + `dok3-*` 13 |
-| `--lang en` | 10 — ワークフロースキル | 7 |
-| `--with-personal-skills` を追加 | +12 | +4 |
+| `--lang ko`(デフォルト) | 27 — ワークフロー 9 + `dok3-*` 18 | 20 — 7 + `dok3-*` 13 |
+| `--lang en` | 9 — ワークフロースキル | 7 |
+| `--with-personal-skills` を追加 | +13 | +4 |
 
-ワークフロースキル 10 個は `review`・`status`・`search-first`・`dok3-security-precheck`・`dok3-docs-sync`・`dok3-handoff`・
-`dok3-memory-factcheck`・`dok3-skill-evolve`・`dok3-grill-me` と、テンプレートの `example-skill` です。`dok3-*` 15 個は
+ワークフロースキル 9 個は `review`・`status`・`dok3-security-precheck`・`dok3-docs-sync`・`dok3-handoff`・
+`dok3-memory-factcheck`・`dok3-skill-evolve`・`dok3-grill-me` と、テンプレートの `example-skill` です。`dok3-*` 18 個は
 [LeeYudok/doksam-skills](https://github.com/LeeYudok/doksam-skills) から移した 13 個(DB・Go・React・TypeScript・ビルド・
-画面設計・韓国語ライティングなど)と、依存関係の CVE 点検 `dok3-cve-check`(#79)、図解中心の決裁文書 `dok3-visual-brief`(#153)です。付属するエージェント 13 個
+画面設計・韓国語ライティングなど)と、`dok3-cve-check`（依存関係の CVE 点検）、`dok3-visual-brief`（図解中心の文書）、`dok3-pentest-report-kr`（セキュリティ報告書）、
+`dok3-privacy-gate`（個人情報の点検）、`dok3-system-architecture-diagram`（システム構成図）です。付属するエージェント 13 個
 (`.claude/agents/dok3-*.md`)も一緒にインストールされます(#78)。
 
 | オプション | 効果 |
 |---|---|
-| `--with-yd-skills` | `dok3-*` 15 個とそのエージェントをインストールする。`--lang ko` のデフォルト |
+| `--with-yd-skills` | `dok3-*` 18 個とそのエージェントをインストールする。`--lang ko` のデフォルト |
 | `--no-yd-skills` | 入れない。`--lang en` のデフォルト。`dok3-*` スキルは韓国語で書かれており、英語オーバーレイがないため(#105) |
 | `--with-personal-skills` | オプトインバンドル `presets/skills/personal/` もスタックプリセットの後にマージする |
 
-オプトインバンドルはスキル 12 個(`dok3-hugo-tech-blog`・`dok3-agents-mem`・`dok3-claude-auth-sync`・`dok3-git-sync`・`dok3-git-ship`・
-`dok3-doksam-ui`・`dok3-finguard`・`dok3-sdlc-orchestrator`・`dok3-orchestrator`・`dok3-script-editor`・`dok3-session-recording`・`dok3-naver-blog`)と
+オプトインバンドルはスキル 13 個(`dok3-hugo-tech-blog`・`dok3-agents-mem`・`dok3-claude-auth-sync`・`dok3-git-sync`・`dok3-git-ship`・
+`dok3-doksam-ui`・`dok3-finguard`・`dok3-sdlc-orchestrator`・`dok3-orchestrator`・`dok3-script-editor`・`dok3-session-recording`・`dok3-naver-blog`・`dok3-thesis`)と
 エージェント 4 個です。特定の GitLab・ホスト・ui.doksam.com・FinGuard・Hugo ブログを前提とするため、他の環境向けではありません。
 
 ```bash
@@ -205,8 +206,8 @@ agents-scaffold/bin/agents-scaffold.sh /path/to/new-repo --forge github --stack 
 | `--stack <list>` | カンマ区切りのスタックプリセット。省略時は対話的にプロンプト。未知の名前はエラー |
 | `--name <name>` | `{{PROJECT_NAME}}` の置換値。デフォルトは対象ディレクトリ名 |
 | `--harness <harness>` | `claude`(デフォルト)、`codex`、`agy`、`pi`、`opencode`、`hermes`、`all` — [ハーネス](#ハーネス---harness)を参照 |
-| `--with-yd-skills` / `--no-yd-skills` | 韓国語の `dok3-*` スキル 15 個を入れる/入れない。デフォルトは `ko` で入れ、`en` で入れない |
-| `--with-personal-skills` | メンテナー環境専用のスキル 12 個とエージェント 4 個もインストール |
+| `--with-yd-skills` / `--no-yd-skills` | 韓国語の `dok3-*` スキル 18 個を入れる/入れない。デフォルトは `ko` で入れ、`en` で入れない |
+| `--with-personal-skills` | メンテナー環境専用のスキル 13 個とエージェント 4 個もインストール |
 | `--yes` | 対話プロンプトをスキップ(非対話モード) |
 | `--dry-run` | 何も変更しない。インストール、`--update`、`--uninstall` が行う内容を表示する(後述) |
 | `--update` | ブートストラップ済みプロジェクトを更新(後述) |

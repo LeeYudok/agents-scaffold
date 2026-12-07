@@ -39,8 +39,44 @@
     {
       "id": "OWNER-NE-REVIEWER",
       "kind": "실패",
-      "rule": "담당(owner)과 리뷰어(reviewer)는 서로 달라야 한다.",
+      "rule": "리뷰어 ID는 서로 달라야 하고 `owner`를 포함할 수 없다.",
       "test": "test_check_task_dag.py::test_owner_and_reviewer_must_differ"
+    },
+    {
+      "id": "OWNER-NE-REVIEWER-ARRAY",
+      "kind": "실패",
+      "rule": "리뷰어 ID는 서로 달라야 하고 `owner`를 포함할 수 없다.",
+      "test": "test_check_task_dag.py::test_reviewer_array_excludes_owner"
+    },
+    {
+      "id": "REVIEWER-IDS-UNIQUE",
+      "kind": "실패",
+      "rule": "리뷰어 ID는 서로 달라야 하고 `owner`를 포함할 수 없다.",
+      "test": "test_check_task_dag.py::test_reviewer_array_rejects_duplicates"
+    },
+    {
+      "id": "REVIEWER-ARRAY-NONEMPTY",
+      "kind": "경계",
+      "rule": "`reviewer`는 에이전트 ID 문자열 하나 또는 비어 있지 않은 ID 문자열 배열이다.",
+      "test": "test_check_task_dag.py::test_reviewer_array_rejects_empty"
+    },
+    {
+      "id": "REVIEWER-SINGLE-ID",
+      "kind": "정상",
+      "rule": "`reviewer`는 에이전트 ID 문자열 하나 또는 비어 있지 않은 ID 문자열 배열이다.",
+      "test": "test_check_task_dag.py::test_single_reviewer_is_compatible"
+    },
+    {
+      "id": "CROSS-REVIEW-TWO-REVIEWERS",
+      "kind": "정상",
+      "rule": "`kind`가 `review`이면 서로 다른 리뷰어가 2명 이상 필요하다.",
+      "test": "test_check_task_dag.py::test_review_with_two_reviewers_passes"
+    },
+    {
+      "id": "CROSS-REVIEW-REJECTS-ONE-REVIEWER",
+      "kind": "실패",
+      "rule": "`kind`가 `review`이면 서로 다른 리뷰어가 2명 이상 필요하다.",
+      "test": "test_check_task_dag.py::test_review_requires_at_least_two_reviewers"
     },
     {
       "id": "STATE-ENUM",

@@ -7,24 +7,24 @@
 
 | 설치 | 스킬 | 서브에이전트 | 내용 |
 |---|---|---|---|
-| `--lang ko` (기본) | 26 | 20 | 워크플로 스킬(한국어)과 `dok3-*` 전문 스킬 16개, 그 에이전트 13개 |
-| `--lang en` | 10 | 7 | 워크플로 스킬(영어) |
-| 어느 쪽이든 `--with-personal-skills` | +12 | +4 | 메인테이너 환경 전용 스킬 |
+| `--lang ko` (기본) | 27 | 20 | 워크플로 스킬(한국어)과 `dok3-*` 전문 스킬 18개, 그 에이전트 13개 |
+| `--lang en` | 9 | 7 | 워크플로 스킬(영어) |
+| 어느 쪽이든 `--with-personal-skills` | +13 | +4 | 메인테이너 환경 전용 스킬 |
 
-**워크플로 스킬 10개**: `review`, `status`, `search-first`, `dok3-security-precheck`, `dok3-docs-sync`, `dok3-handoff`,
+**워크플로 스킬 9개**: `review`, `status`, `dok3-security-precheck`, `dok3-docs-sync`, `dok3-handoff`,
 `dok3-memory-factcheck`, `dok3-skill-evolve`, `dok3-grill-me`, 그리고 `example-skill`. `example-skill` 은 스킬을 새로 만들 때
 복제하는 템플릿이다.
 
-**`dok3-*` 전문 스킬 16개**: `dok3-pg`, `dok3-oracle`, `dok3-sqlite`, `dok3-db`,
+**`dok3-*` 전문 스킬 18개**: `dok3-pg`, `dok3-oracle`, `dok3-sqlite`, `dok3-db`,
 `dok3-go`, `dok3-react`, `dok3-typescript`, `dok3-frontend-build`, `dok3-cve-check`, `dok3-mobile-web-planner`,
-`dok3-nextjs`, `dok3-blueprint`, `dok3-agents-yaml`, `dok3-writer-kr`, `dok3-visual-brief`, `dok3-pentest-report-kr`. 한국어로 쓰여 있고 영어 오버레이가 없다.
+`dok3-nextjs`, `dok3-blueprint`, `dok3-agents-yaml`, `dok3-writer-kr`, `dok3-visual-brief`, `dok3-pentest-report-kr`, `dok3-privacy-gate`, `dok3-system-architecture-diagram`. 한국어로 쓰여 있고 영어 오버레이가 없다.
 그래서 `--lang en` 설치에는 넣지 않는다.
 
 | 옵션 | 효과 |
 |---|---|
-| `--with-yd-skills` | 영어 설치에 `dok3-*` 15개와 그 에이전트를 넣는다 |
+| `--with-yd-skills` | 영어 설치에 `dok3-*` 18개와 그 에이전트를 넣는다 |
 | `--no-yd-skills` | 한국어 설치에서 뺀다 |
-| `--with-personal-skills` | 옵트인 12개도 설치한다. 특정 GitLab·호스트·ui.doksam.com·FinGuard·Hugo 블로그를 전제하므로 다른 환경에서는 쓰기 어렵다 |
+| `--with-personal-skills` | 옵트인 13개도 설치한다. 특정 GitLab·호스트·ui.doksam.com·FinGuard·Hugo 블로그를 전제하므로 다른 환경에서는 쓰기 어렵다 |
 
 선택은 `.claude/.scaffold.json` 에 기록되고, `--update` 는 같은 묶음을 유지한다. 스킬별 표와 작성 규약은
 [.claude/skills/README.md](../.claude/skills/README.md) 에 있다.
@@ -39,9 +39,9 @@ Claude Code와 Codex에서 같은 GitHub 마켓플레이스를 추가한다. 필
 
 | 설치 ID | 구성 |
 |---|---|
-| `skills@agents-scaffold` | 범용 개발·DB·기획·문서·보안 스킬 20개 |
+| `skills@agents-scaffold` | 범용 개발·DB·기획·문서·보안 스킬 22개 |
 | `review@agents-scaffold` | PR 리뷰·CI 실패 분석 스킬과 읽기 전용 GitHub MCP |
-| `toolbox@agents-scaffold` | 메인테이너 작업 환경용 스킬 12개 |
+| `toolbox@agents-scaffold` | 메인테이너 작업 환경용 스킬 13개 |
 
 ```bash
 claude plugin marketplace add LeeYudok/agents-scaffold
@@ -61,12 +61,12 @@ Claude Code에서 범용 스킬 호출명은 `/skills:dok3-pg`처럼 바뀐다. 
 마켓플레이스)을 찾아, 고른 것만 지원하는 에이전트에 설치한다.
 
 ```bash
-npx skills add LeeYudok/agents-scaffold                            # pick from the 22 general skills
+npx skills add LeeYudok/agents-scaffold                            # pick from the 23 general skills
 npx skills add LeeYudok/agents-scaffold --skill dok3-cve-check -a claude-code
 INSTALL_INTERNAL_SKILLS=1 npx skills add LeeYudok/agents-scaffold  # also the scaffold-only and personal ones
 ```
 
-22개는 단독으로 도는 워크플로 스킬 7개와 `dok3-*` 15개다. `review`·`dok3-security-precheck` 는 스캐폴드 서브에이전트가
+23개는 단독으로 도는 워크플로 스킬 6개와 `dok3-*` 17개다. `review`·`dok3-security-precheck` 는 스캐폴드 서브에이전트가
 있어야 돌고 `example-skill` 은 템플릿이라, 이 셋은 CLI 에서 숨기고(`metadata.internal`) 설치 스크립트로만 받는다.
 `.claude/skills/` 에 있는 것은 한국어 원본이다. 워크플로 스킬의 영어판은 `--lang en` 설치로 받는다.
 

@@ -1,0 +1,26 @@
+[
+  {
+    "query": "이 시스템 구성도 스크린샷을 편집 가능한 SVG로 다시 그려 줘.",
+    "should_trigger": true
+  },
+  {
+    "query": "웹, API, DB의 네트워크 구역과 연결을 SVG 시스템 구성도로 만들어 줘.",
+    "should_trigger": true
+  },
+  {
+    "query": "구성도 이미지에 있는 노드와 연결선을 유지해서 편집 가능한 벡터로 옮겨 줘.",
+    "should_trigger": true
+  },
+  {
+    "query": "우리 서비스 로고를 투명 배경 PNG로 만들어 줘.",
+    "should_trigger": false
+  },
+  {
+    "query": "시스템 구성도에 붙일 발표용 설명 두 문장만 써 줘.",
+    "should_trigger": false
+  },
+  {
+    "query": "기존 SVG 파일 이름만 바꾸고 링크를 맞춰 줘.",
+    "should_trigger": false
+  }
+]

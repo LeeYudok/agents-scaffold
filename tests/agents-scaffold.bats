@@ -373,6 +373,8 @@ EOF
 
   [ -f "$target/.claude/rules/common.md" ]
   grep -q "ENGLISH DUMMY COMMON RULES" "$target/.claude/rules/common.md"
+  [ -f "$target/.claude/skills/example-skill/SKILL.md" ]
+  [ ! -e "$target/.claude/skills/search-first" ]
 }
 
 @test "--lang ko (default) does not apply lang-en overlay (fixture)" {
@@ -405,6 +407,8 @@ EOF
   [ -f "$BATS_TEST_TMPDIR/.claude/skills/dok3-memory-factcheck/SKILL.md" ]
   [ -f "$BATS_TEST_TMPDIR/.claude/skills/dok3-security-precheck/SKILL.md" ]
   [ -f "$BATS_TEST_TMPDIR/.claude/skills/dok3-docs-sync/SKILL.md" ]
+  [ -f "$BATS_TEST_TMPDIR/.claude/skills/example-skill/SKILL.md" ]
+  [ ! -e "$BATS_TEST_TMPDIR/.claude/skills/search-first" ]
   [ -f "$BATS_TEST_TMPDIR/.claude/workflows/README.md" ]
   [ -f "$BATS_TEST_TMPDIR/.claude/workflows/rules-audit.js" ]
   [ -f "$BATS_TEST_TMPDIR/.claude/scripts/knowledge_graph.py" ]

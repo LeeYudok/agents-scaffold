@@ -190,24 +190,25 @@ Two further Codex constraints shape the design:
 
 | Install | Skills | Subagents |
 |---|---|---|
-| `--lang ko` (default) | 25 — 10 workflow skills + 15 `dok3-*` | 20 — 7 + 13 `dok3-*` |
-| `--lang en` | 10 — the workflow skills | 7 |
-| with `--with-personal-skills` | +12 | +4 |
+| `--lang ko` (default) | 27 — 9 workflow skills + 18 `dok3-*` | 20 — 7 + 13 `dok3-*` |
+| `--lang en` | 9 — the workflow skills | 7 |
+| with `--with-personal-skills` | +13 | +4 |
 
-The 10 workflow skills are `review`, `status`, `search-first`, `dok3-security-precheck`, `dok3-docs-sync`, `dok3-handoff`,
-`dok3-memory-factcheck`, `dok3-skill-evolve`, `dok3-grill-me` and the `example-skill` template. The 15 `dok3-*` skills are the 13 moved
+The 9 workflow skills are `review`, `status`, `dok3-security-precheck`, `dok3-docs-sync`, `dok3-handoff`,
+`dok3-memory-factcheck`, `dok3-skill-evolve`, `dok3-grill-me` and the `example-skill` template. The 18 `dok3-*` skills are the 13 moved
 over from [LeeYudok/doksam-skills](https://github.com/LeeYudok/doksam-skills) (DB, Go, React, TypeScript, builds,
-screen design, Korean writing, ...) plus `dok3-cve-check` for dependency CVE checks (#79) and `dok3-visual-brief` for diagram-first briefs (#153); their 13 agents
+screen design, Korean writing, ...) plus `dok3-cve-check` for dependency CVE checks, `dok3-visual-brief` for visual briefs,
+`dok3-pentest-report-kr` for security reports, `dok3-privacy-gate` for privacy checks, and `dok3-system-architecture-diagram` for system diagrams. Their 13 agents
 (`.claude/agents/dok3-*.md`) travel with them (#78).
 
 | Option | Effect |
 |---|---|
-| `--with-yd-skills` | Install the 15 `dok3-*` skills and their agents. The default for `--lang ko` |
+| `--with-yd-skills` | Install the 18 `dok3-*` skills and their agents. The default for `--lang ko` |
 | `--no-yd-skills` | Leave them out. The default for `--lang en`, because the `dok3-*` skills are written in Korean and have no English overlay (#105) |
 | `--with-personal-skills` | Also merge the opt-in bundle `presets/skills/personal/` after the stack presets |
 
-The opt-in bundle is 12 skills (`dok3-hugo-tech-blog`, `dok3-agents-mem`, `dok3-claude-auth-sync`, `dok3-git-sync`, `dok3-git-ship`,
-`dok3-doksam-ui`, `dok3-finguard`, `dok3-sdlc-orchestrator`, `dok3-orchestrator`, `dok3-script-editor`, `dok3-session-recording`, `dok3-naver-blog`) and
+The opt-in bundle is 13 skills (`dok3-hugo-tech-blog`, `dok3-agents-mem`, `dok3-claude-auth-sync`, `dok3-git-sync`, `dok3-git-ship`,
+`dok3-doksam-ui`, `dok3-finguard`, `dok3-sdlc-orchestrator`, `dok3-orchestrator`, `dok3-script-editor`, `dok3-session-recording`, `dok3-naver-blog`, `dok3-thesis`) and
 4 agents. They assume a specific GitLab, hosts, ui.doksam.com, FinGuard and a Hugo blog, so they are not meant for other
 environments.
 
@@ -271,8 +272,8 @@ and commit the result.
 | `--stack <list>` | Comma-separated stack presets. Prompts interactively when omitted. An unknown name is an error |
 | `--name <name>` | `{{PROJECT_NAME}}` substitution value. Default = target directory name |
 | `--harness <harness>` | `claude` (default), `codex`, `agy`, `pi`, `opencode`, `hermes` or `all` — see [Harness](#harness---harness) |
-| `--with-yd-skills` / `--no-yd-skills` | Install or leave out the 15 Korean `dok3-*` skills. Default: in for `ko`, out for `en` |
-| `--with-personal-skills` | Also install the 12 opt-in skills and 4 agents tied to the maintainer's environment |
+| `--with-yd-skills` / `--no-yd-skills` | Install or leave out the 18 Korean `dok3-*` skills. Default: in for `ko`, out for `en` |
+| `--with-personal-skills` | Also install the 13 opt-in skills and 4 agents tied to the maintainer's environment |
 | `--yes` | Skip interactive prompts (non-interactive mode) |
 | `--dry-run` | Change nothing. Print what an install, `--update` or `--uninstall` would do (see below) |
 | `--update` | Refresh an already-bootstrapped project (see below) |

@@ -1,0 +1,8 @@
+{
+  "name": "dok3-system-architecture-diagram-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "run": "bun run run.ts"
+  }
+}
