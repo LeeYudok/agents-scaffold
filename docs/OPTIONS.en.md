@@ -126,20 +126,20 @@ without evidence or a version mismatch **fails the build**. A `full` tier that h
 re-measurement fails the weekly `harness-matrix` workflow; pull requests only warn, from 14 days before expiry.
 Re-measure with `scripts/dev/spike-codex-contract.sh --dynamic` and `scripts/dev/spike-agy-contract.sh --dynamic`.
 
-**agy rules adapter (#63).** With `--harness agy|all`, `.claude/rules/*.md` is generated as `.agents/rules/*.md`.
+**agy rules adapter (#63).** With `--harness agy|all`, `.agents/src/rules/*.md` is generated as `.agents/rules/*.md`.
 `paths:` becomes `trigger: glob` + `globs:`; without `paths:` it becomes `trigger: always_on`. Patterns are converted as
 measured on agy 1.2.16: a relative pattern containing a slash (`src/**`) becomes `**/src/**`, while a pattern without a
 slash (`Dockerfile`, `*.py`) matches the file name and is kept. Patterns are joined with commas and no spaces (a space
-after a comma becomes part of the next pattern, which then never matches). `.claude/rules` stays the source; `--update`
+after a comma becomes part of the next pattern, which then never matches). `.agents/src/rules` is the source; `--update`
 regenerates (an existing project gets its first generation with `--update --harness agy`) and removes generated files whose source is gone. A same-named file without the generated marker
 (user-owned) is left untouched.
 
-**Subagent adapters (#64).** `.claude/agents/*.md` is generated as `.codex/agents/<name>.toml` for Codex
+**Subagent adapters (#64).** `.agents/src/agents/*.md` is generated as `.codex/agents/<name>.toml` for Codex
 (`--harness codex|all`) and as `.agents/agents/<name>.md` for agy (`--harness agy|all`). Codex gets `name`, `description` and
 `developer_instructions` (the body verbatim as a TOML literal string `'''`); a body containing `'''` is skipped with a
 warning. agy gets only `name` and `description` — with Claude's `tools`, `model` or `memory` in the frontmatter, agy 1.2.16
 silently drops the agent (measured). Tools and model fall back to each harness's defaults, and Claude-specific instructions
-in the body stay as written. `.claude/agents` is the source, so codex/agy modes keep it. Codex loads the `.codex/` layer
+in the body stay as written. `.claude/agents` contains generated compatibility copies. Codex loads the `.codex/` layer
 only for trusted projects, so generating the files does not activate them by itself. Update rules match the rules
 adapter (`--update` regenerates, generated files whose source is gone are removed, user files without the marker are kept,
 and an existing project gets its first generation with `--update --harness codex|agy|all`).

@@ -61,8 +61,8 @@
 | 값 | 대상 | 하는 일 |
 |---|---|---|
 | `claude` (기본) | Claude Code | 전체 설치 — settings.json 훅 바인딩·서브에이전트·슬래시 커맨드·workflows 포함 |
-| `codex` | Codex | `AGENTS.md`·스킬과 공통 rules/hooks/memory 설치, `.claude/agents` 를 `.codex/agents`(TOML, #64)로, 훅을 `.codex/hooks.json`(#65)으로 생성, Claude 전용 계층(commands·workflows) 제거 |
-| `agy` | Antigravity | `codex` 와 같은 공통 레이아웃에 더해 `.claude/rules` 를 `.agents/rules`(`trigger: glob`, #63)로, `.claude/agents` 를 `.agents/agents`(#64)로, 훅을 `.agents/hooks.json`(#65)으로 생성한다 |
+| `codex` | Codex | `AGENTS.md`·스킬과 공통 rules/hooks/memory 설치, `.agents/src/agents` 를 `.codex/agents`(TOML, #64)로, 훅을 `.codex/hooks.json`(#65)으로 생성, Claude 전용 계층(commands·workflows) 제거 |
+| `agy` | Antigravity | `codex` 와 같은 공통 레이아웃에 더해 `.agents/src/rules` 를 `.agents/rules`(`trigger: glob`, #63)로, `.agents/src/agents` 를 `.agents/agents`(#64)로, 훅을 `.agents/hooks.json`(#65)으로 생성한다 |
 | `all` | 혼용 팀 | `claude` 전체 + 모든 어댑터(agy 룰, Codex·agy 서브에이전트·훅). 스킬 레이아웃은 하네스와 무관하다(#61) |
 
 **스킬 원본은 한 곳이다 (#61).** 스킬은 하네스와 무관하게 `.agents/skills/`(Codex·agy 네이티브
@@ -122,18 +122,17 @@ Codex(codex-cli 0.172.0)와 agy(1.5.0)는 각 모드 산출물의 AGENTS.md 와 
 PR 에서는 만료 14일 전부터 경고만 낸다. 재측정은
 `scripts/dev/spike-codex-contract.sh --dynamic`·`scripts/dev/spike-agy-contract.sh --dynamic` 으로 수행한다.
 
-**agy 룰 어댑터 (#63).** `--harness agy|all` 이면 `.claude/rules/*.md` 를 `.agents/rules/*.md` 로 생성한다. `paths:` 는
+**agy 룰 어댑터 (#63).** `--harness agy|all` 이면 `.agents/src/rules/*.md` 를 `.agents/rules/*.md` 로 생성한다. `paths:` 는
 `trigger: glob` + `globs:`, `paths:` 가 없으면 `trigger: always_on` 이다. 패턴은 agy 1.2.16 실측대로 바꾼다 — 슬래시가 든
 상대 패턴(`src/**`)은 `**/src/**` 로, 슬래시 없는 패턴(`Dockerfile`·`*.py`)은 파일 이름에 일치하므로 그대로 둔다. 여러 패턴은
-공백 없이 쉼표로 잇는다(쉼표 뒤 공백은 패턴에 포함돼 일치하지 않는다). `.claude/rules` 가 원본이며 `--update` 때 다시 생성하고(기존 프로젝트는 `--update --harness agy` 로 처음 생성한다),
+공백 없이 쉼표로 잇는다(쉼표 뒤 공백은 패턴에 포함돼 일치하지 않는다). `.agents/src/rules` 가 원본이며 `--update` 때 다시 생성하고(기존 프로젝트는 `--update --harness agy` 로 처음 생성한다),
 원본이 사라진 생성물은 지운다. 생성 표시가 없는 같은 이름의 파일(사용자 소유)은 건드리지 않는다.
 
-**서브에이전트 어댑터 (#64).** `.claude/agents/*.md` 를 Codex(`--harness codex|all`)용 `.codex/agents/<이름>.toml` 과
+**서브에이전트 어댑터 (#64).** `.agents/src/agents/*.md` 를 Codex(`--harness codex|all`)용 `.codex/agents/<이름>.toml` 과
 agy(`--harness agy|all`)용 `.agents/agents/<이름>.md` 로 생성한다. Codex 는 `name`·`description`·`developer_instructions`
 (본문을 TOML 리터럴 문자열 `'''` 로 그대로) 형식이고, 본문에 `'''` 가 있으면 경고하고 건너뛴다. agy 는 `name`·`description`
 만 둔다 — Claude 의 `tools`·`model`·`memory` 가 frontmatter 에 있으면 agy 1.2.16 이 그 에이전트를 조용히 빼기 때문이다(실측).
-툴·모델은 각 하네스 기본값을 상속하고, 본문의 Claude 전용 지시는 그대로 남는다. `.claude/agents` 가 원본이라 codex/agy
-모드에서도 지우지 않는다. Codex 의 `.codex/` 레이어는 신뢰 프로젝트에서만 로드되므로 생성만으로 활성화되지는 않는다.
+툴·모델은 각 하네스 기본값을 상속하고, 본문의 Claude 전용 지시는 그대로 남는다. `.claude/agents` 에는 호환용 사본을 생성한다. Codex 의 `.codex/` 레이어는 신뢰 프로젝트에서만 로드되므로 생성만으로 활성화되지는 않는다.
 갱신 규칙은 룰 어댑터와 같다(`--update` 재생성, 원본이 사라진 생성물 삭제, 표시 없는 사용자 파일 보존,
 기존 프로젝트는 `--update --harness codex|agy|all` 로 처음 생성).
 

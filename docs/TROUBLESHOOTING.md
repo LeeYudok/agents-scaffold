@@ -129,7 +129,7 @@ Python 으로 쓴 Claude Code 보조 훅(`cc-check.py`)도 `python3` 가 있어�
 ```bash
 ../agents-scaffold/bin/agents-scaffold.sh --update . --dry-run   # list what would be added or staged as .new
 find . -name '*.new' -not -path './.git/*'                       # after a real run
-diff -u .claude/rules/common.md .claude/rules/common.md.new
+diff -u .agents/src/rules/common.md .agents/src/rules/common.md.new
 ```
 
 파일마다 다음 중 하나를 고른다.

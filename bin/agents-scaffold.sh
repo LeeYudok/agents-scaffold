@@ -30,12 +30,12 @@ Usage:
                  checked by the pre-commit gate where symlinks are unavailable, or
                  with AGENTS_SCAFFOLD_NO_SYMLINK=1).
                  codex/agy drop Claude Code-only layers (commands/, workflows/) and
-                 keep shared rules/hooks/memory, .claude/agents and .claude/settings.json.
+                 keep shared rules/hooks/memory, generated Claude Markdown and .claude/settings.json.
                  Adapters are generated from .claude/ and .agents/src/:
-                   codex/all: .codex/agents/*.toml from .claude/agents,
+                   codex/all: .codex/agents/*.toml from .agents/src/agents,
                               .codex/hooks.json from .agents/src/hooks.json
-                   agy/all:   .agents/agents/*.md from .claude/agents,
-                              .agents/rules/*.md (trigger: glob) from .claude/rules,
+                   agy/all:   .agents/agents/*.md from .agents/src/agents,
+                              .agents/rules/*.md (trigger: glob) from .agents/src/rules,
                               .agents/hooks.json from .agents/src/hooks.json
                  .agents/src/hooks.json is the runtime-neutral hook source; --update
                  regenerates the hooks key of .claude/settings.json from it and
@@ -287,6 +287,8 @@ stack_dir() {
 payload_target_rel() {
   case "$1" in
     .claude/memory/MEMORY.template.md) printf '%s' ".claude/memory/MEMORY.md" ;;
+    .claude/agents/README.md | .claude/rules/README.md) printf '%s' "$1" ;;
+    .claude/agents/* | .claude/rules/*) printf '%s' ".agents/src/${1#.claude/}" ;;
     skills/*) printf '%s' ".claude/skills/${1#skills/}" ;;
     *) printf '%s' "$1" ;;
   esac
@@ -510,8 +512,7 @@ skills_ssot_for_update() {
   echo "  Merge them into .agents/skills, delete .claude/skills, then re-run --update." >&2
 }
 
-# --- 이슈 #63: agy 경로 조건부 룰 어댑터. agy 는 .claude/rules 를 읽지 않고, 같은 역할을
-#     .agents/rules/*.md 의 trigger: glob 이 맡는다. 원본은 .claude/rules 하나이고 여기서 생성한다.
+# --- 이슈 #63: agy 경로 조건부 룰 어댑터. 중립 원본의 paths 를 .agents/rules 의 trigger 로 바꾼다.
 #     패턴 변환은 agy 1.2.16 실측을 따른다 — 슬래시가 든 상대 패턴(sub2/**)은 일치하지 않아
 #     **/ 를 붙이고, 슬래시 없는 패턴(Dockerfile·*.py)은 파일 이름에 일치하므로 그대로 둔다.
 #     여러 패턴은 공백 없이 쉼표로 잇는다(쉼표 뒤 공백은 패턴에 포함돼 일치하지 않는다).
@@ -623,14 +624,16 @@ target_has_skill() {
 infer_state() {
   local s found=""
   FORGE="github"
-  if grep -q 'forge-gitlab' "$TARGET/.claude/rules/forge.md" 2>/dev/null; then FORGE="gitlab"; fi
+  local rules="$TARGET/.agents/src/rules"
+  [ -d "$rules" ] || rules="$TARGET/.claude/rules"
+  if grep -q 'forge-gitlab' "$rules/forge.md" 2>/dev/null; then FORGE="gitlab"; fi
   while IFS= read -r s; do
     [ -d "$SRC/presets/stacks/$s" ] || continue
     found="${found:+$found,}$s"
   done < <(awk '/^\*\*[A-Za-z0-9_-]+\*\*$/ { a[++n]=substr($0,3,length($0)-4) } END { for(i=n;i>0;i--) print a[i] }' "$TARGET/AGENTS.md" 2>/dev/null)
   for s in $(available_stacks); do
     case ",$found," in *",$s,"*) continue ;; esac
-    if [ -f "$TARGET/.claude/rules/$s.md" ]; then found="${found:+$found,}$s"; fi
+    if [ -f "$rules/$s.md" ]; then found="${found:+$found,}$s"; fi
   done
   STACKS="$found"
   if [ "$NAME_SET" -eq 0 ]; then
@@ -785,7 +788,7 @@ run_update() {
   fi
   local ssot="$SKILLS_SSOT"
 
-  # 어댑터(.agents/rules·agents·hooks.json, .codex/)는 아래에서 타깃의 .claude/ 로 다시 생성하므로 비교하지 않는다.
+  # 산출물은 타깃의 중립 원본에서 다시 생성하므로 원본만 비교한다.
   # commands/·workflows/ 를 지운 codex·agy 설치에는 그것을 되살리지 않는다.
   local stage_harness="claude"
   if [ ! -d "$TARGET/.claude/commands" ] && [ "$HARNESS" != "claude" ] && [ "$HARNESS" != "all" ]; then
@@ -801,13 +804,16 @@ run_update() {
     fi
   else
     migrate_hooks_source
+    migrate_definition_sources
   fi
 
-  local rel tgt
+  local rel tgt legacy
   while IFS= read -r -d '' rel; do
     f="$STAGE/$rel"
     case "$rel" in
       "$STATE_REL") continue ;;
+      .claude/agents/README.md | .claude/rules/README.md) ;;
+      .claude/agents/* | .claude/rules/* | .claude/.scaffold-definitions) continue ;;
       .claude/memory/MEMORY.md | AGENTS.yaml)
         # #80: 메모리 인덱스는 사용자 소유 — 없을 때만 템플릿을 넣고, 있으면 .new 도 만들지 않는다
         # #199: AGENTS.yaml 도 프로젝트가 채우는 파일이라 같은 규칙
@@ -816,6 +822,13 @@ run_update() {
         if [ "$ssot" -eq 0 ]; then rel=".claude/skills/${rel#.agents/skills/}"; fi ;;
     esac
     tgt="$TARGET/$rel"
+    if [ "$DRY_RUN" -eq 1 ]; then
+      case "$rel" in
+        .agents/src/agents/* | .agents/src/rules/*)
+          legacy="$TARGET/.claude/${rel#.agents/src/}"
+          if [ ! -d "${tgt%/*}" ] && [ -f "$legacy" ]; then tgt="$legacy"; fi ;;
+      esac
+    fi
     if [ ! -f "$tgt" ]; then
       if [ "$DRY_RUN" -eq 0 ]; then
         mkdir -p "$(dirname "$tgt")"
@@ -864,19 +877,19 @@ run_update() {
     fi
   fi
 
-  # #63: --harness agy|all 을 주었거나(기존 프로젝트를 agy 로 옮기는 경우), 생성한 적 있는
-  #      프로젝트면(표시 있는 파일 존재) 현재 .claude/rules 로 다시 생성한다
+  harness_apply_claude
+  # 기존에 이 어댑터를 쓴 프로젝트도 중립 원본에서 다시 생성한다.
   if [ "$HARNESS" = "agy" ] || [ "$HARNESS" = "all" ] \
-    || grep -lqF "$AGY_RULE_MARK" "$TARGET/.agents/rules/"*.md 2>/dev/null; then
+    || grep -lqE "$DEFINITION_MARK/rules/" "$TARGET/.agents/rules/"*.md 2>/dev/null; then
     emit_agy_rules
   fi
   # #64: 서브에이전트 어댑터도 같은 규칙 — --harness 로 요청했거나 생성한 적 있으면 다시 생성한다
   if [ "$HARNESS" = "agy" ] || [ "$HARNESS" = "all" ] \
-    || grep -lqF "$AGENT_MARK" "$TARGET/.agents/agents/"*.md 2>/dev/null; then
+    || grep -lqE "$DEFINITION_MARK/agents/" "$TARGET/.agents/agents/"*.md 2>/dev/null; then
     emit_agents agy
   fi
   if [ "$HARNESS" = "codex" ] || [ "$HARNESS" = "all" ] \
-    || grep -lqF "$AGENT_MARK" "$TARGET/.codex/agents/"*.toml 2>/dev/null; then
+    || grep -lqE "$DEFINITION_MARK/agents/" "$TARGET/.codex/agents/"*.toml 2>/dev/null; then
     emit_agents codex
   fi
   # #201: Claude 훅도 중립 원본에서 생성한다(settings.json 의 hooks 키만, 바뀌면 백업 후)
@@ -1042,7 +1055,7 @@ is_yd_payload() {
   # 영어판이 있는 워크플로 스킬(handoff·docs-sync·memory-factcheck·skill-evolve·review·status·grill-me·security-precheck)은 빼지 않는다
   case "$1" in .claude/skills/dok3-handoff/* | .claude/skills/dok3-docs-sync/* | .claude/skills/dok3-memory-factcheck/* | .claude/skills/dok3-skill-evolve/* \
     | .claude/skills/dok3-review/* | .claude/skills/dok3-status/* | .claude/skills/dok3-grill-me/* | .claude/skills/dok3-security-precheck/*) return 1 ;; esac
-  case "$1" in .claude/skills/dok3-*/* | .claude/agents/dok3-*.md) return 0 ;; esac
+  case "$1" in .claude/skills/dok3-*/* | .agents/src/agents/dok3-*.md) return 0 ;; esac
   return 1
 }
 
@@ -1069,6 +1082,8 @@ if [ "$DRY_RUN" -eq 1 ]; then
 fi
 
 echo "== agents-scaffold $SCAFFOLD_VERSION: target=$TARGET name=$NAME forge=$FORGE stacks=[${STACKS:-none}] lang=$LANG_OPT harness=$HARNESS inplace=$INPLACE ==" >&2
+
+if [ "$INPLACE" -eq 0 ]; then migrate_definition_sources; fi
 
 # #104: 이미 있는 AGENTS.md 는 설치가 덮어쓴다 — 끝에서 달라졌으면 백업으로 남긴다
 PRE_AGENTS_MD=""
@@ -1119,7 +1134,12 @@ else
         fi
         ;;
       *)
-        if [ "$WITH_YD" != "1" ] && is_yd_payload "$tr"; then rm -f "$TARGET/$tr"; fi
+        if [ "$WITH_YD" != "1" ] && is_yd_payload "$tr"; then
+          rm -f "$TARGET/$bf"
+        elif [ "$bf" != "$tr" ] && [[ "$tr" == .agents/src/agents/* || "$tr" == .agents/src/rules/* ]]; then
+          mkdir -p "$TARGET/${tr%/*}"
+          cp -p "$TARGET/$bf" "$TARGET/$tr"
+        fi
         ;;
     esac
   done < <(list_claude_files)
@@ -1131,14 +1151,18 @@ else
   fi
 fi
 
-# 프리셋 머지 헬퍼 — 프리셋 디렉터리의 .claude/ 하위 파일을 타깃에 복사(덮어쓰기).
+# 프리셋의 공통 자료와 중립 정의를 타깃에 덮어쓴다.
 # pre-commit.partial.sh 만 특수: 베이스 pre-commit.sh 의 STACK CHECKS 마커 뒤에 삽입.
 # skip_partial=1 이면 pre-commit.partial.sh 를 통째로 무시한다(lang 오버레이 등
 # 파셜을 두지 않기로 약속된 디렉터리에서, 실수로 들어와도 방어).
 merge_preset() {
   local pdir="$1"
   local skip_partial="${2:-0}"
-  [ -d "$pdir/.claude" ] || return 0
+  local roots=() root
+  for root in "$pdir/.claude" "$pdir/.agents/src"; do
+    [ ! -d "$root" ] || roots+=("$root")
+  done
+  [ "${#roots[@]}" -gt 0 ] || return 0
   while IFS= read -r f; do
     local rel="${f#"$pdir"/}"
     if [ "$(basename "$f")" = "pre-commit.partial.sh" ]; then
@@ -1180,10 +1204,11 @@ merge_preset() {
           .claude/skills/*) continue ;;
         esac
       fi
+      rel="$(payload_target_rel "$rel")"
       mkdir -p "$TARGET/$(dirname "$rel")"
       cp "$f" "$TARGET/$rel"
     fi
-  done < <(find "$pdir/.claude" -type f ! -path '*/__pycache__/*' ! -name '*.pyc')
+  done < <(find "${roots[@]}" -type f ! -path '*/__pycache__/*' ! -name '*.pyc')
 }
 
 # 2a) forge 프리셋 머지 (스택보다 먼저 — forge 워크플로 규약을 베이스에 얹는다)
@@ -1292,6 +1317,9 @@ fi
 #   find 는 링크를 따라가지 않으므로 원본 경로도 대상에 넣는다 (#61).
 #   처음 설치라면 .agents/skills 에는 사용자 소유 스킬만 있으므로 링크일 때만 넣는다.
 subst_roots=("$TARGET/.claude" "$TARGET/AGENTS.md")
+for source_dir in "$TARGET/.agents/src/agents" "$TARGET/.agents/src/rules"; do
+  [ ! -d "$source_dir" ] || subst_roots+=("$source_dir")
+done
 if is_ssot_link && [ -d "$TARGET/.agents/skills" ]; then
   subst_roots+=("$TARGET/.agents/skills")
 fi
@@ -1310,10 +1338,8 @@ ensure_hook_eol_attributes
 #   codex/agy: Claude Code 전용 계층을 제거하되 공통 자료와 git gate 는 유지한다.
 #   전 하네스 공통: pre-commit 게이트를 진짜 git hook 으로 배선 (#21).
 skills_to_ssot "$PRE_CLAUDE_SKILLS"
+harness_apply_claude
 case "$HARNESS" in
-  claude)
-    type harness_apply_claude >/dev/null 2>&1 && harness_apply_claude
-    ;;
   agy)
     type harness_apply_agy >/dev/null 2>&1 && harness_apply_agy
     ;;
@@ -1324,14 +1350,12 @@ case "$HARNESS" in
     type harness_apply_pi >/dev/null 2>&1 && harness_apply_pi
     ;;
   all)
-    type harness_apply_claude >/dev/null 2>&1 && harness_apply_claude
     type harness_apply_agy >/dev/null 2>&1 && harness_apply_agy
     type harness_apply_codex >/dev/null 2>&1 && harness_apply_codex
     type harness_apply_pi >/dev/null 2>&1 && harness_apply_pi
     ;;
 esac
-#   .claude/agents(#64)는 어댑터의 원본이라 codex/agy/pi 에서도 남긴다. .claude/settings.json 은 훅 원본이
-#   .agents/src/hooks.json 으로 옮겨졌지만(#201), 옛 설치의 마이그레이션 원본이라 남긴다.
+# .claude/settings.json 은 옛 설치의 훅 마이그레이션과 Claude 호환에 사용한다.
 if [ "$HARNESS" = "codex" ] || [ "$HARNESS" = "agy" ] || [ "$HARNESS" = "pi" ]; then
   echo "== harness=$HARNESS: removing Claude Code-only layers ==" >&2
   rm -rf "$TARGET/.claude/commands" "$TARGET/.claude/workflows"

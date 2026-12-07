@@ -90,7 +90,7 @@ PY
   rm "$BATS_TEST_TMPDIR/.claude/rules/python.md" "$BATS_TEST_TMPDIR/.claude/hooks/pre-commit.sh"
   run bash "$SCRIPT" "$BATS_TEST_TMPDIR" --update --yes
   [ "$status" -eq 0 ]
-  cmp "$BATS_TEST_TMPDIR/.claude/rules/python.md" "$REPO_ROOT/presets/lang/en/stacks/python/.claude/rules/python.md"
+  cmp "$BATS_TEST_TMPDIR/.claude/rules/python.md" "$REPO_ROOT/presets/lang/en/stacks/python/.agents/src/rules/python.md"
   grep -q 'Python lint + typecheck gate' "$BATS_TEST_TMPDIR/.claude/hooks/pre-commit.sh"
   run bash "$SCRIPT" "$BATS_TEST_TMPDIR" --update --lang ko --yes
   [ "$status" -eq 0 ]
@@ -363,8 +363,8 @@ EOF
   copy="$BATS_TEST_TMPDIR/repo-copy-lang-en"
   cp -R "$REPO_ROOT" "$copy"
 
-  mkdir -p "$copy/presets/lang/en/base/.claude/rules"
-  echo "ENGLISH DUMMY COMMON RULES" > "$copy/presets/lang/en/base/.claude/rules/common.md"
+  mkdir -p "$copy/presets/lang/en/base/.agents/src/rules"
+  echo "ENGLISH DUMMY COMMON RULES" > "$copy/presets/lang/en/base/.agents/src/rules/common.md"
 
   target="$BATS_TEST_TMPDIR/lang-en-target"
   mkdir -p "$target"
@@ -379,8 +379,8 @@ EOF
   copy="$BATS_TEST_TMPDIR/repo-copy-lang-default"
   cp -R "$REPO_ROOT" "$copy"
 
-  mkdir -p "$copy/presets/lang/en/base/.claude/rules"
-  echo "ENGLISH DUMMY COMMON RULES" > "$copy/presets/lang/en/base/.claude/rules/common.md"
+  mkdir -p "$copy/presets/lang/en/base/.agents/src/rules"
+  echo "ENGLISH DUMMY COMMON RULES" > "$copy/presets/lang/en/base/.agents/src/rules/common.md"
 
   target="$BATS_TEST_TMPDIR/lang-default-target"
   mkdir -p "$target"
@@ -572,7 +572,7 @@ setup_publish_repo() {
   run "$SCRIPT" "$BATS_TEST_TMPDIR" --forge gitlab --lang en --yes
   [ "$status" -eq 0 ]
   # en overlay must differ from the Korean forge preset file
-  ! diff -q "$REPO_ROOT/presets/forge/gitlab/.claude/rules/forge.md" \
+  ! diff -q "$REPO_ROOT/presets/forge/gitlab/.agents/src/rules/forge.md" \
       "$BATS_TEST_TMPDIR/.claude/rules/forge.md" >/dev/null || false
 }
 
@@ -588,23 +588,57 @@ setup_publish_repo() {
   [ "$status" -eq 0 ]
 
   # simulate drift: base file deleted + base file locally edited
-  rm "$BATS_TEST_TMPDIR/.claude/rules/security.md"
-  echo "local customization" >> "$BATS_TEST_TMPDIR/.claude/rules/data.md"
+  rm "$BATS_TEST_TMPDIR/.claude/rules/security.md" "$BATS_TEST_TMPDIR/.agents/src/rules/security.md"
+  echo "local customization" >> "$BATS_TEST_TMPDIR/.agents/src/rules/data.md"
 
   run "$SCRIPT" "$BATS_TEST_TMPDIR" --update --yes
   [ "$status" -eq 0 ]
 
   # deleted file re-added
   [ -f "$BATS_TEST_TMPDIR/.claude/rules/security.md" ]
-  [[ "$output" == *"+ .claude/rules/security.md"* ]]
+  [[ "$output" == *"+ .agents/src/rules/security.md"* ]]
 
   # locally-edited file untouched, refreshed copy staged as .new
   grep -q 'local customization' "$BATS_TEST_TMPDIR/.claude/rules/data.md"
-  [ -f "$BATS_TEST_TMPDIR/.claude/rules/data.md.new" ]
-  ! grep -q 'local customization' "$BATS_TEST_TMPDIR/.claude/rules/data.md.new" || false
+  [ -f "$BATS_TEST_TMPDIR/.agents/src/rules/data.md.new" ]
+  ! grep -q 'local customization' "$BATS_TEST_TMPDIR/.agents/src/rules/data.md.new" || false
 
   # pre-commit.sh is compared against the same stack selection, so an untouched one is unchanged (#104)
   [ ! -f "$BATS_TEST_TMPDIR/.claude/hooks/pre-commit.sh.new" ]
+}
+
+@test "--update migrates legacy definitions, preserves edits, and rebuilds adapter copies (#201)" {
+  t="$BATS_TEST_TMPDIR"
+  run "$SCRIPT" "$t" --harness all --stack python --yes
+  [ "$status" -eq 0 ]
+  rm -r "$t/.agents/src/agents" "$t/.agents/src/rules"
+  rm "$t/.claude/.scaffold-definitions"
+  printf '\nlocal rule\n' >> "$t/.claude/rules/python.md"
+  printf '\nlocal agent\n' >> "$t/.claude/agents/code-reviewer.md"
+  cp "$t/.claude/rules/python.md" "$t/legacy-rule"
+  cp "$t/.claude/agents/code-reviewer.md" "$t/legacy-agent"
+  sed -i.bak 's|.agents/src/agents|.claude/agents|' "$t/.codex/agents/code-reviewer.toml"
+  printf '# local generated edit\n' >> "$t/.codex/agents/code-reviewer.toml"
+  cp "$t/.codex/agents/code-reviewer.toml" "$t/legacy-toml"
+
+  run "$SCRIPT" "$t" --update --dry-run
+  [ "$status" -eq 0 ]
+  [ ! -e "$t/.agents/src/rules" ]
+  [ ! -e "$t/.agents/src/agents" ]
+
+  run "$SCRIPT" "$t" --update
+  [ "$status" -eq 0 ]
+  cmp "$t/legacy-rule" "$t/.agents/src/rules/python.md"
+  cmp "$t/legacy-agent" "$t/.agents/src/agents/code-reviewer.md"
+  cmp "$t/legacy-agent" "$t/.claude/agents/code-reviewer.md"
+  [ -e "$t/.agents/src/rules/python.md.new" ]
+  [ -e "$t/.agents/src/agents/code-reviewer.md.new" ]
+  grep -qx 'local rule' "$t/.agents/rules/python.md"
+  grep -qx 'local agent' "$t/.codex/agents/code-reviewer.toml"
+  cmp "$t/legacy-toml" "$t/.codex/agents/"code-reviewer.toml.bak-*
+  run "$SCRIPT" "$t" --update
+  [ "$status" -eq 0 ]
+  cmp "$t/legacy-toml" "$t/.codex/agents/"code-reviewer.toml.bak-*
 }
 
 @test "--update leaves placeholder-free identical files unchanged (no .new spam)" {
@@ -736,7 +770,7 @@ JSP
   # dropped: Claude Code-only layers
   # #65: settings.json is the hook adapter source — kept
   [ -f "$t/.claude/settings.json" ]
-  # #64: .claude/agents is the adapter source — kept, and generated as Codex TOML
+  # #64: Claude Markdown is generated for compatibility — kept, and generated as Codex TOML
   [ -f "$t/.claude/agents/code-reviewer.md" ]
   [ -f "$t/.codex/agents/code-reviewer.toml" ]
   [ ! -d "$t/.claude/commands" ]
@@ -769,7 +803,7 @@ JSP
   [ -f "$t/.claude/rules/python.md" ]
   # #65: settings.json is the hook adapter source — kept
   [ -f "$t/.claude/settings.json" ]
-  # #64: .claude/agents is the adapter source — kept, and generated for agy
+  # #64: Claude Markdown is generated for compatibility — kept, and generated for agy
   [ -f "$t/.claude/agents/code-reviewer.md" ]
   [ -f "$t/.agents/agents/code-reviewer.md" ]
   [ ! -d "$t/.claude/commands" ]
@@ -1055,7 +1089,7 @@ JSP
   [[ "$output" == *"plain file"* ]]
 }
 
-@test "harness agy generates .agents/rules from .claude/rules with converted globs (#63)" {
+@test "harness agy generates .agents/rules from .agents/src/rules with converted globs (#63)" {
   t="$BATS_TEST_TMPDIR/agyrules"
   mkdir -p "$t"
   git -C "$t" init -q
@@ -1072,7 +1106,7 @@ JSP
   # the body is the source body after the generated marker line
   diff <(awk 'NR==1&&$0=="---"{f=1;next} f&&$0=="---"{f=0;next} !f' "$t/.claude/rules/security.md") \
        <(awk 'NR==1&&$0=="---"{f=1;next} f&&$0=="---"{f=0;next} !f' "$t/.agents/rules/security.md" | tail -n +3)
-  grep -q 'Generated by agents-scaffold from .claude/rules/security.md' "$t/.agents/rules/security.md"
+  grep -q 'Generated by agents-scaffold from .agents/src/rules/security.md' "$t/.agents/rules/security.md"
 }
 
 @test "agy rules are generated for agy and all only (#63)" {
@@ -1099,21 +1133,21 @@ JSP
   [ "$status" -eq 0 ]
   [[ "$output" == *".agents/rules/data.md was not generated by agents-scaffold"* ]]
   grep -qx 'my own agy rule' "$t/.agents/rules/data.md"
-  # --update regenerates from the current .claude/rules and drops orphans
-  printf -- '---\npaths: ["svc/**", "*.sql"]\n---\n# Svc rule\nbody line\n' > "$t/.claude/rules/svc.md"
+  # --update regenerates from the current .agents/src/rules and drops orphans
+  printf -- '---\npaths: ["svc/**", "*.sql"]\n---\n# Svc rule\nbody line\n' > "$t/.agents/src/rules/svc.md"
   run bash "$SCRIPT" "$t" --update --yes
   [ "$status" -eq 0 ]
   grep -qx 'globs: "\*\*/svc/\*\*,\*.sql"' "$t/.agents/rules/svc.md"
   grep -qx 'body line' "$t/.agents/rules/svc.md"
   grep -qx 'my own agy rule' "$t/.agents/rules/data.md"
   # a CRLF source (Windows autocrlf checkout) still yields a glob rule, not always_on
-  printf -- '---\r\npaths:\r\n  - "crlf/**"\r\n---\r\nCRLF body\r\n' > "$t/.claude/rules/crlf.md"
+  printf -- '---\r\npaths:\r\n  - "crlf/**"\r\n---\r\nCRLF body\r\n' > "$t/.agents/src/rules/crlf.md"
   run bash "$SCRIPT" "$t" --update --yes
   [ "$status" -eq 0 ]
   grep -qx 'globs: "\*\*/crlf/\*\*"' "$t/.agents/rules/crlf.md"
   grep -qx 'CRLF body' "$t/.agents/rules/crlf.md"
   # a generated rule whose source is gone is removed on the next --update
-  rm "$t/.claude/rules/svc.md"
+  rm "$t/.agents/src/rules/svc.md"
   run bash "$SCRIPT" "$t" --update --yes
   [ "$status" -eq 0 ]
   [ ! -e "$t/.agents/rules/svc.md" ]
@@ -1127,8 +1161,8 @@ JSP
   run bash "$SCRIPT" "$t" --forge github --name yaml-app --yes
   [ "$status" -eq 0 ]
   [ ! -e "$t/.agents/rules" ]
-  printf -- "---\npaths:\n  - 'src/**' # application sources\n  - lib/** # unquoted\n  - \"a#b/**\"\n\n  # comment line\n  - \"**/*.py\"\n---\nbody\n" > "$t/.claude/rules/yc.md"
-  printf -- "---\npaths: [\"x/**\", 'y/*.md', z/** ] # trailing\n---\nbody\n" > "$t/.claude/rules/yi.md"
+  printf -- "---\npaths:\n  - 'src/**' # application sources\n  - lib/** # unquoted\n  - \"a#b/**\"\n\n  # comment line\n  - \"**/*.py\"\n---\nbody\n" > "$t/.agents/src/rules/yc.md"
+  printf -- "---\npaths: [\"x/**\", 'y/*.md', z/** ] # trailing\n---\nbody\n" > "$t/.agents/src/rules/yi.md"
   # an existing Claude-only project moves to agy through --update --harness agy (no marker yet)
   run bash "$SCRIPT" "$t" --update --harness agy --yes
   [ "$status" -eq 0 ]
@@ -1137,7 +1171,7 @@ JSP
   grep -qx 'globs: "\*\*/x/\*\*,\*\*/y/\*.md,\*\*/z/\*\*"' "$t/.agents/rules/yi.md"
 }
 
-@test "subagent adapters: codex TOML and agy markdown from .claude/agents (#64)" {
+@test "subagent adapters: codex TOML and agy markdown from .agents/src/agents (#64)" {
   t="$BATS_TEST_TMPDIR/agents-all"
   mkdir -p "$t"
   git -C "$t" init -q
@@ -1146,7 +1180,7 @@ JSP
   # codex: name/description/developer_instructions, body as a TOML literal string
   grep -qx 'name = "code-reviewer"' "$t/.codex/agents/code-reviewer.toml"
   grep -qx "developer_instructions = '''" "$t/.codex/agents/code-reviewer.toml"
-  grep -q 'Generated by agents-scaffold from .claude/agents/code-reviewer.md' "$t/.codex/agents/code-reviewer.toml"
+  grep -q 'Generated by agents-scaffold from .agents/src/agents/code-reviewer.md' "$t/.codex/agents/code-reviewer.toml"
   # agy: only name and description — Claude tools/model/memory make agy drop the agent
   grep -qx "name: 'code-reviewer'" "$t/.agents/agents/code-reviewer.md"
   run grep -E '^(tools|model|memory):' "$t/.agents/agents/code-reviewer.md"
@@ -1194,28 +1228,28 @@ PY
   [ "$status" -eq 0 ]
   [ ! -e "$t/.agents/agents" ]
   # a quoted description, a body with ''' and an orphan-to-be
-  cat > "$t/.claude/agents/quoted.md" <<'MD'
+  cat > "$t/.agents/src/agents/quoted.md" <<'MD'
 ---
 name: 'quo-ted'
 description: "it's a \"test\""
 ---
 body
 MD
-  cat > "$t/.claude/agents/tq.md" <<'MD'
+  cat > "$t/.agents/src/agents/tq.md" <<'MD'
 ---
 name: tq
 description: has triple quotes
 ---
 say '''hi'''
 MD
-  cat > "$t/.claude/agents/stale.md" <<'MD'
+  cat > "$t/.agents/src/agents/stale.md" <<'MD'
 ---
 name: stale
 description: will become unemittable
 ---
 body
 MD
-  cat > "$t/.claude/agents/gone.md" <<'MD'
+  cat > "$t/.agents/src/agents/gone.md" <<'MD'
 ---
 name: gone
 description: will be removed
@@ -1234,17 +1268,17 @@ MD
   [ ! -e "$t/.codex/agents/tq.toml" ]
   [ -f "$t/.agents/agents/tq.md" ]
   # a source that can no longer be emitted drops its stale generated file
-  printf '%s\n' "say '''now'''" >> "$t/.claude/agents/stale.md"
+  printf '%s\n' "say '''now'''" >> "$t/.agents/src/agents/stale.md"
   run bash "$SCRIPT" "$t" --update --yes
   [ "$status" -eq 0 ]
   [ ! -e "$t/.codex/agents/stale.toml" ]
   [ -f "$t/.agents/agents/stale.md" ]
-  grep -v '^description:' "$t/.claude/agents/stale.md" > "$t/stale.tmp" && mv "$t/stale.tmp" "$t/.claude/agents/stale.md"
+  grep -v '^description:' "$t/.agents/src/agents/stale.md" > "$t/stale.tmp" && mv "$t/stale.tmp" "$t/.agents/src/agents/stale.md"
   run bash "$SCRIPT" "$t" --update --yes
   [ "$status" -eq 0 ]
   [ ! -e "$t/.agents/agents/stale.md" ]
   # a generated adapter whose source is gone is removed on the next --update
-  rm "$t/.claude/agents/gone.md"
+  rm "$t/.agents/src/agents/gone.md"
   run bash "$SCRIPT" "$t" --update --yes
   [ "$status" -eq 0 ]
   [ ! -e "$t/.codex/agents/gone.toml" ]
@@ -1914,10 +1948,10 @@ personal_repo() {
   [[ "$output" == *"Added: 0"* ]]
   [ "$(find "$t" -name '*.new' | wc -l | tr -d ' ')" -eq 0 ]
   # the English overlay is what gets compared: a local edit yields an English .new
-  echo "local" >> "$t/.claude/rules/common.md"
+  echo "local" >> "$t/.agents/src/rules/common.md"
   run "$SCRIPT" "$t" --update
-  [ -f "$t/.claude/rules/common.md.new" ]
-  grep -q "Priority tiers" "$t/.claude/rules/common.md.new"
+  [ -f "$t/.agents/src/rules/common.md.new" ]
+  grep -q "Priority tiers" "$t/.agents/src/rules/common.md.new"
   # a stack gate edit is staged too, instead of pre-commit.sh being skipped wholesale
   echo "# mine" >> "$t/.claude/hooks/pre-commit.sh"
   run "$SCRIPT" "$t" --update
@@ -2064,19 +2098,19 @@ PY_STATE
 @test "force update preserves original bytes in backups and dry-run changes nothing (#106)" {
   run bash "$SCRIPT" "$BATS_TEST_TMPDIR" --yes
   [ "$status" -eq 0 ]
-  printf '\ncustom project rule\n' >> "$BATS_TEST_TMPDIR/.claude/rules/data.md"
-  cp "$BATS_TEST_TMPDIR/.claude/rules/data.md" "$BATS_TEST_TMPDIR/original-data"
+  printf '\ncustom project rule\n' >> "$BATS_TEST_TMPDIR/.agents/src/rules/data.md"
+  cp "$BATS_TEST_TMPDIR/.agents/src/rules/data.md" "$BATS_TEST_TMPDIR/original-data"
   run bash "$SCRIPT" "$BATS_TEST_TMPDIR" --update --force --dry-run --yes
   [ "$status" -eq 0 ]
-  cmp "$BATS_TEST_TMPDIR/.claude/rules/data.md" "$BATS_TEST_TMPDIR/original-data"
+  cmp "$BATS_TEST_TMPDIR/.agents/src/rules/data.md" "$BATS_TEST_TMPDIR/original-data"
   [ -z "$(find "$BATS_TEST_TMPDIR" -name '*.bak-*')" ]
   run bash "$SCRIPT" "$BATS_TEST_TMPDIR" --update --force --yes
   [ "$status" -eq 0 ]
-  backup="$(find "$BATS_TEST_TMPDIR/.claude/rules" -name 'data.md.bak-*')"
+  backup="$(find "$BATS_TEST_TMPDIR/.agents/src/rules" -name 'data.md.bak-*')"
   [ -n "$backup" ]
   cmp "$backup" "$BATS_TEST_TMPDIR/original-data"
   ! grep -q 'custom project rule' "$BATS_TEST_TMPDIR/.claude/rules/data.md" || false
-  [ ! -e "$BATS_TEST_TMPDIR/.claude/rules/data.md.new" ]
+  [ ! -e "$BATS_TEST_TMPDIR/.agents/src/rules/data.md.new" ]
   run bash "$SCRIPT" "$BATS_TEST_TMPDIR" --force --yes
   [ "$status" -eq 1 ]
 }

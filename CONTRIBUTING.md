@@ -45,7 +45,7 @@ the section below and the issues labeled
 ## What to change where
 
 - **Core skeleton** (`.claude/agents/`, `.claude/commands/`, `.claude/hooks/`,
-  `.claude/rules/common.md`, `.claude/skills/`, `AGENTS.md`): applies to every consuming repo regardless of stack. Changes
+  `.agents/src/rules/common.md`, `.claude/skills/`, `AGENTS.md`): applies to every consuming repo regardless of stack. Changes
   here have the widest blast radius — keep them stack-agnostic.
 - **Stack presets** (`presets/stacks/<stack>/`): opt-in, applied only when a repo
   selects that stack via `bin/agents-scaffold.sh --stack <name>`. See
@@ -76,16 +76,16 @@ the section below and the issues labeled
    `pre-commit.partial.sh` contract (in particular: **never call `exit 0`**
    inside a partial — see the "Why partials must not `exit 0`" section, which
    documents a real regression).
-2. Create `presets/stacks/<stack>/.claude/rules/<stack>.md` and, if the stack has an
+2. Create `presets/stacks/<stack>/.agents/src/rules/<stack>.md` and, if the stack has an
    automatable build/lint/test step, `presets/stacks/<stack>/.claude/hooks/pre-commit.partial.sh`.
    A preset without a meaningful automated gate (e.g. `ops`) may omit the
    partial entirely.
-3. Add the English rule file at `presets/lang/en/stacks/<stack>/.claude/rules/<stack>.md`.
+3. Add the English rule file at `presets/lang/en/stacks/<stack>/.agents/src/rules/<stack>.md`.
 4. Add a row to the stack preset table in `docs/OPTIONS.md` and `docs/OPTIONS.en.md`
    (rule file + pre-commit gate description).
 5. Bootstrap a scratch repo with `bin/agents-scaffold.sh /tmp/scratch --stack
    <your-stack> --name scratch` and confirm:
-   - the rule file lands at `.claude/rules/<stack>.md` with correct
+   - the rule file lands at `.agents/src/rules/<stack>.md` with correct
      frontmatter `paths:`,
    - the partial is appended into `.claude/hooks/pre-commit.sh` after the
      `# --- STACK CHECKS` marker,

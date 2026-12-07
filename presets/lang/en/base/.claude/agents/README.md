@@ -18,12 +18,12 @@ skill's `SKILL.md`, and the agent body just tells the agent to follow that skill
 (`dok3-blueprint`, `dok3-db`, `dok3-frontend-build`, `dok3-go`, `dok3-mobile-web-planner`, `dok3-nextjs`,
 `dok3-oracle`, `dok3-pg`, `dok3-react`, `dok3-sqlite`, `dok3-writer-kr`, `dok3-visual-brief`, `dok3-cve-check`) live here; the 4 opt-in ones
 (`dok3-doksam-ui`, `dok3-finguard`, `dok3-script-editor`, `dok3-sdlc-orchestrator`) live in `presets/skills/personal/.claude/agents/`
-and are added with `--with-personal-skills`. Both sets are real source files, not symlinks, and the Codex/agy
+and are added with `--with-personal-skills`. The installer copies both sets to `.agents/src/agents/`, and the Codex/agy
 versions are generated from them by the rules below.
 
-**Generated for Codex and agy (#64)**: with `--harness codex|agy|all`, these files are generated as Codex
+**Generated for Codex and agy (#64)**: with `--harness codex|agy|all`, files from `.agents/src/agents/` are generated as Codex
 `.codex/agents/<name>.toml` (`developer_instructions` = the body) and agy `.agents/agents/<name>.md` (`name` and
-`description` only). This directory stays the source — do not edit the generated files. `name` and `description` must be
+`description` only). Edit project agent definitions under `.agents/src/agents/`. `name` and `description` must be
 one-line values, and a body containing `'''` is skipped for Codex. `tools`, `model` and `memory` are Claude Code only
 (agy drops an agent that has them, so the generated files leave them out).
 

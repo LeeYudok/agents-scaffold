@@ -22,7 +22,7 @@ class RemoteInstall(unittest.TestCase):
         shutil.copy(ROOT / 'bin/agents-scaffold.sh', self.script)
         self.archive = self.base / 'payload.tar.gz'
         with tarfile.open(self.archive, 'w:gz') as out:
-            for name in ('bin', '.claude', 'presets', 'AGENTS.md'):
+            for name in ('bin', '.claude', '.agents/src', 'harnesses', 'presets', 'AGENTS.md'):
                 out.add(ROOT / name, arcname='agents-scaffold/' + name,
                         filter=lambda info: None if '__pycache__' in info.name or info.name.endswith('.pyc') else info)
         self.tools = self.base / 'tools'
