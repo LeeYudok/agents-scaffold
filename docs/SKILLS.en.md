@@ -62,7 +62,7 @@ Clone the public [agents-scaffold repository](https://github.com/LeeYudok/agents
 |---|---|
 | Antigravity | Copy `plugins/skills` to `.agents/plugins/skills` in the target repository and reopen the workspace. For a user installation, run `agy plugin install /path/to/agents-scaffold/plugins/skills`. |
 | OpenCode 2.4 | Add `"/path/to/agents-scaffold/plugins/skills"` to the `plugins` array in the project's `opencode.json`, then restart the session. |
-| Pi 1.8 | From the target repository, run `pi install --local /path/to/agents-scaffold/plugins/skills`. Trust the project to load the package. |
+| Pi 1.8 | In a target repository you trust, run `pi install --local --approve /path/to/agents-scaffold/plugins/skills`. If Pi asks whether to trust the project in the next session, approve it. |
 
 `review` uses GitHub's read-only MCP server on all three tools. Enter a token when enabling the plugin in Antigravity. Set `GITHUB_MCP_TOKEN` in the runtime environment for OpenCode and Pi. In Pi, use the session's `/mcp` command to inspect the server registered by the extension. [Antigravity plugins](https://antigravity.google/docs/cli/plugins/) · [OpenCode V2 plugin API](https://github.com/anomalyco/opencode/blob/v2.4.5/packages/plugin/src/promise/plugin.ts) · [Pi packages](https://docs.pi.dev/latest/packages)
 
