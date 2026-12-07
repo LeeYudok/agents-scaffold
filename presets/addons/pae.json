@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "pae",
+  "source": {
+    "kind": "local",
+    "pin": "0.1.0"
+  },
+  "license": "unconfirmed",
+  "components": [
+    "skills",
+    "plugin"
+  ],
+  "targets": {
+    "claude": {
+      "via": "guide",
+      "scope": "user",
+      "message": "Use the local pae-tools marketplace to install eval-driven-pae at user scope. Bun is required.",
+      "check": "pae-marketplace"
+    },
+    "codex": {
+      "via": "guide",
+      "scope": "user",
+      "message": "Use the local pae-tools marketplace to install eval-driven-pae at user scope. Bun is required.",
+      "check": "pae-marketplace"
+    },
+    "agy": {
+      "via": "guide",
+      "scope": "user",
+      "message": "Use the local pae-tools marketplace to install eval-driven-pae at user scope. Bun is required.",
+      "check": "pae-marketplace"
+    },
+    "pi": {
+      "via": "guide",
+      "scope": "user",
+      "message": "Use the local pae-tools marketplace to install eval-driven-pae at user scope. Bun is required.",
+      "check": "pae-marketplace"
+    },
+    "opencode": {
+      "via": "guide",
+      "scope": "user",
+      "message": "Use the local pae-tools marketplace to install eval-driven-pae at user scope. Bun is required.",
+      "check": "pae-marketplace"
+    },
+    "hermes": {
+      "via": "guide",
+      "scope": "user",
+      "message": "Use the local pae-tools marketplace to install eval-driven-pae at user scope. Bun is required.",
+      "check": "pae-marketplace"
+    }
+  },
+  "unsupported": {},
+  "verify": "Check the user-scoped eval-driven-pae installation in the local marketplace.",
+  "conflicts": []
+}
