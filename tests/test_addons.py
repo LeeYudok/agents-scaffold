@@ -50,7 +50,7 @@ class AddonContracts(unittest.TestCase):
     def sync(self, dry=False):
         state = addons.load_state(self.receipt)
         with redirect_stdout(io.StringIO()) as output:
-            plan, enabled, claude = addons.plan(self.manifests, ["impeccable"], "all", dry, self.target)
+            plan, enabled, claude, _ = addons.plan(self.manifests, ["impeccable"], "all", dry, self.target)
             addons.sync_claude(self.target, self.receipt, state, claude, dry)
             addons.sync_files(self.target, self.receipt, state, plan, enabled, dry)
         return output.getvalue()
@@ -111,6 +111,42 @@ class AddonContracts(unittest.TestCase):
         state = addons.load_state(self.receipt)
         addons.sync_claude(self.target, self.receipt, state, {"impeccable": desired}, False)
         self.assertEqual(addons.read_json(settings), existing)
+        self.assertFalse(self.receipt.exists())
+
+    def test_project_mcp_pin_preview_update_and_uninstall(self):
+        path = self.target / ".opencode/opencode.json"
+        path.parent.mkdir()
+        original = {"model": "project/model", "mcp": {"team": {"enabled": False}}}
+        path.write_text(json.dumps(original))
+        first = {"opencode": addons.ouroboros_mcp("opencode", "0.51.13"),
+                 "pi": addons.ouroboros_mcp("pi", "0.51.13")}
+        state = addons.load_state(self.receipt)
+        addons.sync_mcp(self.target, self.receipt, state, first, True)
+        self.assertFalse(self.receipt.exists())
+        self.assertEqual(addons.read_json(path), original)
+
+        addons.sync_mcp(self.target, self.receipt, state, first, False)
+        self.assertEqual(addons.read_json(path)["mcp"]["ouroboros"], first["opencode"])
+        self.assertEqual(first["opencode"]["command"][-4:], ["--runtime", "pi", "--llm-backend", "pi"])
+        pi = self.target / ".pi/mcp.json"
+        self.assertIn("ouroboros-ai[mcp]==0.51.13", addons.read_json(pi)["mcpServers"]["ouroboros"]["args"])
+        second = {h: addons.ouroboros_mcp(h, "0.52.0") for h in first}
+        addons.sync_mcp(self.target, self.receipt, state, second, False)
+        self.assertEqual(addons.read_json(path)["mcp"]["ouroboros"], second["opencode"])
+
+        modified = addons.read_json(path)
+        modified["mcp"]["ouroboros"] = {"enabled": False}
+        path.write_text(json.dumps(modified))
+        addons.sync_mcp(self.target, self.receipt, state, {}, False)
+        self.assertFalse(pi.exists())
+        self.assertEqual(addons.read_json(path), modified)
+
+    def test_project_mcp_does_not_override_existing_opencode_entry(self):
+        root_config = self.target / "opencode.json"
+        root_config.write_text('{"mcp":{"ouroboros":{"enabled":false}}}')
+        addons.sync_mcp(self.target, self.receipt, addons.load_state(self.receipt),
+                        {"opencode": addons.ouroboros_mcp("opencode", "0.51.13")}, False)
+        self.assertFalse((self.target / ".opencode/opencode.json").exists())
         self.assertFalse(self.receipt.exists())
 
     def test_rejects_unknown_harness_and_missing_scope(self):

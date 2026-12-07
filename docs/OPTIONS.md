@@ -60,7 +60,7 @@
 
 `--with-pae`, `--with-dok3orchestrator`, `--with-ecc`를 주면 각각 로컬 설치 또는 필요할 때 읽는 방법을 안내한다. 기본값은 모두 꺼져 있다. `--dry-run`을 함께 주면 하네스별 계획을 확인할 수 있다. [애드온 매니페스트](../presets/addons/README.md)
 
-`--with-impeccable`, `--with-superpowers`, `--with-ouroboros`를 선택하면 Claude Code의 프로젝트 설정에 지정 버전의 플러그인을 등록한다. 프로젝트를 신뢰한 뒤 `/plugin`에서 확인한다. Codex·agy·Pi·OpenCode·Hermes에서는 각 원본의 설치 절차를 출력한다. Ouroboros의 MCP 서버에는 `uvx`와 Python 3.12 이상이 필요하다. Superpowers와 Ouroboros는 설계 인터뷰 요청이 겹치므로 한 프로젝트에서 먼저 쓸 워크플로를 정한다.
+`--with-impeccable`, `--with-superpowers`, `--with-ouroboros`를 선택하면 Claude Code의 프로젝트 설정에 지정 버전의 플러그인을 등록한다. 프로젝트를 신뢰한 뒤 `/plugin`에서 확인한다. Pi와 OpenCode에서는 `--with-ouroboros`가 프로젝트 MCP도 등록한다. OpenCode 2.x는 MCP 클라이언트로 연결하고 실행과 모델 호출은 Pi에 맡기며, agy는 Ouroboros 워커로 쓴다. 나머지 조합에는 각 원본의 설치 절차를 안내한다. Ouroboros의 MCP 서버에는 `uvx`와 Python 3.12 이상이 필요하다. Superpowers와 Ouroboros는 설계 인터뷰 요청이 겹치므로 한 프로젝트에서 먼저 쓸 워크플로를 정한다.
 
 ## 하네스 (`--harness`)
 

@@ -18,6 +18,7 @@ SKILL_ROOT = ".agents/skills/"
 CLAUDE_SETTINGS = ".claude/settings.json"
 CLAUDE_MARKETS = {"impeccable": "impeccable", "superpowers": "superpowers-dev", "ouroboros": "ouroboros"}
 CLAUDE_FIELDS = ("extraKnownMarketplaces", "enabledPlugins")
+MCP_CONFIGS = {"pi": (".pi/mcp.json", "mcpServers"), "opencode": (".opencode/opencode.json", "mcp")}
 PORTABLE_PART = re.compile(r"[A-Za-z0-9_.-]+")
 DIGEST = re.compile(r"[a-f0-9]{64}")
 RESERVED = {"con", "prn", "aux", "nul", *(f"{kind}{n}" for kind in ("com", "lpt") for n in range(1, 10))}
@@ -118,6 +119,11 @@ def load_manifest(directory, addon):
                 not PORTABLE_PART.fullmatch(source["pin"])
             ):
                 raise ValueError("Claude plugins require a pinned GitHub marketplace and a Claude target")
+            if route["via"] == "project-mcp" and (
+                addon != "ouroboros" or harness not in MCP_CONFIGS
+                or not re.fullmatch(r"v\d+\.\d+\.\d+", source["pin"])
+            ):
+                raise ValueError("project MCP requires a pinned Ouroboros release and a supported target")
     except (TypeError, ValueError) as error:
         raise ValueError(f"{path.name}: {error}") from error
     return config
@@ -144,6 +150,10 @@ def validate_route(route):
         require_keys(route, ("via", "scope"))
         if route["scope"] != "project":
             raise ValueError("Claude plugin routes must be project scoped")
+    elif route["via"] == "project-mcp":
+        require_keys(route, ("via", "scope", "message"))
+        if route["scope"] != "project" or not isinstance(route["message"], str) or not route["message"].strip():
+            raise ValueError("project MCP routes require project scope and setup instructions")
     else:
         raise ValueError("invalid installation route")
 
@@ -152,7 +162,7 @@ def load_state(path):
     if not path.exists():
         return {"schema_version": 1, "enabled": [], "files": {}}
     state = read_json(path)
-    require_keys(state, ("schema_version", "enabled", "files"), ("claude",))
+    require_keys(state, ("schema_version", "enabled", "files"), ("claude", "mcp"))
     if type(state["schema_version"]) is not int or state["schema_version"] != 1:
         raise ValueError("unsupported add-on receipt schema")
     string_list(state["enabled"], ADDON_IDS)
@@ -185,6 +195,13 @@ def load_state(path):
                 else:
                     require_keys(value, ("source",))
                     require_keys(value["source"], ("source", "repo", "ref"))
+    require_keys(state.get("mcp", {}), (), MCP_CONFIGS)
+    for receipt in state.get("mcp", {}).values():
+        require_keys(receipt, ("created", "values"))
+        if ("ouroboros" not in state["enabled"] or type(receipt["created"]) is not bool
+                or not isinstance(receipt["values"], list) or not 1 <= len(receipt["values"]) <= 2
+                or not all(isinstance(value, dict) for value in receipt["values"])):
+            raise ValueError("invalid project MCP receipt")
     return state
 
 
@@ -240,6 +257,7 @@ def plan(directory, selected, harness, dry_run, target, *, preview=True):
     desired = {}
     enabled = set()
     claude = {}
+    mcp = {}
     selected_harnesses = HARNESSES if harness == "all" else (harness,)
     for addon in selected:
         manifest = load_manifest(directory, addon)
@@ -267,6 +285,12 @@ def plan(directory, selected, harness, dry_run, target, *, preview=True):
                     print(f"  {CLAUDE_SETTINGS}: {addon}@{CLAUDE_MARKETS[addon]}")
                     print(f"  {manifest['verify']}")
                 continue
+            if route["via"] == "project-mcp":
+                mcp[name] = ouroboros_mcp(name, pin[1:])
+                if preview:
+                    print(f"  {MCP_CONFIGS[name][0]}: ouroboros")
+                    print(f"  {route['message']}")
+                continue
             enabled.add(addon)
             payload_root = directory / "payload" / addon / pin
             if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", pin):
@@ -285,7 +309,86 @@ def plan(directory, selected, harness, dry_run, target, *, preview=True):
                             if x.split(".")[0] in selected or x.startswith("dok3-")]
         if preview and active_conflicts:
             print(f"  Overlapping skill triggers: {', '.join(active_conflicts)}")
-    return desired, enabled, claude
+    return desired, enabled, claude, mcp
+
+
+def ouroboros_mcp(harness, version):
+    command = [
+        "uvx", "--isolated", "--python", ">=3.12", "--from", f"ouroboros-ai[mcp]=={version}",
+        # OpenCode V2 is a client here. Ouroboros's OpenCode worker still uses the removed --pure flag.
+        "ouroboros", "mcp", "serve", "--runtime", "pi", "--llm-backend", "pi",
+    ]
+    if harness == "pi":
+        return {"command": command[0], "args": command[1:]}
+    return {"type": "local", "command": command, "timeout": 300000}
+
+
+def read_mcp_config(path, field):
+    config = read_json(path) if path.exists() else {}
+    if not isinstance(config, dict) or not isinstance(config.get(field, {}), dict):
+        raise ValueError(f"{path.name}: expected an object for {field}")
+    return config
+
+
+def opencode_registration_exists(target):
+    # OpenCode can read these files as well. Let the project own its existing registration.
+    if any(project_path(target, relative).exists()
+           for relative in ("opencode.jsonc", ".opencode/opencode.jsonc")):
+        return True
+    config = read_mcp_config(project_path(target, "opencode.json"), "mcp")
+    return "ouroboros" in config.get("mcp", {})
+
+
+def sync_mcp(target, state_path, state, desired, dry_run):
+    owned = state.get("mcp", {}).copy()
+    for harness in sorted(owned.keys() | desired.keys()):
+        relative, field = MCP_CONFIGS[harness]
+        path = project_path(target, relative)
+        receipt = owned.get(harness)
+        value = desired.get(harness)
+        config = read_mcp_config(path, field)
+        servers = config.get(field, {})
+        current = servers.get("ouroboros")
+        if "ouroboros" in servers and (not receipt or current not in receipt["values"]):
+            print(f"  Keep {relative}: ouroboros (pre-existing or locally changed)")
+            continue
+        if value is not None and harness == "opencode" and opencode_registration_exists(target):
+            print("  Use the existing OpenCode configuration for Ouroboros. See presets/addons/README.md.")
+            value = None
+        if value is None:
+            if "ouroboros" not in servers:
+                owned.pop(harness, None)
+                continue
+            print(f"  {'Would remove' if dry_run else 'Remove'} {relative}: ouroboros")
+            if not dry_run:
+                del servers["ouroboros"]
+                if not servers:
+                    del config[field]
+                if not config and receipt["created"]:
+                    path.unlink()
+                else:
+                    write_project_json(path, config)
+                owned.pop(harness)
+            continue
+        if current == value:
+            owned[harness] = dict(receipt, values=[value])
+            continue
+        print(f"  {'Would set' if dry_run else 'Set'} {relative}: ouroboros")
+        if not dry_run:
+            created = receipt["created"] if receipt else not path.exists()
+            values = [value] if current is None else [current, value]
+            owned[harness] = {"created": created, "values": values}
+            state["mcp"] = owned
+            state["enabled"] = sorted(set(state["enabled"]) | {"ouroboros"})
+            save_state(state_path, state)
+            config.setdefault(field, {})["ouroboros"] = value
+            write_project_json(path, config)
+            owned[harness]["values"] = [value]
+    if not dry_run:
+        if owned:
+            state["mcp"] = owned
+        else:
+            state.pop("mcp", None)
 
 
 def claude_key(addon, field):
@@ -306,7 +409,7 @@ def read_claude(path):
     return settings
 
 
-def write_claude(path, settings):
+def write_project_json(path, settings):
     mode = path.stat().st_mode & 0o777 if path.exists() else 0o644
     atomic_write(path, (json.dumps(settings, indent=2, ensure_ascii=False) + "\n").encode(), mode=mode)
 
@@ -326,7 +429,7 @@ def stage_claude(target, stage, owned):
             if owns_claude_value(field, value, fields[field]):
                 staged.setdefault(field, {})[key] = value
     if staged_path.exists() or staged:
-        write_claude(staged_path, staged)
+        write_project_json(staged_path, staged)
 
 
 def sync_claude(target, state_path, state, desired, dry_run):
@@ -385,7 +488,7 @@ def sync_claude(target, state_path, state, desired, dry_run):
         state["claude"] = pending
         state["enabled"] = sorted(set(state["enabled"]) | pending.keys())
         save_state(state_path, state)
-        write_claude(path, settings)
+        write_project_json(path, settings)
     if final:
         state["claude"] = final
     else:
@@ -436,6 +539,8 @@ def sync_files(target, state_path, state, desired, enabled, dry_run):
         return
     for relative in obsolete:
         del files[relative]
+    if state.get("mcp"):
+        enabled.add("ouroboros")
     state["enabled"] = sorted(enabled | {r["addon"] for r in files.values()} | state.get("claude", {}).keys())
     for relative, (addon, _, dest, data) in sorted(desired.items()):
         receipt = files.get(relative)
@@ -498,6 +603,7 @@ def main():
         return
     if args.operation == "uninstall":
         sync_claude(target, state_path, state, {}, args.dry_run)
+        sync_mcp(target, state_path, state, {}, args.dry_run)
         remove_owned(target, state, state["files"], args.dry_run)
         if not args.dry_run and state_path.exists():
             state_path.unlink()
@@ -505,12 +611,18 @@ def main():
     recorded = {addon for addon in state["enabled"] if (args.source / f"{addon}.json").is_file()}
     selected = sorted(set(args.addon) | recorded)
     if args.operation == "validate":
-        _, _, claude = plan(args.source, selected, args.harness, False, target, preview=False)
+        _, _, claude, mcp = plan(args.source, selected, args.harness, False, target, preview=False)
         if claude or state.get("claude"):
             read_claude(project_path(target, CLAUDE_SETTINGS))
+        for harness in mcp.keys() | state.get("mcp", {}).keys():
+            relative, field = MCP_CONFIGS[harness]
+            read_mcp_config(project_path(target, relative), field)
+            if harness == "opencode":
+                opencode_registration_exists(target)
     else:
-        desired, enabled, claude = plan(args.source, selected, args.harness, args.dry_run, target)
+        desired, enabled, claude, mcp = plan(args.source, selected, args.harness, args.dry_run, target)
         sync_claude(target, state_path, state, claude, args.dry_run)
+        sync_mcp(target, state_path, state, mcp, args.dry_run)
         sync_files(target, state_path, state, desired, enabled, args.dry_run)
 
 

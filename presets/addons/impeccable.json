@@ -27,17 +27,17 @@
     "agy": {
       "via": "guide",
       "scope": "on-demand",
-      "message": "Use the Antigravity skill files from the upstream installation guide at https://github.com/pbakaus/impeccable/blob/d4dcd9d717d126dd95eb2b16fa8cde0b78296b16/README.md."
+      "message": "Copy upstream .agent/skills/impeccable to the same path in your workspace. Source: https://github.com/pbakaus/impeccable/blob/d4dcd9d717d126dd95eb2b16fa8cde0b78296b16/README.md."
     },
     "pi": {
       "via": "guide",
       "scope": "on-demand",
-      "message": "Use the Pi skill files from the upstream installation guide at https://github.com/pbakaus/impeccable/blob/d4dcd9d717d126dd95eb2b16fa8cde0b78296b16/README.md."
+      "message": "Copy upstream .pi/skills/impeccable to the same path in your project. Trust the project to load the skill. Source: https://github.com/pbakaus/impeccable/blob/d4dcd9d717d126dd95eb2b16fa8cde0b78296b16/README.md."
     },
     "opencode": {
       "via": "guide",
       "scope": "on-demand",
-      "message": "Install the OpenCode skill and command files described at https://github.com/pbakaus/impeccable/blob/d4dcd9d717d126dd95eb2b16fa8cde0b78296b16/README.md."
+      "message": "Copy upstream .opencode/skills/impeccable and .opencode/commands/impeccable.md to those project paths. Source: https://github.com/pbakaus/impeccable/blob/d4dcd9d717d126dd95eb2b16fa8cde0b78296b16/README.md."
     },
     "hermes": {
       "via": "guide",

@@ -26,17 +26,17 @@
     "agy": {
       "via": "guide",
       "scope": "on-demand",
-      "message": "The pinned release supports Antigravity CLI as a worker, without project MCP registration. See https://github.com/Q00/ouroboros/blob/v0.51.13/docs/runtime-guides/antigravity.md."
+      "message": "Use agy as an Ouroboros workflow worker. After configuring the Antigravity CLI account, use uvx --python '>=3.12' --from 'ouroboros-ai[mcp]==0.51.13' ouroboros run workflow seed.yaml --runtime antigravity. See https://github.com/Q00/ouroboros/blob/v0.51.13/docs/runtime-guides/antigravity.md."
     },
     "pi": {
-      "via": "guide",
-      "scope": "on-demand",
-      "message": "Follow the upstream Pi bridge setup at https://github.com/Q00/ouroboros/blob/v0.51.13/docs/getting-started.md."
+      "via": "project-mcp",
+      "scope": "project",
+      "message": "Trust the Pi project, then run pi mcp list to verify the project server. For the optional /ooo bridge, see https://github.com/Q00/ouroboros/blob/v0.51.13/docs/getting-started.md."
     },
     "opencode": {
-      "via": "guide",
-      "scope": "on-demand",
-      "message": "Follow the OpenCode runtime guide at https://github.com/Q00/ouroboros/blob/v0.51.13/docs/runtime-guides/opencode.md."
+      "via": "project-mcp",
+      "scope": "project",
+      "message": "OpenCode uses this MCP server with Pi as the worker and model host. Install Pi and configure a model provider there. See presets/addons/README.md for the OpenCode V2 compatibility details."
     },
     "hermes": {
       "via": "guide",
@@ -55,8 +55,6 @@
     "mcp": [
       "codex",
       "agy",
-      "pi",
-      "opencode",
       "hermes"
     ]
   },

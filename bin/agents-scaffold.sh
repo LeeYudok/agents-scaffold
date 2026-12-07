@@ -53,7 +53,8 @@ Usage:
   --with-pae / --with-dok3orchestrator / --with-ecc
                  Show installation or on-demand guidance for the selected add-on.
   --with-impeccable / --with-superpowers / --with-ouroboros
-                 Enable the project plugin in Claude Code or show the upstream setup for other harnesses.
+                 Register the project plugin in Claude Code. Ouroboros also registers project MCP
+                 in Pi and OpenCode. Other combinations show the upstream setup.
   --yes          Skip interactive prompts (non-interactive mode).
   --force        With --update, replace differing files after saving unique .bak-* backups.
   --dry-run      Change nothing. Print the files an install (or --update) would add or overwrite.
