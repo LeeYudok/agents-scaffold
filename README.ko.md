@@ -188,7 +188,7 @@ Blocked: a .env-type file is staged. Commit is not allowed.
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | 게이트가 커밋을 막았다, `AGENTS.md` 를 읽지 않는다, `.new` 파일, 기존 훅·husky, Windows 심볼릭 링크, 제거 |
 | [docs/SKILLS.md](docs/SKILLS.md) | 스킬 묶음, 플러그인 마켓플레이스, `npx skills`, `install-skills.sh` |
 | [docs/INTERNALS.md](docs/INTERNALS.md) | 내부 구조 — 생성되는 전체 트리, 레포 구성, 주요 패턴 |
-| [docs/OFFLINE_INSTALL.md](docs/OFFLINE_INSTALL.md) | 폐쇄망·Windows 설치 — 오프라인 번들, Git Bash, `.cmd` 런처, `python3` 설정 |
+| [docs/OFFLINE_INSTALL.md](docs/OFFLINE_INSTALL.md) | 폐쇄망·Windows 설치 — 오프라인 번들, Git Bash, `.cmd` 런처, `bun` 설정 |
 | [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md) | 취약점 제보, 안전하게 설치하기, 버전별 변경 내역(영어) |
 | [docs/PRESET_SPEC.md](docs/PRESET_SPEC.md) | 스택 프리셋 규격 |
 | [AGENTS.LEEYUDOK.md](AGENTS.LEEYUDOK.md) | `AGENTS.md` 위에 얹는 메인테이너 개인 레이어 — `AGENTS.<NAME>.md` 작성 예시, 하네스별 사용 가능성, 도구 버전. 자기 레이어는 `.claude/scripts/personal-layer.sh on <NAME>` 으로 켠다 |

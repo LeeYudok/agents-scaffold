@@ -14,10 +14,11 @@ Claude Code on Windows also runs hooks and shell commands through Git Bash.
 | Requirement | Used for | Installer to carry in |
 |---|---|---|
 | Git for Windows | bash, git, sed, awk, tar, sha256sum | [git-scm.com/downloads/win](https://git-scm.com/downloads/win) — 64-bit Standalone Installer |
-| Python 3 | `observe-lite.sh` / `stop-memory-remind.sh` hooks, `.claude/scripts/knowledge_graph.py` | [python.org/downloads/windows](https://www.python.org/downloads/windows/) — Windows installer (64-bit) |
+| bun | hook adapter (`hook-adapter.ts`), helper hooks, install state, add-on management | [github.com/oven-sh/bun/releases](https://github.com/oven-sh/bun/releases) — `bun-windows-x64.zip` |
+| Python 3 (optional) | `.claude/scripts/knowledge_graph.py` only | [python.org/downloads/windows](https://www.python.org/downloads/windows/) — Windows installer (64-bit) |
 | agents-scaffold bundle | the template itself | built in step 1 below |
 
-Stack tools (`bun`, `go`, `cargo`, `ruff`, ...) are used by the pre-commit gate **only when
+Stack tools (`go`, `cargo`, `ruff`, ...) are used by the pre-commit gate **only when
 present** — missing tools skip their checks. Bring them in separately from your internal mirror.
 
 Git for Windows can be installed with `windows/install-git.cmd` from [LeeYudok/dotfiles](https://github.com/LeeYudok/dotfiles) — carry that
@@ -80,17 +81,19 @@ agents-scaffold\bin\agents-scaffold.cmd C:/work/myproj --stack springboot --yes
 The install appends a hook LF rule (`.claude/hooks/*.sh text eol=lf`) to the target repo's
 `.gitattributes`, so teammates checking out with `core.autocrlf=true` do not get CRLF hooks.
 
-## 5. `python3` on Windows
+## 5. `bun` on Windows
 
-The hooks call `python3`. The python.org installer creates `python` and `py`, not `python3`.
-The `...\WindowsApps\python3.exe` on PATH is a stub that redirects to the Microsoft Store and
-fails in a closed network.
+The hook adapter, the helper hooks, and the installer's state and add-on handling run on `bun` (#237, #239, #240).
 
-1. Settings → Apps → Advanced app settings → **App execution aliases**: turn off `python.exe` and `python3.exe`
-2. In the Python install folder (e.g. `C:\Program Files\Python312\`), copy `python.exe` to `python3.exe`
-3. Check from Git Bash: `python3 -c "import sys; print(sys.version)"`
+1. Unzip `bun-windows-x64.zip` and put `bun.exe` in a folder on PATH (e.g. `%USERPROFILE%\.bun\bin`)
+2. Check from Git Bash: `bun --version`
 
-The `.cmd` launcher runs this check for you; on failure it warns and continues the install.
+The `.cmd` launcher runs this check for you; on failure it warns and continues the install. Without bun the
+hook adapter is not generated, `observe-lite` skips recording, and add-ons (`--addon`) cannot be installed.
+
+`knowledge_graph.py` also needs `python3`. The python.org installer does not create `python3`, and the
+`...\WindowsApps\python3.exe` on PATH is a Microsoft Store stub that fails in a closed network. Turn off
+`python3.exe` under **App execution aliases** and copy `python.exe` in the install folder to `python3.exe`.
 
 ## 6. Skill symlink — it depends on the environment (#61)
 
@@ -125,7 +128,7 @@ bash agents-scaffold/bin/agents-scaffold.sh --update /c/work/myproj
 | `$'\r': command not found` | Hooks checked out with CRLF → check the `.gitattributes` rule, then `git add --renormalize .claude/hooks && rm .claude/hooks/*.sh && git checkout -- .claude/hooks` |
 | `Error: template download failed` | Script run outside the bundle tree → see the note in step 4 |
 | `Git Bash not found` | Git for Windows missing or in a non-standard path → set `AGENTS_SCAFFOLD_BASH` |
-| Hooks silently do nothing | `python3` is the Store stub → step 5 |
+| Hooks silently do nothing | Git Bash cannot find `bun` → step 5 |
 | Gate warning `.claude/skills is a plain file` | Repo committed with the symlink, cloned on a PC without symlink support → step 6 (switch everyone to the copy) |
 | Gate block `staged .claude/skills (copy) differs` | Only the copy was edited, or only one side staged or deleted → fix the files the message lists as in step 6 and stage them by name |
 | Claude Code cannot find Git Bash | Non-standard path → set `CLAUDE_CODE_GIT_BASH_PATH` to the full `bash.exe` path |
