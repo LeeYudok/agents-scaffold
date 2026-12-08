@@ -105,7 +105,7 @@
         },
         "lifecycle_hooks": {
           "verdict": "partial",
-          "target": ".codex/hooks.json (generated from .claude/settings.json via .claude/hooks/hook-adapter.py, #65)",
+          "target": ".codex/hooks.json (generated from .claude/settings.json via .claude/hooks/hook-adapter.ts, #65)",
           "evidence": "spike-codex-contract.sh --dynamic(codex-cli 0.160.0, 2026-10-04): 신뢰 프로젝트 + --dangerously-bypass-hook-trust 에서 SessionStart·UserPromptSubmit·Stop 3/3 실행, 훅 정의 신뢰(/hooks 검토) 없이는 0/3, 미신뢰 프로젝트는 우회 플래그로도 0/3(#60). 입력은 Claude 와 거의 같고(apply_patch 는 패치 텍스트) Stop 의 decision:block 을 받는다. 산출물이 settings.json 에서 생성한 hooks.json 이 어댑터를 거쳐 observe-lite(Bash 기록)·stop-memory-remind(세션 표시)를 실행(hooks_adapter pass, #65). 신뢰에 묶인 조기 피드백이지 강제선이 아니다. codex-cli 0.163.0 spike 재측정(2026-10-19 UTC·KST 10-20, #73): 판정 동일. codex-cli 0.166.0 spike 재측정(2026-11-04, #90): 판정 동일"
         },
         "oob_gate": {
@@ -171,7 +171,7 @@
         },
         "lifecycle_hooks": {
           "verdict": "partial",
-          "target": ".agents/hooks.json (generated from .claude/settings.json via .claude/hooks/hook-adapter.py, #65)",
+          "target": ".agents/hooks.json (generated from .claude/settings.json via .claude/hooks/hook-adapter.ts, #65)",
           "evidence": "https://antigravity.google/docs/hooks/ + spike-agy-contract.sh --dynamic(1.2.16 headless, 2026-10-04): PreInvocation·PostInvocation·PreToolUse·Stop 4/4 실행, 신뢰 확인 절차 없음(#60). 입력은 camelCase(conversationId·toolCall), 훅 cwd 는 .agents/, Stop 은 decision:continue 로 한 턴 더. 산출물이 settings.json 에서 생성한 hooks.json 이 어댑터를 거쳐 observe-lite(Bash 기록)·stop-memory-remind(세션 표시)를 실행(hooks_adapter pass, #65). 조기 피드백이지 강제선이 아니다. spike-agy-contract.sh --dynamic(1.4.2 headless, 2026-10-19 UTC·KST 10-20, #73): 4/4 실행·hooks_adapter pass 로 동일. hooks.json 은 {\"<이름>\":{...}} 래퍼 형식만 실행되고 평면 {\"enabled\":true,\"PreInvocation\":[...]} 형식은 0회, 래퍼 안 enabled:false 면 비활성. spike-agy-contract.sh --dynamic(1.5.0 headless, 2026-11-04, #90): 판정 동일"
         },
         "oob_gate": {
@@ -224,7 +224,7 @@
         "lifecycle_hooks": {
           "verdict": "n/a",
           "target": ".pi/extensions/ (TS/JS, not JSON hooks)",
-          "evidence": "Pi 는 JSON 훅이 아니라 TypeScript/JavaScript 확장(.pi/extensions/)을 사용하므로 hook-adapter.py 대상이 아니다"
+          "evidence": "Pi 는 JSON 훅이 아니라 TypeScript/JavaScript 확장(.pi/extensions/)을 사용하므로 hook-adapter.ts 대상이 아니다"
         },
         "oob_gate": {
           "verdict": "pass",

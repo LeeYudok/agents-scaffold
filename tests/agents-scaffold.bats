@@ -1310,7 +1310,7 @@ assert any("write_to_file" in g["matcher"] for g in agy["PostToolUse"])
 def commands(groups):
     return [h["command"] for g in groups for h in (g["hooks"] if "hooks" in g else [g])]
 cmds = commands(codex["PostToolUse"]) + commands(agy["Stop"])
-assert cmds and all("hook-adapter.py" in c for c in cmds), cmds
+assert cmds and all(c.startswith("bun ") and "hook-adapter.ts" in c for c in cmds), cmds
 assert any("stop-memory-remind.sh" in g["command"] for g in agy["Stop"])
 PY
 }
@@ -1323,15 +1323,32 @@ PY
     run bash "$SCRIPT" "$t" --forge github --harness "$h" --name "hooks-$h" --yes
     [ "$status" -eq 0 ]
     [ -f "$t/.claude/settings.json" ]
-    [ -f "$t/.claude/hooks/hook-adapter.py" ]
+    [ -f "$t/.claude/hooks/hook-adapter.ts" ]
     [ -f "$t/.agents/src/hooks.json" ]
-    python3 "$t/.claude/hooks/hook-adapter.py" sync-claude "$t/.agents/src/hooks.json" "$t/.claude/settings.json" --check
+    bun "$t/.claude/hooks/hook-adapter.ts" sync-claude "$t/.agents/src/hooks.json" "$t/.claude/settings.json" --check
     case "$h" in
       claude) [ ! -e "$t/.codex/hooks.json" ]; [ ! -e "$t/.agents/hooks.json" ] ;;
       codex)  [ -f "$t/.codex/hooks.json" ]; [ ! -e "$t/.agents/hooks.json" ] ;;
       agy)    [ -f "$t/.agents/hooks.json" ]; [ ! -e "$t/.codex/hooks.json" ] ;;
     esac
   done
+}
+
+@test "--update regenerates hooks.json made by the old python adapter (#237)" {
+  t="$BATS_TEST_TMPDIR/hooks-py"
+  mkdir -p "$t"
+  git -C "$t" init -q
+  run bash "$SCRIPT" "$t" --forge github --harness codex --name hookspy-app --yes
+  [ "$status" -eq 0 ]
+  # 옛 설치가 만든 생성물처럼 바꾼다: python3 ".../hook-adapter.py" run ...
+  sed -e 's/hook-adapter\.ts/hook-adapter.py/g' -e 's/"bun /"python3 /g' "$t/.codex/hooks.json" > "$t/.codex/hooks.json.old"
+  mv "$t/.codex/hooks.json.old" "$t/.codex/hooks.json"
+  grep -q 'hook-adapter.py' "$t/.codex/hooks.json"
+  run bash "$SCRIPT" "$t" --update --yes
+  [ "$status" -eq 0 ]
+  run grep -q 'hook-adapter.py' "$t/.codex/hooks.json"
+  [ "$status" -ne 0 ]
+  grep -q '"bun .*hook-adapter.ts' "$t/.codex/hooks.json"
 }
 
 @test "hook adapters keep a user-owned hooks.json and follow --update --harness (#65)" {

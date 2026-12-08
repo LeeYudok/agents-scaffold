@@ -1,0 +1,488 @@
+#!/usr/bin/env bun
+/**
+ * 하네스 훅 어댑터 (#65, #201, #237) — bun 과 node: 표준 모듈만 쓴다.
+ *
+ * 훅의 원본은 런타임 중립 정의 .agents/src/hooks.json 이다(#201). 훅 스크립트는 .claude/hooks/* 에 있다.
+ * Claude Code(.claude/settings.json 의 hooks)·Codex(.codex/hooks.json)·agy(.agents/hooks.json)는 이 원본에서
+ * 생성한다. Codex 와 agy 는 이벤트·입력 JSON·응답 형식이 Claude 와 달라서 실행 시 변환도 이 스크립트가 맡는다.
+ *
+ *   emit <claude|codex|agy> <원본>
+ *       원본의 훅을 그 하네스 형식으로 stdout 에 낸다. 원본은 중립 정의 또는 옛 원본인 settings.json 이다.
+ *   sync-claude <hooks.json> <settings.json> [--check]
+ *       settings.json 의 hooks 키만 중립 정의로 다시 쓴다. --check 는 쓰지 않고, 다르면 1 로 끝난다.
+ *   import <settings.json>
+ *       옛 설치의 settings.json 훅을 중립 정의로 바꿔 stdout 에 낸다(--update 마이그레이션).
+ *   run <codex|agy> <Event> <claude-matcher> <claude-command>
+ *       하네스가 넘긴 입력을 Claude 형식으로 바꿔 원래 훅 명령을 실행하고, 응답을 하네스 형식으로 돌려준다.
+ *
+ * 중립 정의 형식(version 1): {"version": 1, "hooks": [항목, ...]}. 항목 키는 다음과 같다.
+ *   event    pre_tool·post_tool·session_start·user_prompt·stop. 그 밖의 값은 Claude 이벤트 이름으로 보고 그대로 쓴다.
+ *   tools    툴 이벤트의 대상 — shell·edit·write·multi_edit. 이 이름으로 못 적는 matcher 는 matcher 에 원문으로 둔다.
+ *   matcher  비-툴 이벤트의 matcher(예: session_start 의 compact), 또는 tools 로 못 적는 툴 matcher 원문.
+ *   when     툴 하나에 거는 인자 조건(Claude 의 if, 예: shell + "git commit*" → "Bash(git commit*)").
+ *   run      프로젝트 루트 기준 스크립트 경로. 절대·변수 경로가 필요하면 run 대신 command 에 원문을 둔다.
+ *   timeout  초 단위. on_failure 는 Claude 의 onFailure 다.
+ *   harnesses  이 항목을 생성할 하네스 목록. 없으면 지원하는 모든 하네스다.
+ *   claude   Claude 훅 항목에만 더할 키(예: async). 중립 키로 못 옮기는 값은 import 가 여기에 둔다.
+ *
+ * 실측(codex-cli 0.160.0, agy 1.2.16, 2026-10-04):
+ * - Codex 입력은 Claude 와 거의 같다(session_id·cwd·tool_name·tool_input·tool_response). 셸은 tool_name
+ *   "Bash", 파일 편집은 "apply_patch" 이고 tool_input.command 에 패치 텍스트가 온다. Stop 응답
+ *   {"decision":"block","reason":...} 를 Claude 와 같이 받아 한 턴 더 돈다. 훅은 세션 cwd 에서 실행된다.
+ *   0.166.0 부터 Pre/PostToolUse·PermissionRequest 입력의 cwd 는 세션 cwd 가 아니라 그 명령의 workdir 다(#90).
+ * - agy 입력은 camelCase 다(conversationId·workspacePaths·toolCall{name,args}). 셸은 run_command
+ *   (args.CommandLine), 파일 편집은 write_to_file·replace_file_content·multi_replace_file_content·sed_file
+ *   (args.TargetFile). PostToolUse 에 명령 출력은 없다. Stop 은 {"decision":"continue","reason":...} 로
+ *   한 턴 더 돈다. 훅은 hooks.json 이 있는 .agents/ 에서 실행된다.
+ * - 둘 다 프로젝트 경로 환경변수가 없어서 CLAUDE_PROJECT_DIR 를 여기서 채운다.
+ *
+ * 옮기지 않는 것: PreToolUse(커밋 게이트는 .git/hooks 가 맡는다, 차단 의미도 하네스마다 다르다),
+ * prompt 타입 훅, matcher 가 걸린 비-툴 이벤트(SessionStart "compact" 등 — 두 하네스에 대응물이 없다, #72).
+ *
+ * 이 파일은 hook-adapter.py 를 옮긴 것이다(#237). 생성물이 부르는 명령은 `bun ".../hook-adapter.ts" run ...` 이다.
+ */
+
+import { spawnSync } from "node:child_process";
+import { readFileSync, renameSync, writeFileSync } from "node:fs";
+import { isAbsolute, join, normalize as normPath } from "node:path";
+
+type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
+type Obj = { [k: string]: Json };
+type Harness = "codex" | "agy";
+
+const USAGE = readUsage();
+const TOOL_EVENTS = new Set(["PostToolUse"]);
+export const SUPPORTED: Record<Harness, Set<string>> = {
+  codex: new Set(["PostToolUse", "Stop", "SessionStart", "UserPromptSubmit"]),
+  agy: new Set(["PostToolUse", "Stop"]),
+};
+// Claude 툴 이름 → 하네스 툴 이름(matcher). 목록에 없는 이름은 그 하네스에서 옮기지 않는다.
+const TOOL_MAP: Record<Harness, Record<string, string[]>> = {
+  codex: { Bash: ["Bash"], Edit: ["apply_patch"], Write: ["apply_patch"], MultiEdit: ["apply_patch"] },
+  agy: {
+    Bash: ["run_command"],
+    Edit: ["replace_file_content", "multi_replace_file_content", "sed_file"],
+    Write: ["write_to_file"],
+    MultiEdit: ["multi_replace_file_content"],
+  },
+};
+const AGY_WRITE_TOOLS = new Set(["write_to_file"]);
+const AGY_EDIT_TOOLS = new Set(["replace_file_content", "multi_replace_file_content", "sed_file"]);
+// 패치 지시어 → Claude 툴 이름. 새 파일은 Write, 수정·이동은 Edit (Write 전용 훅이 추가를 놓치지 않게)
+const PATCH_FILE = /^\*\*\* (Add File|Update File|Move to): (.+?)\s*$/gm;
+const PATCH_TOOL: Record<string, string> = { "Add File": "Write", "Update File": "Edit", "Move to": "Edit" };
+// hooks.json 안에서 어댑터를 찾는 방법 — codex 는 세션 cwd, agy 는 .agents/ 에서 실행된다
+export const ADAPTER_PATH: Record<Harness, string> = {
+  codex: '"$(git rev-parse --show-toplevel 2>/dev/null || pwd)/.claude/hooks/hook-adapter.ts"',
+  agy: '"$(git rev-parse --show-toplevel 2>/dev/null || echo ..)/.claude/hooks/hook-adapter.ts"',
+};
+
+const NEUTRAL_EVENTS: Record<string, string> = {
+  pre_tool: "PreToolUse",
+  post_tool: "PostToolUse",
+  session_start: "SessionStart",
+  user_prompt: "UserPromptSubmit",
+  stop: "Stop",
+};
+const NEUTRAL_TOOLS: Record<string, string> = { shell: "Bash", edit: "Edit", write: "Write", multi_edit: "MultiEdit" };
+const CLAUDE_TOOL_EVENTS = new Set(["PreToolUse", "PostToolUse", "PostToolUseFailure", "PermissionRequest"]);
+const PROJECT_VAR = "${CLAUDE_PROJECT_DIR}/";
+const NEUTRAL_COMMENT =
+  "Runtime-neutral hook definitions (#201). Source for .claude/settings.json hooks, .codex/hooks.json " +
+  "and .agents/hooks.json — generated by .claude/hooks/hook-adapter.ts; see its header comment for the format.";
+const CLAUDE_IF = /^(\w+)\(([\s\S]*)\)$/;
+
+export class NeutralError extends Error {}
+
+const has = (o: Obj, k: string) => Object.prototype.hasOwnProperty.call(o, k);
+const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
+const str = (v: Json | undefined): string => (typeof v === "string" ? v : "");
+/** Python 의 `x or default`: 빈 문자열·빈 배열·빈 객체·0·null 이면 default. */
+function or<T>(v: Json | undefined, d: T): Json | T {
+  if (v === undefined || v === null || v === false || v === 0 || v === "") return d;
+  if (Array.isArray(v) && v.length === 0) return d;
+  if (isObj(v) && Object.keys(v).length === 0) return d;
+  return v;
+}
+
+function readUsage(): string {
+  const src = readFileSync(import.meta.path, "utf8");
+  const m = /\/\*\*\n([\s\S]*?)\*\//.exec(src);
+  return m ? m[1].replace(/^ \* ?/gm, "") : "hook-adapter";
+}
+
+export function isNeutral(doc: Json): boolean {
+  return isObj(doc) && has(doc, "version") && Array.isArray(doc.hooks);
+}
+
+/** 중립 정의 → Claude settings.json 의 hooks 값. harness 는 항목의 harnesses 필터에 쓴다. */
+export function neutralToClaude(doc: Obj, harness = "claude"): Obj {
+  if (doc.version !== 1) throw new NeutralError(`unsupported hooks.json version: ${pyRepr(doc.version)}`);
+  const out: Obj = {};
+  (doc.hooks as Json[]).forEach((raw, i) => {
+    const where = `hooks[${i}]`;
+    if (!isObj(raw) || !or(raw.event, "")) throw new NeutralError(`${where}: event is required`);
+    const item = raw;
+    const only = item.harnesses;
+    if (only !== undefined && only !== null && !(only as Json[]).includes(harness)) return;
+    const event = NEUTRAL_EVENTS[item.event as string] ?? (item.event as string);
+    const tools = or(item.tools, []) as string[];
+    const unknown = tools.filter((t) => !has(NEUTRAL_TOOLS, t));
+    if (unknown.length) throw new NeutralError(`${where}: unknown tools ${pyRepr(unknown)}`);
+    if (tools.length && or(item.matcher, "")) throw new NeutralError(`${where}: use either tools or matcher`);
+    const matcher = tools.length ? tools.map((t) => NEUTRAL_TOOLS[t]).join("|") : str(or(item.matcher, "") as Json);
+    const extra = or(item.claude, {}) as Obj;
+    let hook: Obj;
+    if ((has(extra, "type") ? extra.type : "command") !== "command") {
+      hook = {}; // prompt 등 Claude 전용 훅 — claude 키가 항목 전체다
+    } else if (has(item, "run") === has(item, "command")) {
+      throw new NeutralError(`${where}: give exactly one of run or command`);
+    } else {
+      const command = has(item, "run") ? PROJECT_VAR + item.run : (item.command as string);
+      hook = { type: "command", command };
+    }
+    if (item.when !== undefined && item.when !== null) {
+      if (tools.length !== 1) throw new NeutralError(`${where}: when needs exactly one tool`);
+      hook.if = `${NEUTRAL_TOOLS[tools[0]]}(${item.when})`;
+    }
+    if (has(item, "timeout")) hook.timeout = item.timeout;
+    if (has(item, "on_failure")) hook.onFailure = item.on_failure;
+    Object.assign(hook, extra);
+    const group: Obj = matcher ? { matcher, hooks: [hook] } : { hooks: [hook] };
+    ((out[event] ??= []) as Json[]).push(group);
+  });
+  return out;
+}
+
+/** Claude settings.json 의 hooks 값 → 중립 정의(옛 설치 마이그레이션). prompt 등 비-command 훅은 claude 키에 둔다. */
+export function claudeToNeutral(hooks: Json | undefined): Obj {
+  const reverseEvents = Object.fromEntries(Object.entries(NEUTRAL_EVENTS).map(([k, v]) => [v, k]));
+  const reverseTools = Object.fromEntries(Object.entries(NEUTRAL_TOOLS).map(([k, v]) => [v, k]));
+  const items: Obj[] = [];
+  for (const [event, groups] of Object.entries((or(hooks, {}) as Obj))) {
+    for (const group of or(groups, []) as Obj[]) {
+      const matcher = str(or(group.matcher, "") as Json);
+      const parts = matcher ? matcher.split("|").map((p) => p.trim()) : [];
+      const asTools = CLAUDE_TOOL_EVENTS.has(event) && parts.length > 0 && parts.every((p) => has(reverseTools, p));
+      for (const hook of or(group.hooks, []) as Obj[]) {
+        const item: Obj = { event: reverseEvents[event] ?? event };
+        if (asTools) item.tools = parts.map((p) => reverseTools[p]);
+        else if (matcher) item.matcher = matcher;
+        const rest: Obj = { ...hook };
+        const kind = has(rest, "type") ? rest.type : null;
+        delete rest.type;
+        const command = has(rest, "command") ? rest.command : null;
+        delete rest.command;
+        const cond = rest.if;
+        const m = typeof cond === "string" ? CLAUDE_IF.exec(cond) : null;
+        if (m && asTools && parts.length === 1 && m[1] === parts[0]) {
+          item.when = m[2];
+          delete rest.if;
+        }
+        let tail: Obj = rest;
+        if (kind === "command" && typeof command === "string") {
+          const relative = command.slice(PROJECT_VAR.length);
+          if (command.startsWith(PROJECT_VAR) && !relative.includes(" ")) item.run = relative;
+          else item.command = command;
+        } else {
+          tail = { type: kind, ...rest };
+          if (command !== null) tail.command = command;
+          item.harnesses = ["claude"];
+        }
+        if (has(tail, "timeout")) {
+          item.timeout = tail.timeout;
+          delete tail.timeout;
+        }
+        if (has(tail, "onFailure")) {
+          item.on_failure = tail.onFailure;
+          delete tail.onFailure;
+        }
+        if (Object.keys(tail).length) item.claude = tail;
+        items.push(item);
+      }
+    }
+  }
+  return { $comment: NEUTRAL_COMMENT, version: 1, hooks: items };
+}
+
+function readJson(path: string): Json {
+  return JSON.parse(readFileSync(path, "utf8")) as Json;
+}
+
+/** 원본 파일 → Claude 형식 hooks 값. 중립 정의와 옛 원본(settings.json) 둘 다 받는다. */
+export function loadHooks(path: string, harness: string): Obj {
+  const doc = or(readJson(path), {}) as Obj;
+  if (isNeutral(doc)) return neutralToClaude(doc, harness);
+  return or(doc.hooks, {}) as Obj;
+}
+
+export function dumps(doc: Json): string {
+  return JSON.stringify(doc, null, 2) + "\n";
+}
+
+/** Python json.dumps(ensure_ascii=False) 와 같은 한 줄 표기(", "·": " 구분자). 훅 스크립트가 받는 입력이다. */
+export function pyDumps(v: Json): string {
+  if (Array.isArray(v)) return `[${v.map(pyDumps).join(", ")}]`;
+  if (isObj(v)) return `{${Object.entries(v).map(([k, x]) => `${JSON.stringify(k)}: ${pyDumps(x)}`).join(", ")}}`;
+  return JSON.stringify(v);
+}
+
+/** Python dict 비교처럼 키 순서는 보지 않는 깊은 비교. */
+export function deepEqual(a: Json | undefined, b: Json | undefined): boolean {
+  if (a === b) return true;
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((v, i) => deepEqual(v, b[i]));
+  if (isObj(a) && isObj(b)) {
+    const ka = Object.keys(a);
+    return ka.length === Object.keys(b).length && ka.every((k) => has(b, k) && deepEqual(a[k], b[k]));
+  }
+  return false;
+}
+
+export function syncClaude(neutralPath: string, settingsPath: string, check = false): number {
+  const hooks = neutralToClaude(readJson(neutralPath) as Obj, "claude");
+  const settings = readJson(settingsPath) as Obj;
+  if (deepEqual(settings.hooks, hooks)) return 0;
+  if (check) return 1;
+  settings.hooks = hooks;
+  const tmp = settingsPath + ".tmp";
+  writeFileSync(tmp, dumps(settings));
+  renameSync(tmp, settingsPath);
+  return 0;
+}
+
+function harnessMatcher(harness: Harness, claudeMatcher: string): string {
+  const names: string[] = [];
+  for (const part of claudeMatcher.split("|")) {
+    for (const name of TOOL_MAP[harness][part.trim()] ?? []) if (!names.includes(name)) names.push(name);
+  }
+  return names.join("|");
+}
+
+export function emit(harness: Harness | "claude", sourcePath: string, out: (s: string) => void, err: (s: string) => void): number {
+  const hooks = loadHooks(sourcePath, harness);
+  if (harness === "claude") {
+    out(dumps({ hooks }));
+    return 0;
+  }
+  const events = new Map<string, [string, Obj][]>();
+  for (const [event, groups] of Object.entries(hooks)) {
+    if (!SUPPORTED[harness].has(event)) continue;
+    for (const group of or(groups, []) as Obj[]) {
+      const claudeMatcher = str(or(group.matcher, "") as Json);
+      const tool = TOOL_EVENTS.has(event);
+      const matcher = tool ? harnessMatcher(harness, claudeMatcher) : "";
+      if (tool && claudeMatcher && !matcher) continue;
+      // 비-툴 이벤트의 matcher(예: SessionStart "compact")는 옮길 대응물이 없다 — 버리면
+      // 모든 세션 시작에 붙으므로 그룹째 건너뛴다 (#72)
+      if (!tool && claudeMatcher) continue;
+      for (const hook of or(group.hooks, []) as Obj[]) {
+        if (hook.type !== "command" || !or(hook.command, "")) continue;
+        const command = hook.command as string;
+        if (command.includes("'") || claudeMatcher.includes("'")) {
+          err(`hook-adapter: skipped a ${event} hook with a single quote: ${command}\n`);
+          continue;
+        }
+        const entry: Obj = {
+          type: "command",
+          command: `bun ${ADAPTER_PATH[harness]} run ${harness} ${event} '${claudeMatcher}' '${command}'`,
+          timeout: Math.trunc(Number(has(hook, "timeout") ? hook.timeout : 30)) + 5,
+        };
+        if (!events.has(event)) events.set(event, []);
+        events.get(event)!.push([matcher, entry]);
+      }
+    }
+  }
+  const result: Obj = {};
+  for (const [event, items] of events) {
+    result[event] = items.map(([matcher, entry]) => {
+      if (TOOL_EVENTS.has(event)) return { matcher: matcher || ".*", hooks: [entry] };
+      if (harness === "codex") return { hooks: [entry] };
+      return entry; // agy 의 Invocation·Stop 이벤트는 핸들러 배열이다
+    });
+  }
+  out(dumps(harness === "codex" ? { hooks: result } : { "agents-scaffold": result }));
+  return 0;
+}
+
+function gitToplevel(cwd: string): string | null {
+  try {
+    const top = spawnSync("git", ["-C", cwd, "rev-parse", "--show-toplevel"], { encoding: "utf8", timeout: 5000 });
+    const out = (top.stdout ?? "").trim();
+    return top.status === 0 && out ? out : null;
+  } catch {
+    return null;
+  }
+}
+
+export function projectRoot(harness: Harness, payload: Obj): string {
+  if (harness === "agy") {
+    const paths = or(payload.workspacePaths, []) as string[];
+    return paths.length ? paths[0] : process.cwd();
+  }
+  // Codex 훅 프로세스는 세션 cwd 에서 돈다. 입력의 cwd 는 0.166.0 부터 Pre/PostToolUse·PermissionRequest
+  // 에서 그 명령의 workdir 라 다른 레포일 수 있다 — 세션 cwd 를 먼저 보고 입력 cwd 는 폴백으로만 쓴다(#90).
+  for (const cwd of [process.cwd(), str(payload.cwd)]) {
+    const top = cwd ? gitToplevel(cwd) : null;
+    if (top) return top;
+  }
+  return str(or(payload.cwd, "") as Json) || process.cwd();
+}
+
+function absolute(path: string, base: string): string {
+  return isAbsolute(path) ? path : normPath(join(base, path));
+}
+
+/** 하네스 입력 → Claude 형식 입력 목록(편집 한 번이 여러 파일이면 파일마다 하나). */
+export function normalize(harness: Harness, event: string, payload: Obj, root: string): Obj[] {
+  if (harness === "codex") {
+    if (TOOL_EVENTS.has(event) && payload.tool_name === "apply_patch") {
+      const patch = str(or((or(payload.tool_input, {}) as Obj).command, "") as Json);
+      const base = str(or(payload.cwd, "") as Json) || root;
+      return [...patch.matchAll(PATCH_FILE)].map(([, kind, p]) => ({
+        ...payload,
+        tool_name: PATCH_TOOL[kind],
+        tool_input: { file_path: absolute(p, base) },
+      }));
+    }
+    return [payload];
+  }
+
+  const session = str(or(payload.conversationId, "") as Json);
+  const common: Obj = { session_id: session, hook_event_name: event, cwd: root };
+  if (event === "Stop") return [{ ...common, stop_hook_active: false }];
+  const call = or(payload.toolCall, {}) as Obj;
+  const name = str(or(call.name, "") as Json);
+  const args = or(call.args, {}) as Obj;
+  const error = or(payload.error, "") as Json;
+  const target = str(or(args.TargetFile, "") as Json) || str(or(args.AbsolutePath, "") as Json) || str(or(args.File, "") as Json);
+  let toolName: string;
+  let toolInput: Json;
+  if (name === "run_command") {
+    toolName = "Bash";
+    toolInput = { command: has(args, "CommandLine") ? args.CommandLine : "" };
+  } else if (AGY_WRITE_TOOLS.has(name) && target) {
+    toolName = "Write";
+    toolInput = { file_path: absolute(target, root) };
+  } else if (AGY_EDIT_TOOLS.has(name) && target) {
+    toolName = "Edit";
+    toolInput = { file_path: absolute(target, root) };
+  } else {
+    toolName = name;
+    toolInput = args;
+  }
+  const response: Json = error ? { is_error: true, error } : "";
+  return [{ ...common, tool_name: toolName, tool_input: toolInput, tool_response: response }];
+}
+
+/** Claude Stop 훅의 '한 턴 더' 요청을 하네스 형식으로 바꾼다. 요청이 없으면 null. */
+export function stopReply(harness: Harness, stdout: string, stderr: string, code: number): Obj | null {
+  let reason: string | null = null;
+  try {
+    const data = stdout.trim() ? (JSON.parse(stdout) as Json) : {};
+    if (isObj(data) && data.decision === "block") reason = str(or(data.reason, "") as Json);
+  } catch {
+    // JSON 이 아니면 요청이 아니다
+  }
+  if (reason === null && code === 2) reason = stderr.trim();
+  if (reason === null) return null;
+  return harness === "codex" ? { decision: "block", reason } : { decision: "continue", reason };
+}
+
+export function run(
+  harness: Harness,
+  event: string,
+  claudeMatcher: string,
+  command: string,
+  raw: string,
+  io: { out: (s: string) => void; err: (s: string) => void },
+): number {
+  let payload: Json;
+  try {
+    payload = raw.trim() ? (JSON.parse(raw) as Json) : {};
+  } catch {
+    return 0;
+  }
+  if (!isObj(payload)) return 0;
+  const root = projectRoot(harness, payload);
+  const pattern = TOOL_EVENTS.has(event) && claudeMatcher ? new RegExp(`^(?:${claudeMatcher})$`) : null;
+  const env = { ...process.env, CLAUDE_PROJECT_DIR: root };
+  // Codex 는 Claude 와 같은 응답 규약(stdout JSON·exit 2)을 쓰므로 Stop 외 이벤트도 결과를 넘긴다
+  // (SessionStart 의 컨텍스트, UserPromptSubmit 의 차단 등). agy 는 이벤트별 스키마가 달라 넘기지 않는다.
+  let forwardOut = "";
+  let forwardCode = 0;
+  for (const claudePayload of normalize(harness, event, payload, root)) {
+    if (pattern && !pattern.test(String(claudePayload.tool_name ?? ""))) continue;
+    const done = spawnSync(command, {
+      shell: true,
+      input: pyDumps(claudePayload),
+      encoding: "utf8",
+      cwd: root,
+      env,
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    if (done.error) {
+      io.err(`hook-adapter: ${done.error.message}\n`);
+      continue;
+    }
+    const stdout = done.stdout ?? "";
+    const stderr = done.stderr ?? "";
+    const code = done.status ?? -1; // 시그널로 끝나면 Python 처럼 음수로 본다
+    if (stderr) io.err(stderr);
+    if (event === "Stop") {
+      const reply = stopReply(harness, stdout, stderr, code);
+      if (reply) {
+        io.out(pyDumps(reply) + "\n");
+        return 0;
+      }
+    } else if (harness === "codex") {
+      if (stdout.trim() && !forwardOut) forwardOut = stdout;
+      forwardCode = Math.max(forwardCode, code);
+    }
+  }
+  if (forwardOut) io.out(forwardOut);
+  return forwardCode;
+}
+
+/** Python repr 에 가까운 표기(오류 문구 호환용). */
+function pyRepr(v: Json | undefined): string {
+  if (v === undefined || v === null) return "None";
+  if (typeof v === "string") return `'${v}'`;
+  if (typeof v === "boolean") return v ? "True" : "False";
+  if (Array.isArray(v)) return `[${v.map(pyRepr).join(", ")}]`;
+  return JSON.stringify(v);
+}
+
+const isHarness = (h: string): h is Harness => h === "codex" || h === "agy";
+
+export function main(argv: string[], stdin: () => string = () => readFileSync(0, "utf8")): number {
+  const out = (s: string) => process.stdout.write(s);
+  const err = (s: string) => process.stderr.write(s);
+  try {
+    if (argv.length >= 3 && argv[0] === "emit" && (isHarness(argv[1]) || argv[1] === "claude")) {
+      return emit(argv[1] as Harness | "claude", argv[2], out, err);
+    }
+    if (argv.length >= 3 && argv[0] === "sync-claude") {
+      return syncClaude(argv[1], argv[2], argv.slice(3).includes("--check"));
+    }
+    if (argv.length >= 2 && argv[0] === "import") {
+      out(dumps(claudeToNeutral((or(readJson(argv[1]), {}) as Obj).hooks)));
+      return 0;
+    }
+  } catch (e) {
+    err(`hook-adapter: ${(e as Error).message}\n`);
+    return 2;
+  }
+  if (argv.length >= 5 && argv[0] === "run" && isHarness(argv[1])) {
+    let raw = "";
+    try {
+      raw = stdin();
+    } catch {
+      raw = "";
+    }
+    return run(argv[1], argv[2], argv[3], argv[4], raw, { out, err });
+  }
+  err(USAGE);
+  return 2;
+}
+
+if (import.meta.main) process.exitCode = main(process.argv.slice(2));

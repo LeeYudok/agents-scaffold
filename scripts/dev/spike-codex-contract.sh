@@ -262,7 +262,7 @@ HOOKS
   if [ ! -s "$hook_gen" ]; then
     hooks_answer="fail"; hooks_note="--update --harness 가 hooks.json 을 생성하지 않음"
   elif [ -n "$obs" ] && grep -q '"tool": "Bash"' "$obs" && [ -n "$stop_marker" ]; then
-    hooks_answer="pass"; hooks_note="생성된 hooks.json → hook-adapter.py → Claude 형식 훅: observe-lite 가 명령을 Bash 로 기록, stop-memory-remind 가 세션 표시를 남김"
+    hooks_answer="pass"; hooks_note="생성된 hooks.json → hook-adapter.ts → Claude 형식 훅: observe-lite 가 명령을 Bash 로 기록, stop-memory-remind 가 세션 표시를 남김"
   elif [ -n "$obs" ]; then
     hooks_answer="partial"; hooks_note="PostToolUse(observe-lite)는 실행됐으나 Stop(stop-memory-remind) 표시 없음"
   else

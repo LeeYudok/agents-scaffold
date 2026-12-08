@@ -142,6 +142,11 @@ jobs:
           go build -trimpath -o "$RUNNER_TEMP/check-writing" .
           echo "CHECK_WRITING_BIN=$RUNNER_TEMP/check-writing" >> "$GITHUB_ENV"
 
+      # 훅 어댑터(#237)는 bun 으로 돈다 — 설치기 테스트가 어댑터를 생성·실행한다
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.2"
+
       - name: Run python unit tests
         run: python3 -m unittest discover -s tests -p 'test_*.py' -v
 
@@ -196,6 +201,10 @@ jobs:
           bash --version | head -1
           bash -c '[ "${BASH_VERSINFO[0]}" -eq 3 ]'
 
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.2"
+
       - name: Install smoke test
         run: bash tests/smoke-install.sh
 
@@ -221,10 +230,15 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.2"
+
       - name: Show environment
         run: |
           bash --version | head -1
           git --version
+          bun --version
           uname -s
 
       - name: Install smoke test (install + git commit gate)
@@ -244,8 +258,8 @@ jobs:
           bun-version: "1.4.2"
       - name: Check plugin copies and skill lists against skills.yaml
         run: bun scripts/dev/build-plugins.ts --check
-      - name: Plugin contract tests
-        run: bun test tests/build-plugins.test.ts
+      - name: Bun unit tests (plugin contract, hook adapter)
+        run: bun test tests/build-plugins.test.ts tests/hook-adapter.test.ts
       - name: Install Claude Code CLI
         run: npm install -g @anthropic-ai/claude-code@2.1.318
       - name: Validate marketplace and plugins

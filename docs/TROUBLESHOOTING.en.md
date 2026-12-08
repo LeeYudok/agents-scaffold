@@ -11,7 +11,7 @@ Commands below assume a clone of agents-scaffold next to your project and are ru
 | A commit that should be blocked goes through | [The gate does not run](#the-gate-does-not-run) |
 | Claude Code does not follow `AGENTS.md` | [Claude Code ignores AGENTS.md](#claude-code-ignores-agentsmd) |
 | `Warning: ... pre-commit already exists` | [An existing pre-commit hook or husky](#an-existing-pre-commit-hook-or-husky) |
-| `Warning: python3 not found` | [python3 is missing](#python3-is-missing) |
+| `Warning: bun not found` | [bun is missing](#bun-is-missing) |
 | `*.new` files after `--update` | [.new files after --update](#new-files-after---update) |
 | An `AGENTS.md.bak-<timestamp>` file appeared | [AGENTS.md.bak files](#agentsmdbak-files) |
 | `Warning: symlink unavailable` | [Symlinks are unavailable (Windows)](#symlinks-are-unavailable-windows) |
@@ -107,19 +107,19 @@ npx lint-staged
 Once the hook mentions `.claude/hooks/pre-commit.sh`, the installer and `--update` stay quiet about it. Other hook
 managers (pre-commit, lefthook) work the same way: add a local hook that runs that script.
 
-## python3 is missing
+## bun is missing
 
 ```console
-Warning: python3 not found — codex hook adapter (.codex/hooks.json) not generated.
+Warning: bun not found — codex hook adapter (.codex/hooks.json) not generated.
 ```
 
-Only the Codex and Antigravity **hook adapters** (`.codex/hooks.json`, `.agents/hooks.json`) need `python3`, both to
-be generated and to run. Without it the rest of the install is complete: `AGENTS.md`, rules, skills, generated
+The hook adapter (`.claude/hooks/hook-adapter.ts`, #237) runs on `bun`. It generates and runs the Codex and Antigravity
+hooks (`.codex/hooks.json`, `.agents/hooks.json`) and regenerates the `hooks` of `.claude/settings.json` from the neutral source. Without it the rest of the install is complete: `AGENTS.md`, rules, skills, generated
 subagents, Antigravity rules and the git pre-commit gate (a bash script).
 
-Fix: install Python 3 so that `python3` is on `PATH`, then run `--update` — it generates the missing adapters for
-the recorded harness. On Windows see [step 5 of OFFLINE_INSTALL.en.md](OFFLINE_INSTALL.en.md#5-python3-on-windows).
-Claude Code's own helper hooks written in Python (`cc-check.py`) need it as well.
+Fix: install bun so that `bun` is on `PATH` (<https://bun.sh>), then run `--update` — it generates the missing adapters
+for the recorded harness. The helper hooks the adapter calls (`observe-lite.sh`, `stop-memory-remind.sh`, `cc-check.py`)
+still use `python3`; for `python3` on Windows see [step 5 of OFFLINE_INSTALL.en.md](OFFLINE_INSTALL.en.md#5-python3-on-windows).
 
 ## .new files after --update
 

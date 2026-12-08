@@ -29,18 +29,18 @@ See [../memory/README.md](../memory/README.md) for the instinct format.
 
 ## Harness hook adapters (#65 #201)
 
-`hook-adapter.py` generates the `hooks` of Claude `settings.json`, Codex `.codex/hooks.json` and agy `.agents/hooks.json`
+`hook-adapter.ts` generates the `hooks` of Claude `settings.json`, Codex `.codex/hooks.json` and agy `.agents/hooks.json`
 from `.agents/src/hooks.json` (`--harness codex|agy|all`), and at run time converts the harness input to Claude format and
 calls the scripts in this directory unchanged. The source format (`event`, `tools`, `when`, `run`, ...) is documented in the
-header of `hook-adapter.py`.
+header of `hook-adapter.ts`.
 
-- Generate: `python3 .claude/hooks/hook-adapter.py emit <claude|codex|agy> .agents/src/hooks.json`; apply to Claude with
-  `python3 .claude/hooks/hook-adapter.py sync-claude .agents/src/hooks.json .claude/settings.json`.
+- Generate: `bun .claude/hooks/hook-adapter.ts emit <claude|codex|agy> .agents/src/hooks.json`; apply to Claude with
+  `bun .claude/hooks/hook-adapter.ts sync-claude .agents/src/hooks.json .claude/settings.json`.
 - `--update` rewrites the `hooks` of `settings.json` after a backup when it differs from the source. Older installs without
   the source get their `settings.json` hooks migrated into it (`import`).
 
 - Carried over: `PostToolUse` (Bash/Edit/Write → Codex `Bash`/`apply_patch`, agy `run_command`/`write_to_file`, ...) and
   `Stop`. Codex also gets `SessionStart` and `UserPromptSubmit`.
 - Not carried over: `PreToolUse` (the commit gate lives in `.git/hooks`), prompt-type hooks, and non-tool events with a matcher (`SessionStart` `compact`, #72).
-- Needs `python3`. The project path is provided as `CLAUDE_PROJECT_DIR`.
+- Needs `bun` (#237). The project path is provided as `CLAUDE_PROJECT_DIR`.
 - Codex runs them only after project trust plus hook-definition trust (`/hooks`). agy runs them without a trust prompt.

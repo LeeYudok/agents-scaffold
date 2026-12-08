@@ -48,7 +48,7 @@ authoring skeleton and conventions.
 | :--- | :--- | :--- |
 | `agents/` | subagent definitions (code-reviewer, security-audit, db-migration, sdlc-*, agent-evolve, agents for the dok3-* skills #78). Generated for Claude, Codex, agy, and OpenCode from `.agents/src/agents` (#64, #201) | [README](.claude/agents/README.md) |
 | `commands/` | custom slash commands (fix-issue, sdlc-cycle, sonar, knowledge-graph) | [README](.claude/commands/README.md) |
-| `hooks/` | enforced gates — pre-commit, auto-format, observe-lite, memory reminders. Claude, Codex, and agy hooks are generated from `.agents/src/hooks.json` by `hook-adapter.py` (#65, #201) | [README](.claude/hooks/README.md) |
+| `hooks/` | enforced gates — pre-commit, auto-format, observe-lite, memory reminders. Claude, Codex, and agy hooks are generated from `.agents/src/hooks.json` by `hook-adapter.ts` (#65, #201) | [README](.claude/hooks/README.md) |
 | `memory/` | project memory SSOT — MEMORY.md index + type-prefixed files | [README](.claude/memory/README.md) |
 | `rules/` | context-aware rules — `paths:`-scoped conditional loading. Generated for Claude and agy from `.agents/src/rules` (#63, #201) | [README](.claude/rules/README.md) |
 | `skills/` | situational procedures — review, status, dok3-memory-factcheck, dok3-security-precheck, dok3-docs-sync, dok3-grill-me, dok3-handoff, ... plus the general `dok3-*` skills (DB, Go, React, TS, builds, screen design, writing, dependency CVE checks; Korean only, #78, #79) — environment-specific skills such as the maintainer's `dok3-*` set and `dok3-hugo-tech-blog` are opt-in via `--with-personal-skills`. In an installed project this is a symlink to the source `.agents/skills/` (#61) | `.claude/skills/README.md` |
