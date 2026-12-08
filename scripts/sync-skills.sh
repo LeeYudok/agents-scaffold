@@ -40,7 +40,7 @@ fi
 
 # 동기화 대상. skills 리포와 이 리포가 같은 상대 경로를 쓴다.
 # skills/ 는 skills/<이름>/ 로 평탄하고 그룹은 skills.yaml 에 있다(skills#272).
-# 마켓플레이스와 플러그인 매니페스트는 이 레포에서 관리한다. 스킬 사본만 아래에서 재생성한다.
+# 마켓플레이스와 플러그인 매니페스트는 이 레포에서 관리한다. 스킬 사본과 설명의 스킬 목록만 아래에서 재생성한다(#234).
 PATHS=(skills skills.yaml templates .claude/agents presets/skills/personal/.claude/agents
        scripts/install-skills.sh tests/test_install_skills.sh tests/test_skills_manifest.py)
 
@@ -86,19 +86,21 @@ done
 
 if [[ $CHECK -eq 1 ]]; then
   if [[ $changed -eq 0 ]]; then
-    python3 "$ROOT/scripts/dev/build-plugins.py" --check
+    bun "$ROOT/scripts/dev/build-plugins.ts" --check
     echo "같음 — LeeYudok/skills@${sha:0:12}"
     exit 0
   fi
   echo "다름 — LeeYudok/skills@${sha:0:12} 와 차이가 있다 (scripts/sync-skills.sh 로 반영)" >&2
   exit 1
 fi
-python3 "$ROOT/scripts/dev/build-plugins.py"
+bun "$ROOT/scripts/dev/build-plugins.ts"
 printf '%s\n' "$sha" > "$ROOT/.skills-upstream"
 if [[ $STAGE -eq 1 ]]; then
   git -C "$ROOT" add -A -- "${PATHS[@]}" .skills-upstream
   git -C "$ROOT" ls-files -z --modified --deleted --others --exclude-standard \
-    -- plugins/skills/skills plugins/toolbox/skills \
+    -- plugins/skills/skills plugins/toolbox/skills .claude-plugin/marketplace.json \
+       plugins/skills/.claude-plugin plugins/skills/.antigravity-plugin plugins/skills/README.md \
+       plugins/toolbox/.claude-plugin plugins/toolbox/.antigravity-plugin plugins/toolbox/README.md \
     | git -C "$ROOT" add --pathspec-from-file=- --pathspec-file-nul
 fi
 if [[ $changed -eq 1 ]]; then

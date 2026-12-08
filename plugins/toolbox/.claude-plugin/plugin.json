@@ -1,6 +1,6 @@
 {
   "name": "toolbox",
-  "description": "agents-scaffold 의 옵트인 스킬 — 메인테이너 환경 전용(dok3-hugo-tech-blog·git-sync·git-ship·claude-auth-sync·finguard·doksam-ui·script-editor·sdlc-orchestrator·session-recording·agents-mem·naver-blog·dok3-orchestrator). 한국어 전용.",
+  "description": "agents-scaffold 의 옵트인 스킬(메인테이너 환경 전용) 13개 — dok3-orchestrator·dok3-hugo-tech-blog·dok3-agents-mem·dok3-claude-auth-sync·dok3-doksam-ui·dok3-finguard·dok3-git-ship·dok3-git-sync·dok3-naver-blog·dok3-script-editor·dok3-sdlc-orchestrator·dok3-session-recording·dok3-thesis. 한국어 전용.",
   "author": {
     "name": "LeeYudok"
   },

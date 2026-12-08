@@ -58,9 +58,10 @@ the section below and the issues labeled
 - **This repo's own memory** (`.claude/memory/*.md` other than `README.md` and `MEMORY.template.md`): maintainer
   notes for this repo. They are never installed (#80). Any other repo-only file you add under `.claude/` must be
   registered in `is_repo_private()` in `bin/agents-scaffold.sh`.
-- **Skill plugins** (`plugins/`, `.claude-plugin/marketplace.json`): `plugins/*/skills/` is generated. After changing a
-  `dok3-*` skill or dok3-handoff/dok3-docs-sync/dok3-memory-factcheck/dok3-skill-evolve, run `python3 scripts/dev/build-plugins.py` and commit
-  the copies with the change (#82; CI fails on drift).
+- **Skill plugins** (`plugins/`, `.claude-plugin/marketplace.json`): `plugins/*/skills/` and the skill lists in the plugin
+  descriptions and READMEs are generated from `skills.yaml` (#234). After changing a `dok3-*` skill or
+  dok3-handoff/dok3-docs-sync/dok3-memory-factcheck/dok3-skill-evolve, run `bun scripts/dev/build-plugins.ts` and commit
+  the output with the change (#82; CI fails on drift).
 - **Maintainer scripts** (`scripts/dev/`): CI and measurement tools. `scripts/` itself holds only user-facing tools.
 - **Skill triggers** (`.claude/skills/<name>/tests/triggers.json`): a new visible skill needs at least three queries that
   should trigger it and three that should not (CI checks the format). `scripts/dev/eval-skill-triggers.py` runs them

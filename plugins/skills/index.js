@@ -1,4 +1,4 @@
-// Generated into each distribution by build-plugins.py.
+// Generated into each distribution by build-plugins.ts.
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";

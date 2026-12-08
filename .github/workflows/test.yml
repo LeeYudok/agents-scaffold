@@ -230,7 +230,7 @@ jobs:
       - name: Install smoke test (install + git commit gate)
         run: bash tests/smoke-install.sh
 
-  # 스킬 플러그인 마켓플레이스(#82) — 사본 드리프트는 unittest(test_build_plugins)가, 매니페스트 형식은 Claude Code 검증기가 본다.
+  # 스킬 플러그인 마켓플레이스(#82) — 사본·스킬 목록 드리프트는 build-plugins.ts --check 와 bun test 가(#234), 매니페스트 형식은 Claude Code 검증기가 본다.
   # 검증기는 인증 없이 로컬에서 돈다. 버전은 고정한다(검증 규칙이 바뀌면 PR 로 올린다).
   plugins:
     runs-on: ubuntu-latest
@@ -239,8 +239,13 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Check plugin copies against sources
-        run: python3 scripts/dev/build-plugins.py --check
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: "1.4.2"
+      - name: Check plugin copies and skill lists against skills.yaml
+        run: bun scripts/dev/build-plugins.ts --check
+      - name: Plugin contract tests
+        run: bun test tests/build-plugins.test.ts
       - name: Install Claude Code CLI
         run: npm install -g @anthropic-ai/claude-code@2.1.318
       - name: Validate marketplace and plugins
