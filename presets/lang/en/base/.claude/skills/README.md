@@ -69,7 +69,7 @@ Their source is `presets/skills/personal/.claude/skills/` in this repo, and they
   description triggers do not overlap between skills. When they overlap, state the boundary in the description
   ("X is handled by Y").
 - (In the agents-scaffold repo) after changing a `dok3-*` skill or dok3-handoff, dok3-docs-sync, dok3-memory-factcheck or dok3-skill-evolve,
-  regenerate the plugin copies (`plugins/*/skills/`) with `python3 scripts/dev/build-plugins.py` and commit them together
+  regenerate the plugin copies (`plugins/*/skills/`) with `bun scripts/dev/build-plugins.ts` and commit them together
   (#82; CI blocks drift).
 - Skills that need the scaffold's subagents, templates and personal skills carry `metadata:` / `  internal: true` in their
   frontmatter, which hides them from `npx skills add` (#102, `tests/test_skill_visibility.py`).

@@ -1,6 +1,6 @@
 {
   "name": "skills",
-  "description": "agents-scaffold 의 범용 dok3-* 스킬(DB·Go·React·TS·빌드·화면설계·글쓰기·의존성 CVE 점검)과 handoff·docs-sync·memory-factcheck·skill-evolve. 한국어 전용.",
+  "description": "agents-scaffold 의 범용 스킬 22개 — dok3-docs-sync·dok3-handoff·dok3-memory-factcheck·dok3-skill-evolve·dok3-agents-yaml·dok3-blueprint·dok3-cve-check·dok3-db·dok3-frontend-build·dok3-go·dok3-mobile-web-planner·dok3-nextjs·dok3-oracle·dok3-pentest-report-kr·dok3-pg·dok3-privacy-gate·dok3-react·dok3-sqlite·dok3-system-architecture-diagram·dok3-typescript·dok3-visual-brief·dok3-writer-kr. 한국어 전용.",
   "author": {
     "name": "LeeYudok"
   },
