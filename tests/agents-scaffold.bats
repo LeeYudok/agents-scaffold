@@ -1346,7 +1346,8 @@ PY
   grep -q 'hook-adapter.py' "$t/.codex/hooks.json"
   run bash "$SCRIPT" "$t" --update --yes
   [ "$status" -eq 0 ]
-  ! grep -q 'hook-adapter.py' "$t/.codex/hooks.json"
+  run grep -q 'hook-adapter.py' "$t/.codex/hooks.json"
+  [ "$status" -ne 0 ]
   grep -q '"bun .*hook-adapter.ts' "$t/.codex/hooks.json"
 }
 
