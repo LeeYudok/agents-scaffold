@@ -43,7 +43,7 @@ Usage:
                  .agents/src/hooks.json is the runtime-neutral hook source; --update
                  regenerates the hooks key of .claude/settings.json from it and
                  migrates older installs whose hooks lived in .claude/settings.json.
-                 Hook adapters need python3 and run .claude/hooks/hook-adapter.py.
+                 Hook adapters need bun and run .claude/hooks/hook-adapter.ts.
                  all = claude layers + every adapter.
                  Every harness gets the pre-commit gate as a real .git/hooks/pre-commit.
   --with-yd-skills / --no-yd-skills
@@ -997,11 +997,11 @@ run_update() {
   sync_claude_hooks
   # #65: 훅 어댑터도 같은 규칙(생성 표시 = 어댑터 경로 문자열)
   if [ "$HARNESS" = "agy" ] || [ "$HARNESS" = "all" ] \
-    || grep -qF "hook-adapter.py" "$TARGET/.agents/hooks.json" 2>/dev/null; then
+    || grep -qE "hook-adapter\.(py|ts)" "$TARGET/.agents/hooks.json" 2>/dev/null; then
     emit_hooks agy
   fi
   if [ "$HARNESS" = "codex" ] || [ "$HARNESS" = "all" ] \
-    || grep -qF "hook-adapter.py" "$TARGET/.codex/hooks.json" 2>/dev/null; then
+    || grep -qE "hook-adapter\.(py|ts)" "$TARGET/.codex/hooks.json" 2>/dev/null; then
     emit_hooks codex
   fi
 

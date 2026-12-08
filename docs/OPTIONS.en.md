@@ -154,7 +154,7 @@ adapter (`--update` regenerates, generated files whose source is gone are remove
 and an existing project gets its first generation with `--update --harness codex|agy|all`).
 
 **Hook adapters (#65 #201).** Hooks are authored in the runtime-neutral source `.agents/src/hooks.json` (scripts in
-`.claude/hooks/*`). `.claude/hooks/hook-adapter.py` generates the `hooks` of Claude's `.claude/settings.json`, `.codex/hooks.json`
+`.claude/hooks/*`). `.claude/hooks/hook-adapter.ts` generates the `hooks` of Claude's `.claude/settings.json`, `.codex/hooks.json`
 for Codex (`--harness codex|all`) and `.agents/hooks.json` for agy (`--harness agy|all`). For older installs without the
 source, `--update` migrates the `settings.json` hooks into it; afterwards it rewrites the `settings.json` hooks after a backup
 whenever they differ from the source. At run time the same adapter converts the harness input to Claude format, calls the original
@@ -168,7 +168,7 @@ script, and converts the reply back (measured 2026-10-04):
   cannot judge pass/fail. **Hooks run without a trust prompt** (cloning is enough to run the repo's `.claude/hooks/*` —
   `security-audit` scans them).
 - Not carried over: the PreToolUse commit gate (`.git/hooks` owns it) and prompt-type hooks, and non-tool events with a matcher (the SessionStart `compact` reminder, #72).
-- The adapter needs `python3` (generation is skipped without it). `.claude/settings.json` is the migration source for older
+- The adapter needs `bun` (generation is skipped without it, #237). `.claude/settings.json` is the migration source for older
   installs, so codex/agy modes keep it.
 - The Stop hook (memory reminder) runs one more turn in headless mode (`-p`, `exec`) too. If that is unwanted in automation,
   remove it from `.agents/src/hooks.json` and run `--update`. Update rules match the other adapters.

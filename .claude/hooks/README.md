@@ -28,17 +28,17 @@ instinct 포맷은 [../memory/README.md](../memory/README.md) 참고.
 
 ## 하네스 훅 어댑터 (#65 #201)
 
-`hook-adapter.py` 가 `.agents/src/hooks.json` 에서 Claude `settings.json` 의 `hooks`·Codex `.codex/hooks.json`·agy `.agents/hooks.json` 을
+`hook-adapter.ts` 가 `.agents/src/hooks.json` 에서 Claude `settings.json` 의 `hooks`·Codex `.codex/hooks.json`·agy `.agents/hooks.json` 을
 생성하고(`--harness codex|agy|all`), 실행 때 하네스 입력을 Claude 형식으로 바꿔 이 디렉터리의 스크립트를 그대로 부른다.
-원본 형식(`event`·`tools`·`when`·`run` 등)은 `hook-adapter.py` 머리 주석에 있다.
+원본 형식(`event`·`tools`·`when`·`run` 등)은 `hook-adapter.ts` 머리 주석에 있다.
 
-- 생성: `python3 .claude/hooks/hook-adapter.py emit <claude|codex|agy> .agents/src/hooks.json`,
-  Claude 반영은 `python3 .claude/hooks/hook-adapter.py sync-claude .agents/src/hooks.json .claude/settings.json`.
+- 생성: `bun .claude/hooks/hook-adapter.ts emit <claude|codex|agy> .agents/src/hooks.json`,
+  Claude 반영은 `bun .claude/hooks/hook-adapter.ts sync-claude .agents/src/hooks.json .claude/settings.json`.
 - `--update` 는 `settings.json` 의 `hooks` 가 원본과 다르면 백업한 뒤 다시 쓴다. 원본이 없는 옛 설치는 `settings.json` 의 훅을
   원본으로 옮긴다(`import`).
 
 - 옮기는 것: `PostToolUse`(Bash·Edit·Write → Codex `Bash`·`apply_patch`, agy `run_command`·`write_to_file` 등), `Stop`.
   Codex 는 `SessionStart`·`UserPromptSubmit` 도 옮긴다.
 - 옮기지 않는 것: `PreToolUse`(커밋 게이트는 `.git/hooks`), prompt 타입 훅, matcher 가 걸린 비-툴 이벤트(`SessionStart` `compact` 등, #72).
-- `python3` 가 필요하다. 프로젝트 경로는 `CLAUDE_PROJECT_DIR` 로 채워 준다.
+- `bun` 이 필요하다(#237). 프로젝트 경로는 `CLAUDE_PROJECT_DIR` 로 채워 준다.
 - Codex 는 프로젝트 신뢰 + 훅 정의 신뢰(`/hooks`) 뒤에만 실행한다. agy 는 신뢰 확인 없이 실행한다.

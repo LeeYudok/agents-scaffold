@@ -11,7 +11,7 @@ English: [TROUBLESHOOTING.en.md](TROUBLESHOOTING.en.md).
 | 막혀야 할 커밋이 통과한다 | [게이트가 돌지 않는다](#게이트가-돌지-않는다) |
 | Claude Code 가 `AGENTS.md` 를 따르지 않는다 | [Claude Code 가 AGENTS.md 를 읽지 않는다](#claude-code-가-agentsmd-를-읽지-않는다) |
 | `Warning: ... pre-commit already exists` | [기존 pre-commit 훅이나 husky 가 있다](#기존-pre-commit-훅이나-husky-가-있다) |
-| `Warning: python3 not found` | [python3 가 없다](#python3-가-없다) |
+| `Warning: bun not found` | [bun 이 없다](#bun-이-없다) |
 | `--update` 뒤에 `*.new` 파일이 생겼다 | [--update 뒤의 .new 파일](#--update-뒤의-new-파일) |
 | `AGENTS.md.bak-<시각>` 파일이 생겼다 | [AGENTS.md.bak 파일](#agentsmdbak-파일) |
 | `Warning: symlink unavailable` | [심볼릭 링크를 못 만든다 (Windows)](#심볼릭-링크를-못-만든다-windows) |
@@ -106,19 +106,20 @@ npx lint-staged
 훅 안에 `.claude/hooks/pre-commit.sh` 가 들어가면 설치와 `--update` 는 더 경고하지 않는다. 다른 훅 관리 도구
 (pre-commit, lefthook)도 같다. 그 스크립트를 실행하는 로컬 훅을 하나 추가한다.
 
-## python3 가 없다
+## bun 이 없다
 
 ```console
-Warning: python3 not found — codex hook adapter (.codex/hooks.json) not generated.
+Warning: bun not found — codex hook adapter (.codex/hooks.json) not generated.
 ```
 
-`python3` 가 필요한 것은 Codex·Antigravity 의 **훅 어댑터**(`.codex/hooks.json`, `.agents/hooks.json`)뿐이다.
-생성할 때도, 실행할 때도 쓴다. 없어도 나머지 설치는 온전하다. `AGENTS.md`, 룰, 스킬, 생성된 서브에이전트,
+훅 어댑터(`.claude/hooks/hook-adapter.ts`, #237)는 `bun` 으로 돈다. Codex·Antigravity 훅(`.codex/hooks.json`,
+`.agents/hooks.json`)을 생성할 때와 실행할 때 쓰고, 중립 원본에서 `.claude/settings.json` 의 `hooks` 를
+다시 만들 때도 쓴다. 없어도 나머지 설치는 온전하다. `AGENTS.md`, 룰, 스킬, 생성된 서브에이전트,
 Antigravity 룰, git pre-commit 게이트(bash 스크립트)는 그대로 들어간다.
 
-해결: `python3` 가 `PATH` 에 잡히도록 Python 3 를 설치하고 `--update` 를 돌린다. 기록된 하네스에 맞춰 빠진
-어댑터를 생성한다. Windows 는 [OFFLINE_INSTALL.md 5단계](OFFLINE_INSTALL.md#5-windows-의-python3)를 본다.
-Python 으로 쓴 Claude Code 보조 훅(`cc-check.py`)도 `python3` 가 있어야 돈다.
+해결: `bun` 이 `PATH` 에 잡히도록 설치하고(<https://bun.sh>) `--update` 를 돌린다. 기록된 하네스에 맞춰 빠진
+어댑터를 생성한다. 어댑터가 부르는 보조 훅(`observe-lite.sh`·`stop-memory-remind.sh`·`cc-check.py`)은 아직 `python3` 를
+쓴다. Windows 의 `python3` 는 [OFFLINE_INSTALL.md 5단계](OFFLINE_INSTALL.md#5-windows-의-python3)를 본다.
 
 ## --update 뒤의 .new 파일
 

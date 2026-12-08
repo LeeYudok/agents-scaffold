@@ -51,7 +51,7 @@ GitHub 마켓플레이스와 `review` 플러그인은 이 저장소에서 관리
 | :--- | :--- | :--- |
 | `agents/` | 서브에이전트 정의 (code-reviewer, security-audit, db-migration, sdlc-*, agent-evolve, dok3-* 스킬 에이전트 #78). 원본은 `.agents/src/agents`. Claude·Codex·agy·OpenCode용 파일은 설치 때 생성 (#64·#201) | [README](.claude/agents/README.md) |
 | `commands/` | 커스텀 슬래시 커맨드 (fix-issue, sdlc-cycle, sonar, knowledge-graph) | [README](.claude/commands/README.md) |
-| `hooks/` | 강제 게이트 — pre-commit, 자동 포맷, observe-lite, 메모리 리마인드. 훅 원본은 런타임 중립 `.agents/src/hooks.json`, Claude·Codex·agy 훅은 `hook-adapter.py` 로 생성 (#65 #201) | [README](.claude/hooks/README.md) |
+| `hooks/` | 강제 게이트 — pre-commit, 자동 포맷, observe-lite, 메모리 리마인드. 훅 원본은 런타임 중립 `.agents/src/hooks.json`, Claude·Codex·agy 훅은 `hook-adapter.ts` 로 생성 (#65 #201) | [README](.claude/hooks/README.md) |
 | `memory/` | 프로젝트 메모리 SSOT — MEMORY.md 인덱스 + 타입접두 파일 | [README](.claude/memory/README.md) |
 | `rules/` | 맥락 인지 룰 — `paths:` 스코프 조건부 로드. 원본은 `.agents/src/rules`. Claude·agy용 파일은 설치 때 생성 (#63·#201) | [README](.claude/rules/README.md) |
 | `skills/` | 상황별 절차 — review, status, dok3-memory-factcheck, dok3-security-precheck, dok3-docs-sync, dok3-grill-me, dok3-handoff 등 + 범용 `dok3-*`(DB·Go·React·TS·빌드·화면설계·글쓰기·의존성 CVE 점검, 한국어 전용, #78·#79) — 환경 전용 `dok3-*` 는 `--with-personal-skills` 옵트인. 설치된 프로젝트에선 원본 `.agents/skills/` 를 가리키는 링크 (#61) | `.claude/skills/README.md` |
