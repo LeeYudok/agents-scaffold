@@ -53,12 +53,13 @@ Go 1.22 표준 라이브러리만 쓴다(`go.mod` 에 의존성 추가 금지). 
 bats tests/agents-scaffold.bats
 python3 -m unittest discover -s tests
 scripts/dev/run-skill-tests.sh <스킬명>
-python3 scripts/dev/build-plugins.py
+bun scripts/dev/build-plugins.ts
 python3 scripts/dev/check-doc-numbers.py
 ```
 
-스킬을 고치면 `python3 scripts/dev/build-plugins.py` 로 플러그인 사본(`plugins/*/skills/`)을 다시 만들어
-같은 커밋에 넣는다. CI 가 드리프트(`build-plugins.py --check`)를 막는다.
+스킬 원본은 LeeYudok/skills 다. agents-scaffold 의 `skills/`·`skills.yaml` 은 Sync skills 로 받은 사본이다.
+받은 뒤 `bun scripts/dev/build-plugins.ts` 로 플러그인 사본(`plugins/*/skills/`)과 설명의 스킬 목록을 다시 만들어
+같은 커밋에 넣는다. CI 가 드리프트(`build-plugins.ts --check`)를 막는다.
 
 ### llmgw / llm
 
