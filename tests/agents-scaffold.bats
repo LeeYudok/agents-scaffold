@@ -2348,7 +2348,7 @@ JSON
   mkdir -p "$copy" "$target"
   git -C "$REPO_ROOT" archive HEAD | tar -xf - -C "$copy"
   cp "$SCRIPT" "$copy/bin/agents-scaffold.sh"
-  cp "$REPO_ROOT/harnesses/addons.py" "$copy/harnesses/addons.py"
+  cp "$REPO_ROOT/harnesses/addons.ts" "$copy/harnesses/addons.ts"
   mkdir -p "$copy/presets/addons/payload/impeccable/1.0" "$copy/presets/addons/payload/impeccable/2.0"
   python3 - "$copy/presets/addons/impeccable.json" <<'PY_ADDON'
 import json

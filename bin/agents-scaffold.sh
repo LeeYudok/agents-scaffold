@@ -614,8 +614,8 @@ run_addons() {
   if [ "${#ADDONS[@]}" -eq 0 ] && [ ! -e "$TARGET/$ADDON_STATE_REL" ] && [ ! -L "$TARGET/$ADDON_STATE_REL" ]; then
     return 0
   fi
-  if ! command -v python3 >/dev/null 2>&1; then
-    echo "Error: python3 is required to manage add-ons." >&2
+  if ! command -v bun >/dev/null 2>&1; then
+    echo "Error: bun is required to manage add-ons." >&2
     return 1
   fi
   if [ "$DRY_RUN" -eq 1 ]; then args+=(--dry-run); fi
@@ -623,7 +623,7 @@ run_addons() {
   if [ "${#ADDONS[@]}" -gt 0 ]; then
     for id in "${ADDONS[@]}"; do args+=(--addon "$id"); done
   fi
-  python3 "$SRC/harnesses/addons.py" "${args[@]}" >&2
+  bun "$SRC/harnesses/addons.ts" "${args[@]}" >&2
 }
 
 # JSON 문자열 본문으로 이스케이프한다. bun 이 없으면 awk 로 줄바꿈·따옴표·역슬래시·탭·CR 만 처리한다(#240).
