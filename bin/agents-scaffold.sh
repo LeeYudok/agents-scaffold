@@ -436,7 +436,7 @@ ensure_hook_eol_attributes() {
   printf '%s\n' \
     '# agents-scaffold: keep hooks LF (CRLF breaks bash on Windows Git Bash)' \
     '.claude/hooks/*.sh text eol=lf' \
-    '.claude/hooks/*.py text eol=lf' >> "$ga"
+    '.claude/hooks/*.ts text eol=lf' >> "$ga"
   echo "== .gitattributes: hook LF rule added ==" >&2
 }
 

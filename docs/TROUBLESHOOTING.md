@@ -118,8 +118,8 @@ Warning: bun not found — codex hook adapter (.codex/hooks.json) not generated.
 Antigravity 룰, git pre-commit 게이트(bash 스크립트)는 그대로 들어간다.
 
 해결: `bun` 이 `PATH` 에 잡히도록 설치하고(<https://bun.sh>) `--update` 를 돌린다. 기록된 하네스에 맞춰 빠진
-어댑터를 생성한다. 어댑터가 부르는 보조 훅(`observe-lite.sh`·`stop-memory-remind.sh`·`cc-check.py`)은 아직 `python3` 를
-쓴다. Windows 의 `python3` 는 [OFFLINE_INSTALL.md 5단계](OFFLINE_INSTALL.md#5-windows-의-python3)를 본다.
+어댑터를 생성한다. 보조 훅(`observe-lite`·`stop-memory-remind`·`cc-check`)도 bun 으로 돈다(#239). bun 이 없으면
+`observe-lite` 는 기록을 건너뛰고 `stop-memory-remind` 는 짧은 리마인드만 한 번 낸다.
 
 ## --update 뒤의 .new 파일
 

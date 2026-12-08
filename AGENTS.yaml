@@ -111,7 +111,7 @@ commands:
   plugins:
     build: bun scripts/dev/build-plugins.ts
     check: bun scripts/dev/build-plugins.ts --check
-    test: bun test tests/build-plugins.test.ts tests/hook-adapter.test.ts
+    test: bun test tests/build-plugins.test.ts tests/hook-adapter.test.ts tests/helper-hooks.test.ts
 
 policies:
 - {id: skills-ssot, rule: 'skills/·.claude/agents/dok3-*.md·scripts/install-skills.sh 는 LeeYudok/skills 사본. 원본에서 고치고 Sync skills PR 로 받는다', source: docs/INTERNALS.md}
