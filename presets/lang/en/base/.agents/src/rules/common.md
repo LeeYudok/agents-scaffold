@@ -29,7 +29,7 @@
 
 ## P2 — Recommended
 
-- Keep per-function cognitive complexity (CC) at or below 15 (`cc-check.py` warns).
+- Keep per-function cognitive complexity (CC) at or below 15 (`cc-check.ts` warns).
 - Consider splitting files over 300 lines.
 - Tag TODO/FIXME with an issue number.
 

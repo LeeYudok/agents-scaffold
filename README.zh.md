@@ -186,7 +186,7 @@ Blocked: a .env-type file is staged. Commit is not allowed.
 | [docs/TROUBLESHOOTING.en.md](docs/TROUBLESHOOTING.en.md) | 门禁拦下了提交、`AGENTS.md` 被忽略、`.new` 文件、已有钩子或 husky、Windows 符号链接、卸载（英文） |
 | [docs/SKILLS.en.md](docs/SKILLS.en.md) | 技能包、插件市场、`npx skills`、`install-skills.sh`（英文） |
 | [docs/INTERNALS.zh.md](docs/INTERNALS.zh.md) | 内部结构 — 生成的完整目录树、仓库布局、关键模式 |
-| [docs/OFFLINE_INSTALL.en.md](docs/OFFLINE_INSTALL.en.md) | 内网与 Windows 安装 — 离线包、Git Bash、`.cmd` 启动器、`python3` 设置（英文） |
+| [docs/OFFLINE_INSTALL.en.md](docs/OFFLINE_INSTALL.en.md) | 内网与 Windows 安装 — 离线包、Git Bash、`.cmd` 启动器、`bun` 设置（英文） |
 | [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md) | 漏洞报告、安全安装方式、各版本的变更（英文） |
 | [docs/PRESET_SPEC.md](docs/PRESET_SPEC.md) | 技术栈预设格式（韩文） |
 | [AGENTS.LEEYUDOK.md](AGENTS.LEEYUDOK.md) | 叠加在 `AGENTS.md` 之上的维护者个人层 —— `AGENTS.<NAME>.md` 编写示例、各 harness 的可用性、工具版本。用 `.claude/scripts/personal-layer.sh on <NAME>` 启用自己的层（韩文） |

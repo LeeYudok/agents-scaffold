@@ -19,11 +19,11 @@ if not defined GITBASH (
   exit /b 1
 )
 
-rem Hooks call python3. The WindowsApps "python3" is a Store stub that fails, so run it.
-"%GITBASH%" -c "python3 -c 'import sys' >/dev/null 2>&1"
+rem The hook adapter, helper hooks and installer state/add-ons run on bun (#240).
+"%GITBASH%" -c "bun --version >/dev/null 2>&1"
 if errorlevel 1 (
-  echo [agents-scaffold] WARNING: python3 is not runnable from Git Bash. Install continues,
-  echo [agents-scaffold] but observe-lite / stop-memory-remind hooks need it. See docs/OFFLINE_INSTALL.en.md.
+  echo [agents-scaffold] WARNING: bun is not runnable from Git Bash. Install continues,
+  echo [agents-scaffold] but hook adapters and add-ons need it. See docs/OFFLINE_INSTALL.en.md.
 )
 
 set "SCRIPT_DIR=%~dp0"

@@ -186,7 +186,7 @@ have to hold for a team, for more than one agent, or for commits no agent sessio
 | [docs/TROUBLESHOOTING.en.md](docs/TROUBLESHOOTING.en.md) | The gate blocked a commit, `AGENTS.md` is ignored, `.new` files, an existing hook or husky, Windows symlinks, uninstall |
 | [docs/SKILLS.en.md](docs/SKILLS.en.md) | Skill sets, the plugin marketplace, `npx skills`, `install-skills.sh` |
 | [docs/INTERNALS.en.md](docs/INTERNALS.en.md) | Internals — the full generated tree, repository layout, key patterns |
-| [docs/OFFLINE_INSTALL.en.md](docs/OFFLINE_INSTALL.en.md) | Air-gapped and Windows install — offline bundle, Git Bash, `.cmd` launcher, `python3` setup |
+| [docs/OFFLINE_INSTALL.en.md](docs/OFFLINE_INSTALL.en.md) | Air-gapped and Windows install — offline bundle, Git Bash, `.cmd` launcher, `bun` setup |
 | [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md) | Reporting a vulnerability, installing safely, what changed in each version |
 | [docs/PRESET_SPEC.md](docs/PRESET_SPEC.md) | Stack preset format (Korean) |
 | [AGENTS.LEEYUDOK.md](AGENTS.LEEYUDOK.md) | The maintainer's personal layer on top of `AGENTS.md` — a worked `AGENTS.<NAME>.md` example, per-harness availability, tool versions. Turn your own on with `.claude/scripts/personal-layer.sh on <NAME>` (Korean) |

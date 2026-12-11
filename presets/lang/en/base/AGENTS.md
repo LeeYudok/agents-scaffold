@@ -103,7 +103,7 @@ conventions live in `.claude/rules/<stack>.md`.
 
 ### P2 — Recommended (review comments, exceptions negotiable)
 
-- Per-function cognitive complexity (CC) at or below 15 (`.claude/hooks/cc-check.py` warns)
+- Per-function cognitive complexity (CC) at or below 15 (`.claude/hooks/cc-check.ts` warns)
 - One file = one responsibility (consider splitting over 300 lines)
 - Tag TODO/FIXME with an issue number
 

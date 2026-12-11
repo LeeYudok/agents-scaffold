@@ -188,7 +188,7 @@ Claude Code / Codex のプラグインとして、または `npx skills add LeeY
 | [docs/TROUBLESHOOTING.en.md](docs/TROUBLESHOOTING.en.md) | ゲートがコミットを止めた、`AGENTS.md` が無視される、`.new` ファイル、既存のフックや husky、Windows のシンボリックリンク、アンインストール(英語) |
 | [docs/SKILLS.en.md](docs/SKILLS.en.md) | スキルセット、プラグインマーケットプレイス、`npx skills`、`install-skills.sh`(英語) |
 | [docs/INTERNALS.ja.md](docs/INTERNALS.ja.md) | 内部構造 — 生成される全ツリー、リポジトリ構成、主要パターン |
-| [docs/OFFLINE_INSTALL.en.md](docs/OFFLINE_INSTALL.en.md) | 閉域網・Windows インストール — オフラインバンドル、Git Bash、`.cmd` ランチャー、`python3` 設定(英語) |
+| [docs/OFFLINE_INSTALL.en.md](docs/OFFLINE_INSTALL.en.md) | 閉域網・Windows インストール — オフラインバンドル、Git Bash、`.cmd` ランチャー、`bun` 設定(英語) |
 | [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md) | 脆弱性の報告、安全なインストール方法、バージョンごとの変更点(英語) |
 | [docs/PRESET_SPEC.md](docs/PRESET_SPEC.md) | スタックプリセットの形式(韓国語) |
 | [AGENTS.LEEYUDOK.md](AGENTS.LEEYUDOK.md) | `AGENTS.md` の上に重ねるメンテナー個人のレイヤー — `AGENTS.<NAME>.md` の作成例、ハーネスごとの利用可否、ツールのバージョン。自分のレイヤーは `.claude/scripts/personal-layer.sh on <NAME>` で有効化(韓国語) |

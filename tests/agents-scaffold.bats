@@ -2107,12 +2107,8 @@ personal_repo() {
 @test "update migrates the original schema-1 choices without changing project files (#104, #106)" {
   run bash "$SCRIPT" "$BATS_TEST_TMPDIR" --forge gitlab --stack python --lang en --harness all --with-yd-skills --name legacy-schema --yes
   [ "$status" -eq 0 ]
-  python3 - "$BATS_TEST_TMPDIR/.claude/.scaffold.json" <<'PY_STATE'
-import json,sys
-from pathlib import Path
-state=dict(schema_version=1,forge='gitlab',stacks=['python'],lang='en',harness='all',name='legacy-schema',with_personal_skills=False)
-Path(sys.argv[1]).write_text(json.dumps(state,ensure_ascii=False))
-PY_STATE
+  printf '%s' '{"schema_version": 1, "forge": "gitlab", "stacks": ["python"], "lang": "en", "harness": "all", "name": "legacy-schema", "with_personal_skills": false}' \
+    > "$BATS_TEST_TMPDIR/.claude/.scaffold.json"
   run bash "$SCRIPT" "$BATS_TEST_TMPDIR" --update --yes
   [ "$status" -eq 0 ]
   [ -z "$(find "$BATS_TEST_TMPDIR" -name '*.new')" ]
@@ -2352,7 +2348,7 @@ JSON
   mkdir -p "$copy" "$target"
   git -C "$REPO_ROOT" archive HEAD | tar -xf - -C "$copy"
   cp "$SCRIPT" "$copy/bin/agents-scaffold.sh"
-  cp "$REPO_ROOT/harnesses/addons.py" "$copy/harnesses/addons.py"
+  cp "$REPO_ROOT/harnesses/addons.ts" "$copy/harnesses/addons.ts"
   mkdir -p "$copy/presets/addons/payload/impeccable/1.0" "$copy/presets/addons/payload/impeccable/2.0"
   python3 - "$copy/presets/addons/impeccable.json" <<'PY_ADDON'
 import json

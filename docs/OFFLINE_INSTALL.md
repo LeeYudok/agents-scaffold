@@ -14,10 +14,11 @@
 | 필요한 것 | 용도 | 반입할 설치 파일 |
 |---|---|---|
 | Git for Windows | bash·git·sed·awk·tar·sha256sum 일체 | [git-scm.com/downloads/win](https://git-scm.com/downloads/win) — 64-bit Standalone Installer |
-| Python 3 | `observe-lite.sh`·`stop-memory-remind.sh` 훅, `.claude/scripts/knowledge_graph.py` | [python.org/downloads/windows](https://www.python.org/downloads/windows/) — Windows installer (64-bit) |
+| bun | 훅 어댑터(`hook-adapter.ts`)·보조 훅·설치 선택 기록·애드온 관리 | [github.com/oven-sh/bun/releases](https://github.com/oven-sh/bun/releases) — `bun-windows-x64.zip` |
+| Python 3 (선택) | `.claude/scripts/knowledge_graph.py` 만 | [python.org/downloads/windows](https://www.python.org/downloads/windows/) — Windows installer (64-bit) |
 | agents-scaffold 번들 | 템플릿 본체 | 아래 1단계에서 생성 |
 
-스택별 도구(`bun`, `go`, `cargo`, `ruff` 등)는 pre-commit 게이트가 **있을 때만** 쓴다 — 없으면
+스택별 도구(`go`, `cargo`, `ruff` 등)는 pre-commit 게이트가 **있을 때만** 쓴다 — 없으면
 해당 검사를 건너뛴다. 사내 미러에서 따로 반입한다.
 
 Git for Windows 설치는 [LeeYudok/dotfiles](https://github.com/LeeYudok/dotfiles) 의 `windows/install-git.cmd` 로 자동화할 수 있다 — 그 레포를 함께 반입해
@@ -78,17 +79,19 @@ agents-scaffold\bin\agents-scaffold.cmd C:/work/myproj --stack springboot --yes
 설치하면 대상 레포의 `.gitattributes` 에 훅 LF 고정 규칙(`.claude/hooks/*.sh text eol=lf`)이
 추가된다. 팀원이 `core.autocrlf=true` 로 체크아웃해도 훅이 CRLF 로 깨지지 않게 하기 위함이다.
 
-## 5. Windows 의 `python3`
+## 5. Windows 의 `bun`
 
-훅은 `python3` 를 부른다. python.org 설치본은 `python`·`py` 만 만들고 `python3` 는 만들지
-않는다. PATH 에 걸리는 `...\WindowsApps\python3.exe` 는 Microsoft Store 로 보내는 스텁이라
-폐쇄망에서는 실패한다.
+훅 어댑터·보조 훅과 설치 스크립트의 기록·애드온 처리는 `bun` 으로 돈다(#237, #239, #240).
 
-1. 설정 → 앱 → 고급 앱 설정 → **앱 실행 별칭**에서 `python.exe`·`python3.exe` 끄기
-2. Python 설치 폴더(예: `C:\Program Files\Python312\`)에서 `python.exe` 를 복사해 `python3.exe` 로 저장
-3. Git Bash 에서 확인: `python3 -c "import sys; print(sys.version)"`
+1. `bun-windows-x64.zip` 을 풀어 `bun.exe` 를 PATH 에 있는 폴더(예: `%USERPROFILE%\.bun\bin`)에 둔다
+2. Git Bash 에서 확인: `bun --version`
 
-`.cmd` 런처는 이 확인을 대신 해 주고, 실패하면 경고만 띄우고 설치는 계속한다.
+`.cmd` 런처는 이 확인을 대신 해 주고, 실패하면 경고만 띄우고 설치는 계속한다. bun 이 없으면 훅 어댑터를
+만들지 않고, `observe-lite` 는 기록을 건너뛰며, 애드온(`--addon`)은 설치하지 못한다.
+
+`knowledge_graph.py` 를 쓰려면 `python3` 도 필요하다. python.org 설치본은 `python3` 를 만들지 않고, PATH 의
+`...\WindowsApps\python3.exe` 는 Microsoft Store 스텁이라 폐쇄망에서 실패한다. **앱 실행 별칭**에서
+`python3.exe` 를 끄고 설치 폴더의 `python.exe` 를 `python3.exe` 로 복사한다.
 
 ## 6. 스킬 링크 — 환경에 따라 달라진다 (#61)
 
@@ -122,7 +125,7 @@ bash agents-scaffold/bin/agents-scaffold.sh --update /c/work/myproj
 | `$'\r': command not found` | 훅이 CRLF 로 체크아웃됨 → `.gitattributes` 규칙 확인 후 `git add --renormalize .claude/hooks && rm .claude/hooks/*.sh && git checkout -- .claude/hooks` |
 | `Error: template download failed` | 스크립트를 번들 트리 밖에서 실행 → 4단계 주의사항 참조 |
 | `Git Bash not found` | Git for Windows 미설치 또는 비표준 경로 → `AGENTS_SCAFFOLD_BASH` 지정 |
-| 훅이 조용히 아무것도 안 함 | `python3` 가 Store 스텁 → 5단계 |
+| 훅이 조용히 아무것도 안 함 | Git Bash 에서 `bun` 을 못 찾음 → 5단계 |
 | 게이트 경고 `.claude/skills is a plain file` | 링크로 커밋된 레포를 링크 불가 PC 에서 clone → 6단계(사본 모드로 통일) |
 | 게이트 차단 `staged .claude/skills (copy) differs` | 사본만 고쳤거나 한쪽만 스테이징·삭제 → 메시지에 나열된 파일을 6단계대로 맞춘 뒤 파일 단위로 스테이징 |
 | Claude Code 가 Git Bash 를 못 찾음 | 비표준 경로면 환경변수 `CLAUDE_CODE_GIT_BASH_PATH` 에 `bash.exe` 전체 경로 지정 |

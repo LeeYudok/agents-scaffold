@@ -118,8 +118,8 @@ hooks (`.codex/hooks.json`, `.agents/hooks.json`) and regenerates the `hooks` of
 subagents, Antigravity rules and the git pre-commit gate (a bash script).
 
 Fix: install bun so that `bun` is on `PATH` (<https://bun.sh>), then run `--update` — it generates the missing adapters
-for the recorded harness. The helper hooks the adapter calls (`observe-lite.sh`, `stop-memory-remind.sh`, `cc-check.py`)
-still use `python3`; for `python3` on Windows see [step 5 of OFFLINE_INSTALL.en.md](OFFLINE_INSTALL.en.md#5-python3-on-windows).
+for the recorded harness. The helper hooks (`observe-lite`, `stop-memory-remind`, `cc-check`) run on bun too (#239). Without
+bun, `observe-lite` skips recording and `stop-memory-remind` gives one short reminder.
 
 ## .new files after --update
 

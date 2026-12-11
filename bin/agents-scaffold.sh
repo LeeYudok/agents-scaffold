@@ -436,7 +436,7 @@ ensure_hook_eol_attributes() {
   printf '%s\n' \
     '# agents-scaffold: keep hooks LF (CRLF breaks bash on Windows Git Bash)' \
     '.claude/hooks/*.sh text eol=lf' \
-    '.claude/hooks/*.py text eol=lf' >> "$ga"
+    '.claude/hooks/*.ts text eol=lf' >> "$ga"
   echo "== .gitattributes: hook LF rule added ==" >&2
 }
 
@@ -614,8 +614,8 @@ run_addons() {
   if [ "${#ADDONS[@]}" -eq 0 ] && [ ! -e "$TARGET/$ADDON_STATE_REL" ] && [ ! -L "$TARGET/$ADDON_STATE_REL" ]; then
     return 0
   fi
-  if ! command -v python3 >/dev/null 2>&1; then
-    echo "Error: python3 is required to manage add-ons." >&2
+  if ! command -v bun >/dev/null 2>&1; then
+    echo "Error: bun is required to manage add-ons." >&2
     return 1
   fi
   if [ "$DRY_RUN" -eq 1 ]; then args+=(--dry-run); fi
@@ -623,12 +623,13 @@ run_addons() {
   if [ "${#ADDONS[@]}" -gt 0 ]; then
     for id in "${ADDONS[@]}"; do args+=(--addon "$id"); done
   fi
-  python3 "$SRC/harnesses/addons.py" "${args[@]}" >&2
+  bun "$SRC/harnesses/addons.ts" "${args[@]}" >&2
 }
 
+# JSON 문자열 본문으로 이스케이프한다. bun 이 없으면 awk 로 줄바꿈·따옴표·역슬래시·탭·CR 만 처리한다(#240).
 json_escape() {
-  if command -v python3 >/dev/null 2>&1; then
-    printf '%s' "$1" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read(), ensure_ascii=False)[1:-1], end="")'
+  if command -v bun >/dev/null 2>&1; then
+    printf '%s' "$1" | bun "$SRC/harnesses/state.ts" escape
   else
     printf '%s' "$1" | awk 'BEGIN { first=1 } {
       if (!first) printf "\\n"; first=0
@@ -660,45 +661,15 @@ write_state() {
 STATE
 }
 
-# 한 줄에 키 하나인 위 형식만 읽는다(python 없이 동작해야 한다)
+# 검증·예전 형식 이전은 state.ts 가 한다(#240). bun 이 없으면 위의 한 줄 한 키 형식만 읽는다.
 state_get() {
   [ -f "$TARGET/$STATE_REL" ] || return 0
-  if command -v python3 >/dev/null 2>&1; then
-    python3 - "$TARGET/$STATE_REL" "$1" <<'STATE_PY'
-import json, re, sys
-try:
-    with open(sys.argv[1], encoding="utf-8") as source:
-        data = json.load(source)
-    if not isinstance(data, dict):
-        raise ValueError("state must be an object")
-    if "schema_version" in data and data["schema_version"] != 1:
-        raise ValueError("unsupported schema_version")
-    for key, choices in (("forge", ("github", "gitlab")), ("lang", ("ko", "en")), ("harness", ("claude", "codex", "agy", "pi", "opencode", "hermes", "all"))):
-        if data.get(key) not in choices:
-            raise ValueError(f"invalid {key}")
-    stacks = data.get("stacks", "")
-    if isinstance(stacks, str):
-        stacks = [s for s in stacks.split(",") if s]
-    if not isinstance(stacks, list) or not all(isinstance(s, str) and re.fullmatch(r"[A-Za-z0-9_-]+", s) for s in stacks):
-        raise ValueError("invalid stacks")
-    name = data.get("name", "")
-    if not isinstance(name, str) or "\0" in name:
-        raise ValueError("invalid name")
-    values = dict(data, stacks=",".join(stacks))
-    values.setdefault("yd_skills", "1")
-    values.setdefault("personal_skills", "1" if data.get("with_personal_skills", False) else "0")
-    for key in ("yd_skills", "personal_skills"):
-        if str(values[key]) not in ("0", "1"):
-            raise ValueError(f"invalid {key}")
-    print(values.get(sys.argv[2], ""), end="")
-except (OSError, ValueError, TypeError) as error:
-    sys.exit(f"Invalid scaffold state: {error}")
-STATE_PY
+  if command -v bun >/dev/null 2>&1; then
+    bun "$SRC/harnesses/state.ts" get "$TARGET/$STATE_REL" "$1"
   else
-    # New installations keep the flat one-key-per-line format readable without Python.
-    # The older #104 array schema was written only when Python was available.
+    # The older #104 array schema needs state.ts to migrate.
     if grep -q '"schema_version"' "$TARGET/$STATE_REL"; then
-      echo "Error: python3 is required to migrate the older scaffold state." >&2
+      echo "Error: bun is required to migrate the older scaffold state." >&2
       return 1
     fi
   sed -n 's/^ *"'"$1"'": *"\(.*\)",\{0,1\} *$/\1/p' "$TARGET/$STATE_REL" | head -n1 \
