@@ -42,6 +42,7 @@ Claude Code와 Codex에서 같은 GitHub 마켓플레이스를 추가한다. 필
 | `skills@agents-scaffold` | 범용 개발·DB·기획·문서·보안 스킬 22개 |
 | `review@agents-scaffold` | PR 리뷰·CI 실패 분석 스킬과 읽기 전용 GitHub MCP |
 | `toolbox@agents-scaffold` | 메인테이너 작업 환경용 스킬 13개 |
+| `context-guard@agents-scaffold` | 세션 컨텍스트 임계치 감지·핸드오프(`/dok3-handoff`) 유도 훅·규칙 |
 
 ```bash
 claude plugin marketplace add LeeYudok/agents-scaffold

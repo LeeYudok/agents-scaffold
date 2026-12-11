@@ -259,10 +259,10 @@ jobs:
       - name: Check plugin copies and skill lists against skills.yaml
         run: bun scripts/dev/build-plugins.ts --check
       - name: Bun unit tests (plugin contract, hook adapter)
-        run: bun test tests/build-plugins.test.ts tests/hook-adapter.test.ts tests/helper-hooks.test.ts tests/state.test.ts tests/addons.test.ts
+        run: bun test tests/build-plugins.test.ts tests/hook-adapter.test.ts tests/helper-hooks.test.ts tests/state.test.ts tests/addons.test.ts tests/context-guard.test.ts
       - name: Install Claude Code CLI
         run: npm install -g @anthropic-ai/claude-code@2.1.318
       - name: Validate marketplace and plugins
         run: |
           claude plugin validate .
-          for p in plugins/skills plugins/review plugins/toolbox; do claude plugin validate "$p"; done
+          for p in plugins/skills plugins/review plugins/toolbox plugins/context-guard; do claude plugin validate "$p"; done

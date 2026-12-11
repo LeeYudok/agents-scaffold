@@ -1,0 +1,10 @@
+{
+  "name": "context-guard",
+  "version": "1.0.0",
+  "description": "Monitor session transcript size and prompt /dok3-handoff before context limit.",
+  "author": {
+    "name": "LeeYudok"
+  },
+  "homepage": "https://github.com/LeeYudok/agents-scaffold",
+  "repository": "https://github.com/LeeYudok/agents-scaffold"
+}

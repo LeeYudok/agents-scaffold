@@ -61,7 +61,7 @@ presets/                프리셋 조각 (복사 덮어쓰기 방식, #81 에서
   lang/en/              영어 오버레이 (base/·forge/<forge>/·stacks/<stack>/) — 아래 `--lang` 참조
   skills/personal/      옵트인 스킬 13개·에이전트 4개 — `--with-personal-skills` 때만 머지 (#78)
 bin/                    agents-scaffold.sh 부트스트랩 스크립트
-plugins/                스킬 플러그인 skills · review · toolbox (#82) — skills/ 는 원본에서 생성한 사본(build-plugins.ts)
+plugins/                플러그인 skills · review · toolbox · context-guard (#82, #242) — skills·toolbox 는 원본 사본(build-plugins.ts)
 .claude-plugin/         marketplace.json — Claude Code·Codex 공용 마켓플레이스 (#82)
 scripts/                사용자용 — install-skills.sh(스킬 전역 설치)·make-offline-bundle.sh(폐쇄망 번들)
   dev/                  메인테이너·CI 전용 — run-skill-tests.sh·check-harness-matrix.py·spike-*-contract.sh·build-plugins.ts

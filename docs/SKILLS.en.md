@@ -41,6 +41,7 @@ Add the same GitHub marketplace to Claude Code or Codex, then install the plugin
 | `skills@agents-scaffold` | 22 general-purpose development, database, planning, documentation and security skills |
 | `review@agents-scaffold` | PR review and CI failure analysis skills with read-only GitHub MCP |
 | `toolbox@agents-scaffold` | 13 skills for the maintainer’s environment |
+| `context-guard@agents-scaffold` | Session context threshold alerts and `/dok3-handoff` guidance hooks and rules |
 
 ```bash
 claude plugin marketplace add LeeYudok/agents-scaffold
