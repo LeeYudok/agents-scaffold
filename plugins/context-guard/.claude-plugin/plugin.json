@@ -1,0 +1,10 @@
+{
+  "name": "context-guard",
+  "displayName": "컨텍스트 가드",
+  "description": "세션 컨텍스트 임계치를 감지해 핸드오프(/dok3-handoff)와 세션 전환(/compact·/new·/clear)을 안내한다.",
+  "author": {
+    "name": "LeeYudok"
+  },
+  "homepage": "https://github.com/LeeYudok/agents-scaffold",
+  "license": "MIT"
+}
