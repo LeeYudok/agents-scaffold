@@ -1,0 +1,11 @@
+{
+  "context-guard": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "bun ./scripts/context-guard.ts --harness agy",
+        "timeout": 5
+      }
+    ]
+  }
+}

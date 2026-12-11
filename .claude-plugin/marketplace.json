@@ -19,6 +19,11 @@
       "name": "toolbox",
       "source": "./plugins/toolbox",
       "description": "agents-scaffold 의 옵트인 스킬(메인테이너 환경 전용) 13개 — dok3-orchestrator·dok3-hugo-tech-blog·dok3-agents-mem·dok3-claude-auth-sync·dok3-doksam-ui·dok3-finguard·dok3-git-ship·dok3-git-sync·dok3-naver-blog·dok3-script-editor·dok3-sdlc-orchestrator·dok3-session-recording·dok3-thesis. 한국어 전용."
+    },
+    {
+      "name": "context-guard",
+      "source": "./plugins/context-guard",
+      "description": "세션 컨텍스트 임계치를 감지해 핸드오프(/dok3-handoff)와 세션 전환(/compact·/new·/clear)을 안내한다."
     }
   ],
   "renames": {

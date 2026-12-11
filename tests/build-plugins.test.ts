@@ -70,12 +70,23 @@ describe("build-plugins", () => {
 
   test("marketplace entries match plugin manifests", () => {
     const market = readJson(MARKET);
-    expect(market.plugins.map((p: { name: string }) => p.name)).toEqual(["skills", "review", "toolbox"]);
+    expect(market.plugins.map((p: { name: string }) => p.name)).toEqual(["skills", "review", "toolbox", "context-guard"]);
     expect(market.renames).toEqual({ "yd-skills": "skills", "yd-skills-personal": "toolbox" });
     for (const entry of market.plugins) {
       const root = join(ROOT, entry.source);
       const claude = readJson(join(root, ".claude-plugin", "plugin.json"));
       expect(claude.name).toBe(entry.name);
+      // version 을 두지 않는다 — Claude 는 커밋 SHA 를 버전으로 써서 커밋마다 갱신을 받는다
+      expect(claude).not.toHaveProperty("version");
+      if (entry.name === "context-guard") {
+        const agy = readJson(join(root, "plugin.json"));
+        expect(agy.name).toBe(entry.name);
+        expect(agy.version).toMatch(/^\d+\.\d+\.\d+$/);
+        for (const rel of ["hooks.json", "hooks/hooks.json", "rules/AGENTS.md", "scripts/context-guard.ts"]) {
+          expect(existsSync(join(root, rel))).toBe(true);
+        }
+        continue;
+      }
       const agy = readJson(join(root, ".antigravity-plugin", "plugin.json"));
       expect(agy.name).toBe(entry.name);
       expect(agy.skills).toBe("./skills/");
@@ -93,14 +104,12 @@ describe("build-plugins", () => {
       } else {
         expect(pkg.pi).not.toHaveProperty("extensions");
       }
-      // version 을 두지 않는다 — Claude 는 커밋 SHA 를 버전으로 써서 커밋마다 갱신을 받는다
-      expect(claude).not.toHaveProperty("version");
     }
   });
 
   test("no symlinks inside plugins", () => {
     // codex-cli 0.164.0 의 plugin add 는 심링크를 버린다(2026-10-24 실측)
-    for (const name of ["skills", "review", "toolbox"]) {
+    for (const name of ["skills", "review", "toolbox", "context-guard"]) {
       expect(symlinksUnder(join(ROOT, "plugins", name))).toEqual([]);
     }
   });
