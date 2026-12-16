@@ -66,14 +66,23 @@ jobs:
           if errorlevel 2 exit /b 1
           exit /b 0
 
-      # Python 호환 계층은 CHECK_WRITING_BIN 이 있으면 bash 를 거치지 않는다.
-      - name: Run the Python layer with the binary
+      # 한 문장에 경고와 오류가 함께 나오는 글, 프로필로 끄는 시각 표기 (#248).
+      # 예전에는 Python 호환 계층으로 봤다. 호환 계층은 LeeYudok/skills#331 에서 지웠다.
+      - name: Findings and profile through the binary
         shell: pwsh
         run: |
-          python skills\dok3-writer-kr\scripts\check_writing.py bad.md
-          if ($LASTEXITCODE -ne 1) { throw "check_writing.py: exit $LASTEXITCODE" }
-          python .github\scripts\writer_windows_check.py
-          if ($LASTEXITCODE -ne 0) { throw "writer_windows_check.py: exit $LASTEXITCODE" }
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8
+          Set-Content -Path many.md -Value "서버의 설정의 기본값의 출처를 찾는다. 배포를 완료함." -Encoding utf8
+          $report = & $env:CHECK_WRITING_BIN --json many.md | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 1) { throw "many.md: exit $LASTEXITCODE" }
+          $got = ($report.files[0].findings | ForEach-Object { "$($_.level):$($_.match)" }) -join ","
+          if ($got -ne "경고:3회,오류:함.") { throw "many.md: $got" }
+          Set-Content -Path iso.md -Value "배포 시각은 2026-11-17T09:00:00+09:00 이다." -Encoding utf8
+          $report = & $env:CHECK_WRITING_BIN --json iso.md | ConvertFrom-Json
+          $kinds = ($report.files[0].findings | ForEach-Object { $_.kind }) -join ","
+          if ($kinds -ne "시각 표기") { throw "iso.md: $kinds" }
+          & $env:CHECK_WRITING_BIN --profile skills\dok3-writer-kr\tests\fixtures\profile-iso-off.md iso.md
+          if ($LASTEXITCODE -ne 0) { throw "시각 표기를 끈 프로필: exit $LASTEXITCODE" }
           exit 0
 
   # 정적 검사 (#107). 여기서 걸리는 것은 실행 전에 잡히는 종류다 — 쓰지 않는 import, 셸 인용 실수, 워크플로 문법.
