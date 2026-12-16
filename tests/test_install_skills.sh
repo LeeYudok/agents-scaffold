@@ -305,12 +305,56 @@ check "exit code" "0" "$?"
 check "남의 심링크 보존" "$decoy" "$(readlink "$HOME/.claude/skills/$SKILL" 2>/dev/null)"
 drop_sandbox
 
+# ---- --skill: 한 스킬만 모든 런타임에 ----
+OTHER="${SKILLS[1]}"
+
+echo "test: --skill 은 고른 스킬만 전역 3경로에 건다"
+new_sandbox
+"$INSTALL" --skill "$SKILL" >/dev/null 2>&1
+check "exit code" "0" "$?"
+for t in ".agents/skills" ".claude/skills" ".gemini/config/skills"; do
+  check "$t/$SKILL 심링크" "$SRC" "$(readlink "$HOME/$t/$SKILL" 2>/dev/null)"
+  check "$t/$OTHER 미설치" "absent" "$([[ -e "$HOME/$t/$OTHER" ]] && echo present || echo absent)"
+done
+out="$("$INSTALL" 2>&1)"
+check "뒤이은 그룹 설치는 같은 링크로 보고 skip" "present" "$(grep -q "^skip .*/.claude/skills/$SKILL (이미 설치됨)" <<<"$out" && echo present || echo absent)"
+drop_sandbox
+
+echo "test: --skill 은 리포에 없는 스킬을 거부한다"
+new_sandbox
+"$INSTALL" --skill no-such-skill >/dev/null 2>&1
+check "없는 스킬 exit code" "1" "$?"
+check "아무것도 걸지 않음" "absent" "$([[ -e "$HOME/.claude/skills" ]] && echo present || echo absent)"
+drop_sandbox
+
+echo "test: --skill --uninstall 은 그 스킬만 지우고 Hermes 등록은 둔다"
+new_sandbox
+mkdir -p "$HOME/.hermes"
+printf 'skills:\n  external_dirs: []\n' > "$HOME/.hermes/config.yaml"
+"$INSTALL" >/dev/null 2>&1
+"$INSTALL" --skill "$SKILL" --uninstall >/dev/null 2>&1
+check "exit code" "0" "$?"
+check "고른 스킬 제거" "absent" "$([[ -e "$HOME/.claude/skills/$SKILL" ]] && echo present || echo absent)"
+check "다른 스킬 보존" "$DIST_ROOT/skills/$OTHER" "$(readlink "$HOME/.claude/skills/$OTHER" 2>/dev/null)"
+check "Hermes external_dirs 보존" "1" "$(grep -c -- "- $HOME/.agents/skills\$" "$HOME/.hermes/config.yaml")"
+drop_sandbox
+
+echo "test: --skill --with-agent 는 에이전트를 걸되 agy 플러그인 묶음은 건드리지 않는다"
+new_sandbox
+: > "$AGY_LOG"
+"$INSTALL" --skill "$AGENT_SKILL" --with-agent >/dev/null 2>&1
+check "exit code" "0" "$?"
+check "Claude Agent 설치" "$CLAUDE_AGENT_SRC" "$(readlink "$HOME/$CLAUDE_AGENT_LINK" 2>/dev/null)"
+check "agy plugin 호출 없음" "absent" "$(grep -q '^plugin ' "$AGY_LOG" && echo present || echo absent)"
+drop_sandbox
+
 # ---- --verify (이슈 #129) ----
 # 런타임 CLI 스텁을 갈아 끼워 "파일은 있는데 런타임은 모른다" 를 재현한다.
 # 그것이 이슈 #110 의 실패 모양이고, --verify 가 존재하는 이유다.
 VERIFY_BIN="$(mktemp -d)"
 AGY_AGENTS_OUT="$VERIFY_BIN/agy_agents.txt"
 CODEX_PROMPT_OUT="$VERIFY_BIN/codex_prompt.txt"
+OMP_PROMPT_OUT="$VERIFY_BIN/omp_prompt.txt"
 cat > "$VERIFY_BIN/agy" <<STUB
 #!/usr/bin/env bash
 [[ "\$1" == "agents" ]] && cat "$AGY_AGENTS_OUT"
@@ -321,15 +365,23 @@ cat > "$VERIFY_BIN/codex" <<STUB
 cat "$CODEX_PROMPT_OUT"
 exit 0
 STUB
-chmod +x "$VERIFY_BIN/agy" "$VERIFY_BIN/codex"
+cat > "$VERIFY_BIN/omp" <<STUB
+#!/usr/bin/env bash
+[[ "\$1" == "render-system" ]] && cat "$OMP_PROMPT_OUT"
+exit 0
+STUB
+chmod +x "$VERIFY_BIN/agy" "$VERIFY_BIN/codex" "$VERIFY_BIN/omp"
 
 # 전부 등록된 상태의 스텁 출력
 : > "$AGY_AGENTS_OUT"
 : > "$CODEX_PROMPT_OUT"
+printf 'Matching skill → MUST read skill://<name> first.\n<skills>\n' > "$OMP_PROMPT_OUT"
 for s in "${SKILLS[@]}"; do
   echo "$s" >> "$AGY_AGENTS_OUT"
   echo "- $s: 설명 (file: /somewhere/$s/SKILL.md)" >> "$CODEX_PROMPT_OUT"
+  echo "- $s: 설명" >> "$OMP_PROMPT_OUT"
 done
+echo "</skills>" >> "$OMP_PROMPT_OUT"
 
 ORIG_PATH="$PATH"
 export PATH="$VERIFY_BIN:$PATH"
@@ -342,6 +394,26 @@ check "exit code" "0" "$?"
 check "미등록 없음" "absent" "$(grep -q '^missing ' <<<"$out" && echo present || echo absent)"
 check "codex 는 CLI 출력으로 판정" "present" "$(grep -q 'codex debug prompt-input$' <<<"$out" && echo present || echo absent)"
 check "agy 에이전트는 CLI 출력으로 판정" "present" "$(grep -q "^ok .*agy .*agent $AGENT_SKILL .*agy agents" <<<"$out" && echo present || echo absent)"
+check "omp 는 CLI 출력으로 판정" "present" "$(grep -q "^ok .*omp .*skill $SKILL .*omp render-system\$" <<<"$out" && echo present || echo absent)"
+drop_sandbox
+
+echo "test: --verify 는 omp 가 읽지 못한 스킬을 미등록으로 잡는다"
+new_sandbox
+"$INSTALL" >/dev/null 2>&1
+cp "$OMP_PROMPT_OUT" "$OMP_PROMPT_OUT.bak"
+grep -v "^- $SKILL: " "$OMP_PROMPT_OUT.bak" > "$OMP_PROMPT_OUT"
+out="$("$INSTALL" --verify 2>&1)"
+check "exit code" "1" "$?"
+check "omp 미등록 지목" "present" "$(grep -q "^missing .*omp .*skill $SKILL " <<<"$out" && echo present || echo absent)"
+mv "$OMP_PROMPT_OUT.bak" "$OMP_PROMPT_OUT"
+drop_sandbox
+
+echo "test: --skill --verify 는 고른 스킬만 본다"
+new_sandbox
+"$INSTALL" --skill "$SKILL" >/dev/null 2>&1
+out="$("$INSTALL" --skill "$SKILL" --verify 2>&1)"
+check "exit code" "0" "$?"
+check "다른 스킬은 보지 않음" "absent" "$(grep -q "skill $OTHER " <<<"$out" && echo present || echo absent)"
 drop_sandbox
 
 echo "test: --verify 는 설치하지 않는다"
@@ -378,6 +450,7 @@ new_sandbox
 out="$(PATH="/usr/bin:/bin" "$INSTALL" --verify 2>&1)"
 check "exit code" "0" "$?"
 check "codex skip 보고" "present" "$(grep -q '^skip .*codex' <<<"$out" && echo present || echo absent)"
+check "omp skip 보고" "present" "$(grep -q '^skip .*omp .*(CLI 없음)' <<<"$out" && echo present || echo absent)"
 check "경로로 판정" "present" "$(grep -q "^ok .*codex .*skill $SKILL .*경로:" <<<"$out" && echo present || echo absent)"
 drop_sandbox
 

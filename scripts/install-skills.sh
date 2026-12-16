@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 스킬 전역(또는 프로젝트) 설치 — doksam-skills 의 install.sh 를 이 레포로 옮긴 것 (agents-scaffold #78).
-# Claude Code / Codex / Antigravity(agy) / Pi / Hermes / OpenCode 가 인식하는 경로에 스킬을 노출한다.
+# Claude Code / Codex / Antigravity(agy) / Pi / Hermes / OpenCode / omp 가 인식하는 경로에 스킬을 노출한다.
 # 기본은 심링크라 이 레포의 skills/ 에서 SKILL.md 를 고치면 모든 런타임에 바로 반영된다(#181).
 #
 # 대상: skills.yaml 의 common 그룹. --personal 이면 personal 그룹도(한 번 주면 기록돼 유지된다,
@@ -133,7 +133,7 @@ FORCE=0
 PROJECT=""
 VENDOR=""
 VENDOR_CHECK=0
-VENDOR_SKILLS=()
+SKILL_FILTER=()
 
 ok=0
 skipped=0
@@ -150,11 +150,15 @@ usage() {
 
 옵션:
   (없음)              전역 3경로에 심링크를 만든다
-                        ~/.agents/skills/                (Codex, Pi, OpenCode, Hermes)
-                        ~/.claude/skills/                (Claude Code, OpenCode)
+                        ~/.agents/skills/                (Codex, Pi, OpenCode, omp, Hermes)
+                        ~/.claude/skills/                (Claude Code, OpenCode, omp)
                         ~/.gemini/config/skills/         (Antigravity, agy)
                       Hermes 는 ~/.hermes/config.yaml 이 있으면 skills.external_dirs 에
                       ~/.agents/skills 를 등록한다 (--uninstall 은 그 항목을 뺀다)
+  --skill <name>      그룹 전체 대신 이 스킬만 설치·제거·검증·목록한다 (반복 가능).
+                      설치 그룹(common, --personal 이면 personal 포함)에 있어야 한다.
+                      --with-agent 와 함께 주면 agy 플러그인은 묶음 단위라 건드리지
+                      않고, --uninstall 과 함께 주면 Hermes 등록도 건드리지 않는다
   --copy              심링크 대신 복사한다
   --project <dir>     전역 대신 해당 레포의 프로젝트 스킬 경로에 설치한다
                         <dir>/.claude/skills/            (Claude Code)
@@ -170,13 +174,14 @@ usage() {
                       사본에만 있는 파일은 보고만 하고 지우지 않는다.
                       __pycache__/*.pyc/.DS_Store 는 제외한다
     --skill <name>    갱신할 스킬을 지정한다 (반복 가능, 미지정 시 사본에 이미
-                      있는 스킬만 갱신)
+                      있는 스킬만 갱신). 그룹과 상관없이 리포의 스킬이면 된다
     --check           갱신 없이 차이 유무만 종료코드로 반환한다 (0=최신, 1=뒤처짐)
   --verify            설치하지 않고, 각 런타임에 실제로 등록됐는지 확인한다
                       런타임 CLI 가 있으면 그 출력에 물어본다 (파일 존재는
                       등록의 증거가 아니다 — 이슈 #110)
                         Codex        codex debug prompt-input 의 스킬 목록
                         Antigravity  agy agents 의 에이전트 목록
+                        omp          omp render-system 의 스킬 목록
                       CLI 가 없는 런타임은 경로 존재로 대신 보고 skip 표시한다.
                       Agent Adapter 는 --with-agent 를 함께 준 경우에만 본다
   --list              설치하지 않고, 스킬마다 에이전트 유무와 런타임별 설치
@@ -237,7 +242,7 @@ while [[ $# -gt 0 ]]; do
         echo "오류: --skill 에 스킬명 인자가 필요하다" >&2
         exit 1
       fi
-      VENDOR_SKILLS+=("$2"); shift 2 ;;
+      SKILL_FILTER+=("$2"); shift 2 ;;
     -h|--help)   usage; exit 0 ;;
     *)
       echo "오류: 알 수 없는 옵션 '$1'" >&2
@@ -275,8 +280,8 @@ if [[ -n "$VENDOR" ]]; then
 
   # 대상 스킬: --skill 지정분, 없으면 사본에 이미 있는 스킬만
   vendor_targets=()
-  if [[ ${#VENDOR_SKILLS[@]} -gt 0 ]]; then
-    for s in "${VENDOR_SKILLS[@]}"; do
+  if [[ ${#SKILL_FILTER[@]} -gt 0 ]]; then
+    for s in "${SKILL_FILTER[@]}"; do
       if [[ ! -d "$REPO_ROOT/skills/$s" ]]; then
         echo "오류: 리포에 없는 스킬 — $s" >&2
         exit 1
@@ -342,6 +347,27 @@ if [[ -n "$VENDOR" ]]; then
     git -C "$VENDOR" status --short -- .agents/skills | head -40
   fi
   exit 0
+fi
+
+# ---- --skill: 그룹 전체 대신 고른 스킬만 다룬다 ----
+# 한 스킬만 모든 런타임에 걸고 싶을 때 링크를 손으로 만들지 않게 한다. 링크 대상은
+# 그룹 설치와 같은 .skills-dist/skills/<스킬> 이라, 뒤에 그룹 전체를 설치해도 skip 된다.
+# ALL_SKILL_NAMES 는 --verify 의 stale 링크 판정처럼 그룹 전체를 알아야 하는 곳에 쓴다.
+ALL_SKILL_NAMES=("${SKILL_NAMES[@]}")
+if [[ ${#SKILL_FILTER[@]} -gt 0 ]]; then
+  picked=()
+  for s in "${SKILL_FILTER[@]}"; do
+    if [[ -f "$REPO_ROOT/skills/$s/SKILL.md" ]]; then
+      picked+=("$s")
+    elif [[ -f "$SRC_ROOT/skills/$s/SKILL.md" ]]; then
+      echo "오류: $s 는 설치 그룹에 없다 — personal 스킬이면 --personal 을 함께 준다" >&2
+      exit 1
+    else
+      echo "오류: 리포에 없는 스킬 — $s" >&2
+      exit 1
+    fi
+  done
+  SKILL_NAMES=("${picked[@]}")
 fi
 
 # 타깃 목록 구성
@@ -564,6 +590,33 @@ if [[ "$ACTION" == "verify" ]]; then
     fi
   fi
 
+  # omp(oh-my-pi) 는 ~/.agents/skills 와 ~/.claude/skills 를 읽는다(프로젝트에서는 위로
+  # 거슬러 올라가며 .agents/skills·.claude/skills 도). `omp render-system` 이 새 세션의
+  # 시스템 프롬프트를 찍고, 그 <skills> 블록에 "- <name>: <description>" 으로 나열한다.
+  # 전역 검증은 빈 임시 디렉터리에서 돌려 프로젝트 스킬이 섞이지 않게 한다.
+  if command -v omp >/dev/null 2>&1; then
+    if [[ -n "$PROJECT" ]]; then
+      omp_cwd="$project_abs"
+    else
+      omp_cwd="$(mktemp -d "${TMPDIR:-/tmp}/install-skills-omp.XXXXXX")"
+    fi
+    omp_prompt="$(cd "$omp_cwd" && omp render-system 2>/dev/null)" || omp_prompt=""
+    [[ -z "$PROJECT" ]] && rm -rf "$omp_cwd"
+    if [[ -n "$omp_prompt" ]]; then
+      for skill in "${SKILL_NAMES[@]}"; do
+        if printf '%s\n' "$omp_prompt" | grep -qE -- "^- ${skill}: "; then
+          verify_line "ok" "omp" "skill $skill" "omp render-system"
+        else
+          verify_line "missing" "omp" "skill $skill" "omp render-system 의 스킬 목록에 없음"
+        fi
+      done
+    else
+      verify_line "skip" "omp" "(CLI 질의)" "omp render-system 출력이 비었다"
+    fi
+  else
+    verify_line "skip" "omp" "(CLI 없음)" "설치돼 있지 않다"
+  fi
+
   # 이 레포를 가리키던 링크 중 지금은 대상이 없는 것 — 이름이 바뀌었거나 지운
   # 스킬, 또는 레포를 옮기기 전에 만든 링크다. 위 루프는 현재 스킬 이름만 보므로
   # 여기서 따로 훑는다. 레포 경로가 바뀌어도 잡히게 디렉터리 이름으로 맞춘다.
@@ -580,9 +633,9 @@ if [[ "$ACTION" == "verify" ]]; then
         *) continue ;;
       esac
       name="$(basename "$link")"
-      # 현재 스킬 이름이면 위에서 이미 셌다
+      # 그룹의 스킬 이름이면 위에서 이미 셌거나 --skill 로 범위 밖에 둔 것이다
       skip=0
-      for skill in "${SKILL_NAMES[@]}"; do
+      for skill in "${ALL_SKILL_NAMES[@]}"; do
         [[ "$name" == "$skill" || "$name" == "$skill.md" || "$name" == "${skill//-/_}.toml" ]] && skip=1
       done
       [[ $skip -eq 1 ]] && continue
@@ -739,7 +792,12 @@ print("changed")
 HERMES_PY
 }
 
-if [[ -z "$PROJECT" && -f "$HOME/.hermes/config.yaml" ]]; then
+# --skill 로 한 스킬만 지울 때 external_dirs 를 빼면 나머지 스킬까지 Hermes 에서 사라진다.
+if [[ -z "$PROJECT" && -f "$HOME/.hermes/config.yaml" && "$ACTION" == "uninstall" &&
+      ${#SKILL_FILTER[@]} -gt 0 ]]; then
+  echo "skip      hermes external_dirs (--skill 제거는 공용 경로 등록을 건드리지 않는다)"
+  skipped=$((skipped + 1))
+elif [[ -z "$PROJECT" && -f "$HOME/.hermes/config.yaml" ]]; then
   hermes_cfg="$HOME/.hermes/config.yaml"
   hermes_mode="install"; [[ "$ACTION" == "uninstall" ]] && hermes_mode="uninstall"
   case "$(hermes_sync "$hermes_cfg" "$HOME/.agents/skills" "$hermes_mode")" in
@@ -774,6 +832,11 @@ if [[ $WITH_AGENT -eq 1 ]]; then
     if [[ -n "$PROJECT" ]]; then
       agy_status="프로젝트 설치 미지원 — 전역(--project 없이)에서 플러그인으로 등록된다"
       echo "info      Antigravity 에이전트는 전역 플러그인 등록만 지원한다"
+    elif [[ ${#SKILL_FILTER[@]} -gt 0 ]]; then
+      # 플러그인 하나에 에이전트를 모두 담고 재등록 때 통째로 바꾼다. 고른 스킬만으로
+      # 다시 만들면 나머지 에이전트가 agy 에서 사라진다.
+      agy_status="건너뜀 — 플러그인은 묶음 단위라 --skill 과 함께 바꾸지 않는다 (--skill 없이 --with-agent 로 갱신)"
+      echo "info      agy 플러그인은 묶음 단위라 --skill 과 함께 등록·제거하지 않는다"
     elif ! command -v agy >/dev/null 2>&1; then
       agy_status="건너뜀 — agy CLI 없음"
       echo "info      agy CLI 가 없어 Antigravity 에이전트를 등록하지 못했다."
