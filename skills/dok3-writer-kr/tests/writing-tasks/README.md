@@ -17,8 +17,8 @@
 1. 과제마다 지시문을 뽑는다. 지시문에는 원자료와 독자만 있고 채점 기준은 없다.
 
    ```bash
-   python3 <스킬경로>/scripts/score_writing_tasks.py --list
-   python3 <스킬경로>/scripts/score_writing_tasks.py --prompt issue-01
+   bash <스킬경로>/scripts/check-writing score --list
+   bash <스킬경로>/scripts/check-writing score --prompt issue-01
    ```
 
 2. 같은 지시문으로 글을 두 번 쓰게 한다. 한 번은 스킬 없이, 한 번은 스킬을 켜고 쓴다.
@@ -26,14 +26,30 @@
 3. 기계 채점을 한다.
 
    ```bash
-   python3 <스킬경로>/scripts/score_writing_tasks.py baseline --compare skill
+   bash <스킬경로>/scripts/check-writing score baseline --compare skill
    ```
 
 4. 가린 비교지를 만들어 사람이 고른다. 열쇠 파일은 다 고른 뒤에 연다.
 
    ```bash
-   python3 <스킬경로>/scripts/score_writing_tasks.py --blind baseline skill -o 비교지.md --key 열쇠.json
+   bash <스킬경로>/scripts/check-writing score --blind baseline skill -o 비교지.md --key 열쇠.json
    ```
+
+## 결과 남기기
+
+결과는 `results/<날짜>-<모델>/` 에 둔다. 두 폴더의 글, 채점 결과, 가린 비교지와 열쇠, 실행 조건을 함께 남긴다.
+쓴 도구, 모델, 지시문에 덧붙인 문장, 스킬을 막은 방법을 그 폴더의 README 에 적는다. 사내 주소와 키는 적지 않는다.
+
+| 날짜 | 도구·모델 | 스킬 없음 | 스킬 켬 |
+|---|---|---|---|
+| 2026-12-17 | opencode + glm-5-3-flash | 145/172 (84%) | 167/172 (97%) |
+| 2026-12-17 | opencode + deepseek-v4.1-flash | 147/172 (85%) | 170/172 (98%) |
+| 2026-12-17 | opencode + qwen3.8-27b | 146/172 (84%) | 164/172 (95%) |
+| 2026-12-17 | opencode + solar-mini-4-5 | 134/172 (77%) | 142/172 (82%) |
+| 2026-12-17 | opencode + solar-pro4 | 138/172 (80%) | 139/172 (80%) |
+
+모델별 결과와 강제 조건(지시문에서 스킬을 읽으라고 한 경우)은 `results/2026-12-17-models/README.md` 에 있다.
+solar 계열은 스킬을 거의 부르지 않아 차이가 작았다. 읽으라고 하면 solar-pro4 도 98%였다.
 
 ## 공정하게 비교하려면
 
@@ -69,4 +85,4 @@
 1. `materials/<id>.md` 에 원자료를 쓴다. 메모·로그·대화처럼 다듬지 않은 글로 쓴다. 날짜는 `2026-11-20` 이나 `11월 20일` 꼴로 적는다.
 2. `tasks.json` 의 `tasks` 에 항목을 더한다. `lead`·`must_have`·`must_not` 을 모두 채운다.
 3. `must_have` 의 값은 원자료에 그대로 있어야 한다. 단서처럼 표현이 달라지는 항목만 `"free": true` 를 붙인다.
-4. `python3 -m unittest tests/test_writing_tasks.py` 로 형식을 확인한다.
+4. 스킬의 `go` 폴더에서 `go test ./...` 로 형식을 확인한다. 과제 형식은 `score_test.go` 가 본다.

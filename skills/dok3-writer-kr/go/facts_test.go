@@ -2,7 +2,6 @@ package main
 
 import (
 	"bytes"
-	"encoding/json"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -85,7 +84,7 @@ func TestLineBudget(t *testing.T) {
 	}
 }
 
-func TestSourceOptionThroughCLIAndBridge(t *testing.T) {
+func TestSourceOptionThroughCLI(t *testing.T) {
 	dir := t.TempDir()
 	source := filepath.Join(dir, "원문.md")
 	if err := os.WriteFile(source, []byte(factSource), 0o600); err != nil {
@@ -99,15 +98,6 @@ func TestSourceOptionThroughCLIAndBridge(t *testing.T) {
 	}
 	if code := run([]string{"--source", "-", "-"}, strings.NewReader(""), &stdout, &stderr); code != 2 {
 		t.Errorf("원문·요약 모두 표준 입력이면 exit 2, got %d", code)
-	}
-	request, _ := json.Marshal(map[string]any{"action": "check", "text": "#120 이다.", "source": "#117 이다.", "lines": 3})
-	stdout.Reset()
-	if code := run([]string{"--rules", rulesPath, "--bridge"}, bytes.NewReader(request), &stdout, &stderr); code != 0 {
-		t.Fatalf("bridge exit %d: %s", code, stderr.String())
-	}
-	var findings []Finding
-	if err := json.Unmarshal(stdout.Bytes(), &findings); err != nil || len(findings) != 1 || findings[0].Match != "#120" {
-		t.Errorf("bridge 결과: %s (%v)", stdout.String(), err)
 	}
 }
 
