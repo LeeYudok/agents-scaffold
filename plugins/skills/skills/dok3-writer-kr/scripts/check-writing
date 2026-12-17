@@ -20,9 +20,11 @@ else
   exit 2
 fi
 # 지문에는 빌드 입력만 넣는다. _test.go 를 고쳐도 다시 빌드하지 않는다.
+# case 패턴 앞 ( 는 지우지 않는다. macOS 의 bash 3.2 는 $( ) 의 끝을 괄호 개수로 찾아서,
+# 짝 없는 ) 를 치환의 끝으로 읽고 구문 오류를 낸다 (#329).
 fingerprint="$(
   for source in "$root/go/go.mod" "$root/go/"*.go; do
-    case "$source" in *_test.go) continue ;; esac
+    case "$source" in (*_test.go) continue ;; esac
     printf '%s\0' "${source##*/}"
     cat "$source"
     printf '\0'

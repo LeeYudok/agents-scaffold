@@ -79,11 +79,7 @@ type ProseLine struct {
 	Raw     string
 	Clean   string
 	Heading bool
-	List    bool // 목록 항목. JSON 에는 내보내지 않는다 (Python 호환 계층은 네 칸을 읽는다)
-}
-
-func (p ProseLine) MarshalJSON() ([]byte, error) {
-	return marshal([]any{p.No, p.Raw, p.Clean, p.Heading})
+	List    bool // 목록 항목. 기준 사례(python-baseline.json)의 네 칸에는 없다
 }
 
 // proseLines 는 검사할 산문 줄만 돌려준다. 표·인용·빈 줄·writer:allow 줄은 뺀다.
