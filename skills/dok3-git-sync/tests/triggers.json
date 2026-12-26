@@ -1,0 +1,45 @@
+[
+  {
+    "query": "맥이랑 server1, doksam 에 있는 같은 레포 상태 동기화해줘",
+    "should_trigger": true
+  },
+  {
+    "query": "여러 서버 클론 파일 갯수랑 목록 해시 같은지 확인해줘",
+    "should_trigger": true
+  },
+  {
+    "query": "git 이 관리하지 않는 docs 원본자료 폴더 호스트끼리 합집합으로 맞춰줘",
+    "should_trigger": true
+  },
+  {
+    "query": "jj colocated 클론 있는 맥이랑 서버 레포 origin 기준으로 싱크 맞춰줘",
+    "should_trigger": true
+  },
+  {
+    "query": "server1 doksam 싱크 돌려서 빠진 미추적 파일 채워줘",
+    "should_trigger": true
+  },
+  {
+    "query": "각 호스트 클론이 origin 최신인지 git pull --ff-only 로 한 번에 확인해줘",
+    "should_trigger": true
+  },
+  {
+    "query": "지금 고친 코드 커밋하고 MR 올려서 머지해줘",
+    "should_trigger": false,
+    "expect": "dok3-git-ship"
+  },
+  {
+    "query": "jj split 으로 커밋 나누고 jj git push 해줘",
+    "should_trigger": false,
+    "expect": "dok3-git-ship"
+  },
+  {
+    "query": "이 저장소 문서 드리프트 점검해줘",
+    "should_trigger": false,
+    "expect": "dok3-docs-sync"
+  },
+  {
+    "query": "이 Python 스크립트 성능 프로파일링해줘",
+    "should_trigger": false
+  }
+]
