@@ -1,0 +1,58 @@
+[
+  {
+    "query": "GitLab 이슈 만들고 커밋·MR 올려줘",
+    "should_trigger": true
+  },
+  {
+    "query": "방금 고친 파일들 jj split 으로 이슈별로 쪼개서 푸시해줘",
+    "should_trigger": true
+  },
+  {
+    "query": "작업 브랜치 따서 커밋하고 머지까지 마무리해줘",
+    "should_trigger": true
+  },
+  {
+    "query": "jj colocated 레포에서 지금 변경분 북마크 만들고 jj git push 해줘",
+    "should_trigger": true
+  },
+  {
+    "query": "공개 GitHub 레포에 PR 올리기 전에 유출 검사하고 푸시해줘",
+    "should_trigger": true
+  },
+  {
+    "query": "방금 머지한 MR CI 파이프라인 끝날 때까지 확인해줘",
+    "should_trigger": true
+  },
+  {
+    "query": "멀티 에이전트로 병렬 작업할 건데 jj workspace 로 나눠서 커밋 관리해줘",
+    "should_trigger": true
+  },
+  {
+    "query": "머지하고 git worktree 정리해서 main 으로 유지해줘",
+    "should_trigger": true
+  },
+  {
+    "query": "맥이랑 server1, doksam 에 클론해 둔 레포 파일 개수 같은지 동기화해줘",
+    "should_trigger": false,
+    "expect": "dok3-git-sync"
+  },
+  {
+    "query": "서버들끼리 git 추적 안 되는 docs 폴더 합집합으로 맞춰줘",
+    "should_trigger": false,
+    "expect": "dok3-git-sync"
+  },
+  {
+    "query": "디렉터리 구조 바꿨으니 README 현행화해줘",
+    "should_trigger": false,
+    "expect": "dok3-docs-sync"
+  },
+  {
+    "query": "이 문장 번역투 빼고 읽기 쉽게 다듬어줘",
+    "should_trigger": false,
+    "expect": "dok3-writer-kr"
+  },
+  {
+    "query": "이 Go 함수에서 nil 체크 버그 고쳐줘",
+    "should_trigger": false
+  }
+]

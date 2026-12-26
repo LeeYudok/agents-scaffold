@@ -1,6 +1,6 @@
 ---
 name: dok3-git-sync
-description: 여러 호스트(맥·server1·doksam 등)에 클론해 둔 같은 저장소를 맞춘다 — 각 클론을 git pull --ff-only 로 origin 에 맞추고 추적 파일 수·목록 해시를 비교한 뒤, git 이 관리하지 않는 폴더(docs/원본자료 등)를 지우지 않고 합집합으로 채운다. "서버들 레포 동기화", "파일 갯수 같은지 확인", "server1 doksam 싱크", "합집합으로 맞춰" 요청에 쓴다. 작업을 커밋·MR 로 올리는 일은 dok3-git-ship 이 맡는다.
+description: '여러 호스트(맥·server1·doksam 등)에 클론해 둔 같은 git·jj(colocated) 저장소를 맞춘다 — 각 클론을 git pull --ff-only(jj 레포는 jj git fetch + main@origin 기준 동기화)로 origin 에 맞추고 추적 파일 수·목록 해시를 비교한 뒤, git 이 관리하지 않는 폴더(docs/원본자료 등)를 지우지 않고 합집합으로 채운다. "서버들 레포 동기화", "맥이랑 서버 맞춰", "호스트 간 싱크", "파일 갯수 같은지 확인", "server1 doksam 싱크", "합집합으로 맞춰", "미추적 폴더 동기화" 요청에 쓴다. 커밋·푸시·MR·jj split 으로 작업을 올리는 일은 dok3-git-ship 이 맡는다.'
 metadata:
   internal: true
 ---
@@ -29,6 +29,20 @@ python3 <skill>/scripts/repo_state.py local server1 doksam --pull
 - 고친 파일이 없는 클론만 `git pull --ff-only` 로 당긴다. 고친 파일이 있는 클론은 건너뛰고 표에 `skip-dirty` 로 남긴다. 그 클론의 변경을 버리거나 stash 하지 않는다. 사용자에게 보고한다.
 - 판정은 셋이 같아야 "같음"이다. HEAD, 추적 파일 수, 목록 해시(`git ls-files -s | git hash-object --stdin`)다. 목록 해시는 경로·모드·blob 해시를 다 담으므로 이름과 내용이 같다는 뜻이다.
 - **디스크 파일 수(`find -type f`)로 비교하지 않는다.** 추적 심링크는 빠지고, ignore 된 `node_modules`·`.venv` 는 들어가서 호스트마다 다르게 나온다. 표의 `links` 열이 추적 심링크 수다.
+
+### 1-1. jj(Jujutsu) colocated 클론 동기화
+
+`.jj/` 가 있는 colocated 클론은 `git` 입장에서 detached `HEAD` 이거나 자동 스냅샷된 워킹카피 `@` 때문에 `git pull --ff-only` 가 바로 안 먹거나 `skip-dirty` 로 잡힐 수 있다. `jj` 를 함께 쓰면 작업 중인 변경을 버리거나 `git stash` 하지 않고도 안전하게 동기화할 수 있다.
+
+```bash
+jj --no-pager git fetch
+jj --no-pager log -r 'main | main@origin | @'
+jj --no-pager new main@origin        # 깨끗한 워킹카피로 origin/main 기준 맞추기
+# 작업 중 변경을 유지한 채 최신화하려면: jj --no-pager rebase -d main@origin
+# 잘못 맞췄을 때는: jj --no-pager op undo
+```
+
+- 호스트 간 동기화 전용으로 `jj workspace add` 로 깨끗한 워킹카피를 분리해 두면, 작업 중 변경과 섞이지 않아 `repo_state.py` 비교가 깔끔해진다.
 
 ### 2. 미추적 폴더 합집합
 
