@@ -17,7 +17,8 @@ const rules: Rule[] = [
   ["개인 홈 경로", /(?:\/(?:Users|mnt\/[a-z]\/Users)\/|(?<!\/data\/data\/com\.termux\/files)\/home\/|(?<![\w])[a-z]:[\\/](?:Users|Documents and Settings)[\\/])[\p{L}\p{N}_.-]+/giu,
     (match) => /^\/home\/(?:linuxbrew|runner)$/i.test(match)],
   ["내부 호스트", /(?<![\w.-])(?:[a-z0-9_-]+\.)+(?:localdomain|internal|lan|corp|home\.arpa|local)(?![\w.-])/gi,
-    (match) => /^(?:localhost\.(?:localdomain|local)|(?:zshrc|bashrc|env)\.local)$/i.test(match)],
+    // Go encoding/xml 의 필드 접근(t.Name.Local)은 호스트가 아니다. 대소문자까지 맞을 때만 뺀다.
+    (match) => /^(?:localhost\.(?:localdomain|local)|(?:zshrc|bashrc|env)\.local)$/i.test(match) || /(?:^|\.)Name\.Local$/.test(match)],
   ["내부 URL 후보", /\bhttps?:\/\/[a-z][\w-]*(?=[:\/?#\s'"<>\x60]|$)/gi,
     (match) => /\/\/localhost$/i.test(match)],
   ["SSH 대상 또는 포트", /\b(?:ssh\s+[\w.-]+@[\w.-]+|(?:ssh|scp)\s+-[pP]\s+\d+|(?:HostName|ProxyJump)[ \t]+[\w.-]+)\b/g,

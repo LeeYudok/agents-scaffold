@@ -518,7 +518,9 @@ if [[ "$ACTION" == "verify" ]]; then
      [[ -n "$codex_prompt" ]]; then
     for skill in "${SKILL_NAMES[@]}"; do
       # codex 0.172 부터 묶음 이름을 앞에 붙여 "- skills:<name>: " 로도 나열한다 (#181)
-      if printf '%s' "$codex_prompt" | grep -qE -- "- ([A-Za-z0-9_-]+:)?${skill}: "; then
+      # 파이프로 넘기지 않는다. grep -q 가 먼저 끝나면 printf 가 SIGPIPE 로 실패하고
+      # pipefail 이 그 실패를 돌려줘 등록된 스킬이 missing 이 된다 (#340)
+      if grep -qE -- "- ([A-Za-z0-9_-]+:)?${skill}: " <<<"$codex_prompt"; then
         verify_line "ok" "codex" "skill $skill" "codex debug prompt-input"
       else
         verify_line "missing" "codex" "skill $skill" \
@@ -558,7 +560,7 @@ if [[ "$ACTION" == "verify" ]]; then
           "$codex_agents_base/${skill//-/_}.toml"
       fi
       if [[ -f "$agents_dir/antigravity.md" && $have_agy_list -eq 1 ]]; then
-        if printf '%s\n' "$agy_list" | grep -qxF -- "$skill"; then
+        if grep -qxF -- "$skill" <<<"$agy_list"; then
           verify_line "ok" "agy" "agent $skill" "agy agents"
         else
           verify_line "missing" "agy" "agent $skill" \
@@ -604,7 +606,7 @@ if [[ "$ACTION" == "verify" ]]; then
     [[ -z "$PROJECT" ]] && rm -rf "$omp_cwd"
     if [[ -n "$omp_prompt" ]]; then
       for skill in "${SKILL_NAMES[@]}"; do
-        if printf '%s\n' "$omp_prompt" | grep -qE -- "^- ${skill}: "; then
+        if grep -qE -- "^- ${skill}: " <<<"$omp_prompt"; then
           verify_line "ok" "omp" "skill $skill" "omp render-system"
         else
           verify_line "missing" "omp" "skill $skill" "omp render-system 의 스킬 목록에 없음"
