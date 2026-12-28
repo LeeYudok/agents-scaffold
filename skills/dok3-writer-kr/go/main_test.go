@@ -39,6 +39,18 @@ func roundTrip(t *testing.T, value any) any {
 	return out
 }
 
+// MarshalJSON 은 줄을 기준 사례(python-baseline.json)의 네 칸 배열로 쓴다.
+func (p ProseLine) MarshalJSON() ([]byte, error) {
+	return marshal([]any{p.No, p.Raw, p.Clean, p.Heading})
+}
+
+func nonNil[T any](items []T) []T {
+	if items == nil {
+		return []T{}
+	}
+	return items
+}
+
 // 기존 Python 검사기가 낸 결과(#115 에서 저장한 64개 사례)와 같아야 한다.
 func TestPythonBaselineFindingsAndProseMatch(t *testing.T) {
 	data, err := os.ReadFile("../tests/fixtures/python-baseline.json")

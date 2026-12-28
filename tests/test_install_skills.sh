@@ -381,6 +381,13 @@ for s in "${SKILLS[@]}"; do
   echo "- $s: 설명 (file: /somewhere/$s/SKILL.md)" >> "$CODEX_PROMPT_OUT"
   echo "- $s: 설명" >> "$OMP_PROMPT_OUT"
 done
+# 일치하는 줄 뒤에 파이프 버퍼(64KB)보다 큰 출력을 남긴다. 실제 codex 출력이 이 모양이다.
+# --verify 가 printf | grep -q 로 검사하면 pipefail 아래에서 등록된 스킬을 missing 으로 판정한다 (#340).
+PAD_OUT="$VERIFY_BIN/pad.txt"
+awk 'BEGIN { for (i = 0; i < 4000; i++) print "padding line after the skill list " i }' > "$PAD_OUT"
+for f in "$AGY_AGENTS_OUT" "$CODEX_PROMPT_OUT" "$OMP_PROMPT_OUT"; do
+  cat "$PAD_OUT" >> "$f"
+done
 echo "</skills>" >> "$OMP_PROMPT_OUT"
 
 ORIG_PATH="$PATH"
