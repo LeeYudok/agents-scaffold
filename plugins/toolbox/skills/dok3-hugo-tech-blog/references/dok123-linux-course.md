@@ -7,7 +7,7 @@ Read this file before editing the Rocky Linux 9.8 course.
 | Item | Value |
 |---|---|
 | WSL checkout | `~/workspace/example-group/dok123` |
-| Git remote | `http://localhost:3000/225090/dok123.git` |
+| Git remote | `http://localhost:3000/<owner>/dok123.git` |
 | Content root | `hugo_home/content/linux` |
 | Hugo root | `hugo_home` |
 | Hugo version | `0.170.0` in `localhost/hugo:0.170.0` |
