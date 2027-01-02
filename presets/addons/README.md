@@ -9,7 +9,7 @@
 | `schema_version`, `id` | 형식 버전 `1`과 파일명에 맞는 애드온 ID |
 | `source` | 출처 유형 `kind`, 고정 버전이나 로컬 상태를 나타내는 `pin`, 공개 저장소가 있으면 `repo` |
 | `license`, `components` | 라이선스와 구성요소. 확인하지 못한 라이선스는 `unconfirmed` |
-| `targets` | `claude`, `codex`, `agy`, `pi`, `opencode`, `hermes`별 설치 방식 |
+| `targets` | `claude`, `codex`, `agy`, `pi`, `opencode`, `omp`별 설치 방식 |
 | `unsupported` | 구성요소별로 지원하지 않는 하네스 목록 |
 | `verify`, `conflicts` | 사용자 확인 절차와 겹치는 스킬 트리거 |
 

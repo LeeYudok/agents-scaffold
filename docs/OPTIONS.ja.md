@@ -69,7 +69,7 @@
 | `agy` | Antigravity | `codex` の共通レイアウトに加え、`.claude/` から `.agents/rules`（`trigger: glob`、#63）・`.agents/agents`（#64）・`.agents/hooks.json`（#65）を生成 |
 | `pi` | Pi | 共通の指示・スキル・Git の pre-commit フックを導入 |
 | `opencode` | OpenCode | 共通の指示・スキル・Git の pre-commit フックと `.opencode/agents/` を導入 |
-| `hermes` | Hermes Agent | 共通の指示・スキル・Git の pre-commit フックを導入。プロジェクトスキルを読み込むには `hermes skills trust` を実行 |
+| `omp` | omp (oh-my-pi) | 共通の指示・スキル・Git の pre-commit フックと `.omp/rules/`・`.omp/agents/` を導入 |
 | `all` | 混在チーム | `claude` の全内容 + すべてのアダプタ（agy ルール、Codex・agy のサブエージェントとフック）。skills のレイアウトはハーネスに依存しない（#61） |
 
 **skills の原本は 1 か所です（#61）。** ハーネスに関係なく skills は `.agents/skills/`（Codex・agy のネイティブパス）に 1 回だけ置き、Claude Code はシンボリックリンク `.claude/skills -> ../.agents/skills` 経由で同じファイルを読みます（claude 2.1.318 で実測 — リンクなしで `.agents/skills` だけを置くと Claude Code は skills を見つけられません）。2 つのコピーが食い違うことはなくなり、後から別のハーネスを加えても再インストールは不要です。
@@ -207,7 +207,7 @@ agents-scaffold/bin/agents-scaffold.sh /path/to/new-repo --forge github --stack 
 | `--lang <lang>` | `ko`(デフォルト)または `en` |
 | `--stack <list>` | カンマ区切りのスタックプリセット。省略時は対話的にプロンプト。未知の名前はエラー |
 | `--name <name>` | `{{PROJECT_NAME}}` の置換値。デフォルトは対象ディレクトリ名 |
-| `--harness <harness>` | `claude`(デフォルト)、`codex`、`agy`、`pi`、`opencode`、`hermes`、`all` — [ハーネス](#ハーネス---harness)を参照 |
+| `--harness <harness>` | `claude`(デフォルト)、`codex`、`agy`、`pi`、`opencode`、`omp`、`all` — [ハーネス](#ハーネス---harness)を参照 |
 | `--with-yd-skills` / `--no-yd-skills` | 韓国語の `dok3-*` スキル 18 個を入れる/入れない。デフォルトは `ko` で入れ、`en` で入れない |
 | `--with-personal-skills` | メンテナー環境専用のスキル 13 個とエージェント 4 個もインストール |
 | `--yes` | 対話プロンプトをスキップ(非対話モード) |

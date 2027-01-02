@@ -39,7 +39,7 @@
       "scope": "on-demand",
       "message": "Read the relevant workflow on demand at https://github.com/affaan-m/ECC. The scaffold writes no ECC files."
     },
-    "hermes": {
+    "omp": {
       "via": "guide",
       "scope": "on-demand",
       "message": "Read the relevant workflow on demand at https://github.com/affaan-m/ECC. The scaffold writes no ECC files."
@@ -52,7 +52,7 @@
       "agy",
       "pi",
       "opencode",
-      "hermes"
+      "omp"
     ]
   },
   "verify": "Read the corresponding skill in the upstream repository.",

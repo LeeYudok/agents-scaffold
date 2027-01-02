@@ -42,7 +42,7 @@ curl -fsSL https://raw.githubusercontent.com/leeyudok/agents-scaffold/main/bin/a
 git clone https://github.com/leeyudok/agents-scaffold.git
 agents-scaffold/bin/agents-scaffold.sh /path/to/repo --lang en --forge github --stack nextjs,bun --name my-app
 
-# Select a harness: --harness claude | codex | agy | pi | opencode | hermes | all
+# Select a harness: --harness claude | codex | agy | pi | opencode | omp | all
 agents-scaffold/bin/agents-scaffold.sh /path/to/repo --lang en --harness all --stack python --yes
 
 # look before you leap: list the stacks, preview the files, print the version

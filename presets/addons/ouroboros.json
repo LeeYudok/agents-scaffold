@@ -38,10 +38,10 @@
       "scope": "project",
       "message": "OpenCode uses this MCP server with Pi as the worker and model host. Install Pi and configure a model provider there. See presets/addons/README.md for the OpenCode V2 compatibility details."
     },
-    "hermes": {
+    "omp": {
       "via": "guide",
       "scope": "on-demand",
-      "message": "Follow the global Hermes setup at https://github.com/Q00/ouroboros/blob/v0.51.13/docs/runtime-guides/hermes.md."
+      "message": "Use the Ouroboros MCP server or follow upstream runtime setup at https://github.com/Q00/ouroboros/blob/v0.51.13/docs/getting-started.md."
     }
   },
   "unsupported": {
@@ -50,12 +50,12 @@
       "agy",
       "pi",
       "opencode",
-      "hermes"
+      "omp"
     ],
     "mcp": [
       "codex",
       "agy",
-      "hermes"
+      "omp"
     ]
   },
   "verify": "Trust the project and check /plugin and /mcp. The plugin supplies hooks and an MCP server that requires uvx and Python 3.12 or later.",

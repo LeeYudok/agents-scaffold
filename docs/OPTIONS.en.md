@@ -75,7 +75,7 @@ Select `--with-impeccable`, `--with-superpowers`, or `--with-ouroboros` to regis
 | `agy` | Antigravity | The shared `codex` layout, plus `.agents/rules` (`trigger: glob`, #63), `.agents/agents` (#64) and `.agents/hooks.json` (#65) generated from `.claude/` |
 | `pi` | Pi | Installs the shared instructions, skills and Git pre-commit hook |
 | `opencode` | OpenCode | Installs the shared instructions, skills, Git pre-commit hook and `.opencode/agents/` |
-| `hermes` | Hermes Agent | Installs shared instructions, skills and the Git pre-commit hook. Run `hermes skills trust` to load project skills |
+| `omp` | omp (oh-my-pi) | Installs shared instructions, skills, the Git pre-commit hook, `.omp/rules/` and `.omp/agents/` |
 | `all` | Mixed teams | Everything from `claude` plus every adapter (agy rules, Codex and agy subagents and hooks). The skill layout does not depend on the harness (#61) |
 
 **Skills have a single source (#61).** Whatever the harness, skills live once in `.agents/skills/`
@@ -273,7 +273,7 @@ and commit the result.
 | `--lang <lang>` | `ko` (default) or `en` |
 | `--stack <list>` | Comma-separated stack presets. Prompts interactively when omitted. An unknown name is an error |
 | `--name <name>` | `{{PROJECT_NAME}}` substitution value. Default = target directory name |
-| `--harness <harness>` | `claude` (default), `codex`, `agy`, `pi`, `opencode`, `hermes` or `all` — see [Harness](#harness---harness) |
+| `--harness <harness>` | `claude` (default), `codex`, `agy`, `pi`, `opencode`, `omp` or `all` — see [Harness](#harness---harness) |
 | `--with-yd-skills` / `--no-yd-skills` | Install or leave out the 18 Korean `dok3-*` skills. Default: in for `ko`, out for `en` |
 | `--with-personal-skills` | Also install the 13 opt-in skills and 4 agents tied to the maintainer's environment |
 | `--yes` | Skip interactive prompts (non-interactive mode) |

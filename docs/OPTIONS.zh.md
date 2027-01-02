@@ -69,7 +69,7 @@
 | `agy` | Antigravity | 在 `codex` 的共享布局之外，从 `.claude/` 生成 `.agents/rules`（`trigger: glob`，#63）、`.agents/agents`（#64）与 `.agents/hooks.json`（#65） |
 | `pi` | Pi | 安装共用说明、技能和 Git pre-commit 钩子 |
 | `opencode` | OpenCode | 安装共用说明、技能、Git pre-commit 钩子和 `.opencode/agents/` |
-| `hermes` | Hermes Agent | 安装共用说明、技能和 Git pre-commit 钩子。运行 `hermes skills trust` 后加载项目技能 |
+| `omp` | omp (oh-my-pi) | 安装共用说明、技能、Git pre-commit 钩子以及 `.omp/rules/` 和 `.omp/agents/` |
 | `all` | 混合团队 | `claude` 的全部内容 + 所有适配器（agy 规则、Codex 与 agy 子代理和钩子）。skills 布局与 harness 无关（#61） |
 
 **skills 只有一个源（#61）。** 无论使用哪个 harness，skills 只存放在 `.agents/skills/`（Codex、agy 的原生路径）一处，Claude Code 通过符号链接 `.claude/skills -> ../.agents/skills` 读取同一份文件（claude 2.1.318 实测 — 只有 `.agents/skills` 而没有链接时，Claude Code 找不到任何 skill）。两份副本不会再分叉，日后加入其他 harness 也无需重新安装。
@@ -203,7 +203,7 @@ agents-scaffold/bin/agents-scaffold.sh /path/to/new-repo --forge github --stack 
 | `--lang <lang>` | `ko`（默认）或 `en` |
 | `--stack <list>` | 逗号分隔的技术栈预设列表。省略时进入交互式提问。未知名称会报错 |
 | `--name <name>` | `{{PROJECT_NAME}}` 的替换值。默认 = 目标目录名 |
-| `--harness <harness>` | `claude`（默认）、`codex`、`agy`、`pi`、`opencode`、`hermes` 或 `all` — 见 [Harness](#harness--harness) |
+| `--harness <harness>` | `claude`（默认）、`codex`、`agy`、`pi`、`opencode`、`omp` 或 `all` — 见 [Harness](#harness--harness) |
 | `--with-yd-skills` / `--no-yd-skills` | 安装或略去 18 个韩文 `dok3-*` 技能。默认：`ko` 安装包含，`en` 安装不包含 |
 | `--with-personal-skills` | 额外安装绑定维护者环境的 13 个技能和 4 个代理 |
 | `--yes` | 跳过交互式提问（非交互模式） |
