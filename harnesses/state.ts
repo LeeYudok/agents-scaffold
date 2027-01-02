@@ -17,7 +17,7 @@ type Obj = { [k: string]: Json };
 const CHOICES: [string, string[]][] = [
   ["forge", ["github", "gitlab"]],
   ["lang", ["ko", "en"]],
-  ["harness", ["claude", "codex", "agy", "pi", "opencode", "hermes", "all"]],
+  ["harness", ["claude", "codex", "agy", "pi", "opencode", "omp", "all"]],
 ];
 const STACK = /^[A-Za-z0-9_-]+$/;
 

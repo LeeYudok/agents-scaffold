@@ -24,7 +24,7 @@ Usage:
                  Also install the opt-in skills/agents tied to the maintainer's environment
                  (presets/skills/personal: GitLab agents-mem, host sync, ui.doksam.com, FinGuard, ...).
                  Korean only. --update refreshes them when the target already has any of them.
-  --harness      Target agent harness: claude (default), codex, agy, pi, opencode, hermes, or all.
+  --harness      Target agent harness: claude (default), codex, agy, pi, opencode, omp, or all.
                  Skills live once in .agents/skills
                  and Claude Code reads them via the symlink
                  .claude/skills -> ../.agents/skills, whatever the harness (a copy
@@ -39,7 +39,8 @@ Usage:
                               .agents/rules/*.md (trigger: glob) from .agents/src/rules,
                               .agents/hooks.json from .agents/src/hooks.json
                    opencode/all: .opencode/agents/*.md from .agents/src/agents
-                 Hermes reads the project instructions and shared skills after project trust.
+                   omp/all:      .omp/agents/*.md from .agents/src/agents,
+                                 .omp/rules/*.md from .agents/src/rules
                  .agents/src/hooks.json is the runtime-neutral hook source; --update
                  regenerates the hooks key of .claude/settings.json from it and
                  migrates older installs whose hooks lived in .claude/settings.json.
@@ -171,8 +172,8 @@ if [ "${#ADDONS[@]}" -gt 0 ] && { [ "$UNINSTALL" -eq 1 ] || [ "$LIST_STACKS" -eq
 fi
 
 case "$HARNESS" in
-  claude|codex|agy|pi|opencode|hermes|all) ;;
-  *) echo "Unknown --harness '$HARNESS' (claude|codex|agy|pi|opencode|hermes|all)" >&2; exit 1 ;;
+  claude|codex|agy|pi|opencode|omp|all) ;;
+  *) echo "Unknown --harness '$HARNESS' (claude|codex|agy|pi|opencode|omp|all)" >&2; exit 1 ;;
 esac
 
 if [ "$LIST_EXTENSIONS" -eq 1 ]; then
@@ -586,10 +587,10 @@ skills_ssot_for_update() {
 #     패턴 변환은 agy 1.2.16 실측을 따른다 — 슬래시가 든 상대 패턴(sub2/**)은 일치하지 않아
 #     **/ 를 붙이고, 슬래시 없는 패턴(Dockerfile·*.py)은 파일 이름에 일치하므로 그대로 둔다.
 #     여러 패턴은 공백 없이 쉼표로 잇는다(쉼표 뒤 공백은 패턴에 포함돼 일치하지 않는다).
-# --- 하네스 어댑터 로드 (harnesses/{common,claude,codex,agy}) ---
+# --- 하네스 어댑터 로드 (harnesses/{common,claude,codex,agy,pi,omp}) ---
 # shellcheck source=../harnesses/common.sh
 [ -f "$SRC/harnesses/common.sh" ] && . "$SRC/harnesses/common.sh"
-for _ha in claude codex agy pi; do
+for _ha in claude codex agy pi omp; do
   # shellcheck disable=SC1090
   [ -f "$SRC/harnesses/$_ha/adapter.sh" ] && . "$SRC/harnesses/$_ha/adapter.sh"
 done
@@ -600,6 +601,7 @@ emit_agents() {
     codex) emit_codex_agents ;;
     agy) emit_markdown_agents agy "$TARGET/.agents/agents" ;;
     opencode) emit_markdown_agents opencode "$TARGET/.opencode/agents" ;;
+    omp) emit_markdown_agents omp "$TARGET/.omp/agents" ;;
     *) return 0 ;;
   esac
 }
@@ -714,6 +716,8 @@ infer_state() {
     HARNESS="agy"
   elif [ -d "$TARGET/.opencode/agents" ]; then
     HARNESS="opencode"
+  elif [ -d "$TARGET/.omp/rules" ] || [ -d "$TARGET/.omp/agents" ]; then
+    HARNESS="omp"
   else
     HARNESS="codex"
   fi
@@ -964,6 +968,14 @@ run_update() {
     || grep -lqE "$DEFINITION_MARK/agents/" "$TARGET/.opencode/agents/"*.md 2>/dev/null; then
     emit_agents opencode
   fi
+  if [ "$HARNESS" = "omp" ] || [ "$HARNESS" = "all" ] \
+    || grep -lqE "$DEFINITION_MARK/rules/" "$TARGET/.omp/rules/"*.md 2>/dev/null; then
+    emit_omp_rules
+  fi
+  if [ "$HARNESS" = "omp" ] || [ "$HARNESS" = "all" ] \
+    || grep -lqE "$DEFINITION_MARK/agents/" "$TARGET/.omp/agents/"*.md 2>/dev/null; then
+    emit_agents omp
+  fi
   # #201: Claude 훅도 중립 원본에서 생성한다(settings.json 의 hooks 키만, 바뀌면 백업 후)
   sync_claude_hooks
   # #65: 훅 어댑터도 같은 규칙(생성 표시 = 어댑터 경로 문자열)
@@ -1017,7 +1029,7 @@ run_uninstall() {
     case "$rel" in "$STATE_REL" | .claude/memory/*) continue ;; esac
     [ -f "$TARGET/$rel" ] || continue
     if cmp -s "$STAGE/$rel" "$TARGET/$rel"; then remove+=("$rel"); else keep+=("$rel"); fi
-  done < <(stage_files .claude .agents .codex .opencode/agents AGENTS.md AGENTS.yaml scripts/check-agents-yaml.sh)
+  done < <(stage_files .claude .agents .codex .opencode/agents .omp AGENTS.md AGENTS.yaml scripts/check-agents-yaml.sh)
 
   echo "Will remove ${#remove[@]} unmodified scaffold file(s); will keep ${#keep[@]} file(s) you changed." >&2
   if [ "$DRY_RUN" -eq 1 ]; then
@@ -1050,7 +1062,7 @@ run_uninstall() {
     rm -f "$hooks/pre-commit"
     echo "== removed the git pre-commit hook ==" >&2
   fi
-  for d in .claude .agents .codex .opencode/agents; do
+  for d in .claude .agents .codex .opencode/agents .omp; do
     if [ -d "$TARGET/$d" ]; then find "$TARGET/$d" -depth -type d -empty -exec rmdir {} \; 2>/dev/null || true; fi
   done
   rmdir "$TARGET/scripts" 2>/dev/null || true
@@ -1151,7 +1163,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
     else
       dry_over+=("$rel")
     fi
-  done < <(stage_files .claude .agents .codex .opencode/agents AGENTS.md AGENTS.yaml scripts/check-agents-yaml.sh)
+  done < <(stage_files .claude .agents .codex .opencode/agents .omp AGENTS.md AGENTS.yaml scripts/check-agents-yaml.sh)
   echo "== --dry-run: target=$TARGET forge=$FORGE stacks=[${STACKS:-none}] lang=$LANG_OPT harness=$HARNESS — nothing was changed ==" >&2
   echo "Would add: $dry_add file(s)" >&2
   echo "Already identical: $dry_same file(s)" >&2
@@ -1433,11 +1445,15 @@ case "$HARNESS" in
   opencode)
     emit_agents opencode
     ;;
+  omp)
+    type harness_apply_omp >/dev/null 2>&1 && harness_apply_omp
+    ;;
   all)
     type harness_apply_agy >/dev/null 2>&1 && harness_apply_agy
     type harness_apply_codex >/dev/null 2>&1 && harness_apply_codex
     type harness_apply_pi >/dev/null 2>&1 && harness_apply_pi
     emit_agents opencode
+    type harness_apply_omp >/dev/null 2>&1 && harness_apply_omp
     ;;
 esac
 # .claude/settings.json 은 옛 설치의 훅 마이그레이션과 Claude 호환에 사용한다.

@@ -2228,20 +2228,28 @@ personal_repo() {
   [ ! -e "$target/.opencode/agents/code-reviewer.md" ]
 }
 
-@test "--harness hermes installs shared skills and retains the selection on update (#201)" {
+@test "--harness omp installs shared skills, .omp rules/agents and retains the selection on update" {
   local target="$BATS_TEST_TMPDIR"
   git -C "$target" init -q
-  run bash "$SCRIPT" "$target" --lang en --harness hermes --yes
+  run bash "$SCRIPT" "$target" --lang en --harness omp --yes
   [ "$status" -eq 0 ]
   [ -f "$target/AGENTS.md" ]
   [ -f "$target/.agents/skills/dok3-grill-me/SKILL.md" ]
   [ -x "$target/.git/hooks/pre-commit" ]
-  [ ! -e "$target/.hermes" ]
+  grep -qx 'alwaysApply: true' "$target/.omp/rules/common.md"
+  grep -qx 'globs:' "$target/.omp/rules/security.md"
+  [ -f "$target/.omp/agents/code-reviewer.md" ]
   [ ! -e "$target/.claude/commands" ]
+  rm "$target/.omp/agents/code-reviewer.md"
   run bash "$SCRIPT" "$target" --update --yes
   [ "$status" -eq 0 ]
-  grep -q '"harness": "hermes"' "$target/.claude/.scaffold.json"
+  grep -q '"harness": "omp"' "$target/.claude/.scaffold.json"
+  [ -f "$target/.omp/agents/code-reviewer.md" ]
   [ ! -e "$target/.claude/commands" ]
+  run bash "$SCRIPT" "$target" --uninstall --yes
+  [ "$status" -eq 0 ]
+  [ ! -e "$target/.omp/agents/code-reviewer.md" ]
+  [ ! -e "$target/.omp/rules/common.md" ]
 }
 
 @test "--list-extensions recommends six extensions without bootstrapping a project" {
@@ -2355,7 +2363,7 @@ import json
 import sys
 from pathlib import Path
 
-harnesses = ("claude", "codex", "agy", "pi", "opencode", "hermes")
+harnesses = ("claude", "codex", "agy", "pi", "opencode", "omp")
 route = {"via": "files", "scope": "project", "files": {
     ".agents/skills/addon-probe/SKILL.md": "SKILL.md",
     ".agents/skills/addon-probe/notes.md": "notes.md",
@@ -2375,7 +2383,7 @@ PY_ADDON
 
   run bash "$copy/bin/agents-scaffold.sh" "$target" --harness all --lang en --dry-run --with-impeccable
   [ "$status" -eq 0 ]
-  [[ "$output" == *"Add-on impeccable@1.0 for hermes: files (project)"* ]]
+  [[ "$output" == *"Add-on impeccable@1.0 for omp: files (project)"* ]]
   [[ "$output" == *".agents/skills/addon-probe/SKILL.md"* ]]
   [ -z "$(ls -A "$target")" ]
 

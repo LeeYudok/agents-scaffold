@@ -43,7 +43,7 @@
       "message": "Use the existing local binary. See https://github.com/LeeYudok/dok3orchestrator for the supported registration routes and environment variables.",
       "check": "dok3orchestrator"
     },
-    "hermes": {
+    "omp": {
       "via": "guide",
       "scope": "user",
       "message": "Configure the existing local binary in the harness user MCP settings. See https://github.com/LeeYudok/dok3orchestrator.",

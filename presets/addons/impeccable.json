@@ -39,10 +39,10 @@
       "scope": "on-demand",
       "message": "Copy upstream .opencode/skills/impeccable and .opencode/commands/impeccable.md to those project paths. Source: https://github.com/pbakaus/impeccable/blob/d4dcd9d717d126dd95eb2b16fa8cde0b78296b16/README.md."
     },
-    "hermes": {
+    "omp": {
       "via": "guide",
       "scope": "on-demand",
-      "message": "Use the Hermes skill and optional detector instructions at https://github.com/pbakaus/impeccable/blob/d4dcd9d717d126dd95eb2b16fa8cde0b78296b16/README.md."
+      "message": "Copy upstream .pi/skills/impeccable or .agents/skills/impeccable to your project. Source: https://github.com/pbakaus/impeccable/blob/d4dcd9d717d126dd95eb2b16fa8cde0b78296b16/README.md."
     }
   },
   "unsupported": {
@@ -51,7 +51,7 @@
       "agy",
       "pi",
       "opencode",
-      "hermes"
+      "omp"
     ]
   },
   "verify": "Trust the project, open /plugin, and check that Impeccable is installed. The plugin supplies the design hooks.",

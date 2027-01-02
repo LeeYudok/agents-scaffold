@@ -51,11 +51,16 @@ describe("get", () => {
     expect(get(stateFile({ ...BASE, yd_skills: 1 }), "yd_skills")).toBe("1");
   });
 
+  test("accepts omp harness", () => {
+    expect(get(stateFile({ ...BASE, harness: "omp" }), "harness")).toBe("omp");
+  });
+
   test.each([
     ["broken json", "{broken"],
     ["not an object", "[1]"],
     ["unknown schema", { ...BASE, schema_version: 2 }],
     ["bad harness", { ...BASE, harness: "x" }],
+    ["removed hermes harness", { ...BASE, harness: "hermes" }],
     ["bad stack name", { ...BASE, stacks: ["a b"] }],
     ["null stacks", { ...BASE, stacks: null }],
     ["non-string name", { ...BASE, name: 5 }],

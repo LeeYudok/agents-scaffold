@@ -41,7 +41,7 @@
       "message": "Use the local pae-tools marketplace to install eval-driven-pae at user scope. Bun is required.",
       "check": "pae-marketplace"
     },
-    "hermes": {
+    "omp": {
       "via": "guide",
       "scope": "user",
       "message": "Use the local pae-tools marketplace to install eval-driven-pae at user scope. Bun is required.",

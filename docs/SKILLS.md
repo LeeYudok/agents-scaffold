@@ -100,7 +100,7 @@ INSTALL_INTERNAL_SKILLS=1 npx skills add LeeYudok/agents-scaffold  # also the sc
 | Antigravity (agy) | `~/.gemini/config/skills/` |
 | Pi | `~/.agents/skills/` |
 | OpenCode | `~/.agents/skills/`·`~/.claude/skills/` (호환 경로, 설정 불필요) |
-| Hermes | `~/.hermes/config.yaml` 의 `skills.external_dirs` — 설치 스크립트가 `~/.agents/skills` 를 등록한다 |
+| omp (oh-my-pi) | `~/.agents/skills/`·`~/.claude/skills/` |
 
 링크 끝의 `SKILL.md` 는 실제 파일이다. Codex 는 심링크된 `SKILL.md` 파일을 건너뛰기 때문에, `.skills-dist/skills/<이름>`
 은 원본 스킬 폴더를 통째로 가리키고 런타임별 에이전트 어댑터는 `.skills-dist/agents/<이름>/` 에 따로 만든다.

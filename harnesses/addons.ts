@@ -13,7 +13,7 @@
  *              uninstall       remove every owned setting and file, then the receipt
  *              record-mirrors  record checksums of the .claude/skills copies of owned skill files
  *              stage-claude    copy the owned Claude plugin settings into --stage/.claude/settings.json
- *   --harness  claude, codex, agy, pi, opencode, hermes or all
+ *   --harness  claude, codex, agy, pi, opencode, omp or all
  *   --addon    pae, dok3orchestrator, impeccable, ecc, superpowers or ouroboros (repeatable)
  *
  * Progress goes to stdout. Errors print "Error: <message>" to stderr and exit 1. Argument errors print
@@ -757,7 +757,7 @@ const print = (line: string) => io.out(line + "\n");
 // ---------------------------------------------------------------------------------------------
 // Add-on logic (one function per addons.py function)
 
-export const HARNESSES = ["claude", "codex", "agy", "pi", "opencode", "hermes"] as const;
+export const HARNESSES = ["claude", "codex", "agy", "pi", "opencode", "omp"] as const;
 const COMPONENTS = ["skills", "agents", "commands", "hooks", "mcp", "plugin", "binary"];
 export const ADDON_IDS = ["pae", "dok3orchestrator", "impeccable", "ecc", "superpowers", "ouroboros"] as const;
 export const STATE_REL = ".agents/.scaffold-addons.json";

@@ -101,7 +101,7 @@ official docs on 2026-11-29).
 | Antigravity (agy) | `~/.gemini/config/skills/` |
 | Pi | `~/.agents/skills/` |
 | OpenCode | `~/.agents/skills/` and `~/.claude/skills/` (compatibility paths, no config needed) |
-| Hermes | `skills.external_dirs` in `~/.hermes/config.yaml`; the installer registers `~/.agents/skills` |
+| omp (oh-my-pi) | `~/.agents/skills/` and `~/.claude/skills/` |
 
 The `SKILL.md` at the end of each link is a real file. Codex skips a symlinked `SKILL.md`, so
 `.skills-dist/skills/<name>` points at the whole source skill folder, and the per-runtime agent adapters are

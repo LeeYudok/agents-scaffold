@@ -37,10 +37,10 @@
       "scope": "on-demand",
       "message": "For OpenCode V2 add superpowers@git+https://github.com/obra/superpowers.git#v7.0.2 to the plugins array in the project config. See https://github.com/obra/superpowers/blob/v7.0.2/.opencode/INSTALL.md."
     },
-    "hermes": {
+    "omp": {
       "via": "guide",
       "scope": "on-demand",
-      "message": "Install the upstream Hermes plugin with hermes plugins install obra/superpowers --enable."
+      "message": "Install Superpowers from upstream for omp (oh-my-pi) or copy its skills into .agents/skills/. See https://github.com/obra/superpowers."
     }
   },
   "unsupported": {
@@ -49,7 +49,7 @@
       "agy",
       "pi",
       "opencode",
-      "hermes"
+      "omp"
     ]
   },
   "verify": "Trust the project, open /plugin, and check that Superpowers is installed. Its SessionStart hook supplies the workflow bootstrap.",
