@@ -58,9 +58,9 @@ agents-scaffold/bin/agents-scaffold.sh --version
 전체 옵션은 [docs/OPTIONS.md](docs/OPTIONS.md#사용법-1--스크립트) 에 있다.
 
 **버전을 고정하고 검증해서 설치.** `main` 에서 `curl … | bash` 를 하면 그 순간 `main` 에 있는 것이 실행된다.
-릴리스 태그를 고정하고 내려받은 파일을 확인하려면 아래 형식을 쓴다. `v1.0.0` 은 첫 버전이고 아직 태그가 없다.
-태그가 생기기 전에는 직접 검토한 커밋 SHA 를 두 자리에 넣는다. 자세한 내용은
-[SECURITY.md](SECURITY.md#installing-safely) 에 있다.
+릴리스 태그를 고정하고 내려받은 파일을 확인하려면
+[릴리스 페이지](https://github.com/LeeYudok/agents-scaffold/releases/tag/v1.0.0)의 `SHA256SUMS`에서 체크섬을 확인해 아래처럼 실행한다.
+자세한 내용은 [SECURITY.md](SECURITY.md#installing-safely) 에 있다.
 
 ```bash
 export AGENTS_SCAFFOLD_REF=v1.0.0

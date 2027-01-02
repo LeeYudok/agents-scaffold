@@ -333,7 +333,7 @@ curl -fsSL https://raw.githubusercontent.com/leeyudok/agents-scaffold/main/bin/a
 | `AGENTS_SCAFFOLD_SHA256` | 선택. 받은 tarball 의 기대 SHA-256. 다르면 설치를 중단한다 |
 | `AGENTS_SCAFFOLD_NO_SYMLINK` | `1` 이면 `.claude/skills` 를 심볼릭 링크 대신 사본으로 만든다 |
 
-릴리스를 고정하고 검증하려면 아래 형식을 쓴다. 릴리스 태그가 생긴 뒤에 쓰는 형식이고, 아직 발행된 태그는 없다
+릴리스를 고정하고 검증하려면 아래 형식을 쓴다. 체크섬은 릴리스 페이지의 `SHA256SUMS` 에서 확인한다
 ([SECURITY.md](../SECURITY.md#installing-safely) 참조).
 
 ```bash

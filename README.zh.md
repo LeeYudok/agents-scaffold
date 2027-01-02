@@ -58,8 +58,8 @@ agents-scaffold/bin/agents-scaffold.sh --version
 完整选项见 [docs/OPTIONS.zh.md](docs/OPTIONS.zh.md#usage-1--脚本)。
 
 **固定版本并校验后再安装。** 从 `main` 执行 `curl … | bash`，运行的就是那一刻 `main` 上的内容。
-要固定到发布标签并校验下载内容，请用下面的写法。`v1.0.0` 是第一个版本，目前还没有打标签；
-在打标签之前，请在两处都填入你审阅过的提交 SHA。详见 [SECURITY.md](SECURITY.md#installing-safely)。
+要固定到发布标签并校验下载内容，请从 [v1.0.0 发布页](https://github.com/LeeYudok/agents-scaffold/releases/tag/v1.0.0)
+的 `SHA256SUMS` 获取校验和后运行以下命令。详见 [SECURITY.md](SECURITY.md#installing-safely)。
 
 ```bash
 export AGENTS_SCAFFOLD_REF=v1.0.0

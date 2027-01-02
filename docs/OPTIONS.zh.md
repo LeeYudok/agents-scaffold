@@ -284,8 +284,8 @@ curl -fsSL https://raw.githubusercontent.com/leeyudok/agents-scaffold/main/bin/a
 | `AGENTS_SCAFFOLD_SHA256` | 可选。下载的 tarball 应有的 SHA-256；不一致时中止安装 |
 | `AGENTS_SCAFFOLD_NO_SYMLINK` | 设为 `1` 时，`.claude/skills` 为副本而非符号链接 |
 
-固定版本并校验的写法如下（这是发布标签出现之后的用法 — 目前尚未发布任何标签；
-见 [SECURITY.md](../SECURITY.md#installing-safely)）：
+固定版本并校验的写法如下。请从发布页的 `SHA256SUMS` 获取校验和
+（见 [SECURITY.md](../SECURITY.md#installing-safely)）：
 
 ```bash
 export AGENTS_SCAFFOLD_REF=v1.0.0
