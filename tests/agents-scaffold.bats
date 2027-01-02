@@ -2226,6 +2226,7 @@ personal_repo() {
   run bash "$SCRIPT" "$target" --uninstall --yes
   [ "$status" -eq 0 ]
   [ ! -e "$target/.opencode/agents/code-reviewer.md" ]
+  [ ! -e "$target/.opencode" ]
 }
 
 @test "--harness omp installs shared skills, .omp rules/agents and retains the selection on update" {

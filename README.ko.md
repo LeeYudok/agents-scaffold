@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 **[leeyudok.github.io/agents-scaffold](https://leeyudok.github.io/agents-scaffold/)**
 
-**Claude Code·Codex·Antigravity 를 위한 AI 코딩 에이전트 가드레일. 실제 git pre-commit 게이트가 강제한다.**
+**Claude Code·Codex·Antigravity·Pi·OpenCode·omp 를 위한 AI 코딩 에이전트 가드레일. 실제 git pre-commit 게이트가 강제한다.**
 
 AI 코딩 에이전트는 규칙을 어긴다. 이 도구는 부탁하지 않고 커밋을 막는다.
 
@@ -101,8 +101,8 @@ agents-scaffold/bin/agents-scaffold.sh --uninstall . --dry-run # preview removal
 | 강점 | 의미 |
 |---|---|
 | **프롬프트가 아니라 git 이 강제** | `.git/hooks/pre-commit` 이 스테이징된 `.env` 를 막고, 선택한 스택의 빌드·타입·린트 검사를 돌린다. 어떤 AI 도구를 쓰든, 사람이 직접 커밋하든 똑같이 걸린다. worktree·submodule·`core.hooksPath` 환경에서도 훅을 연결한다. |
-| **원본 하나, 에이전트 셋** | `AGENTS.md` 가 단일 진실원천이고, Claude Code·Codex·Antigravity 모두 이를 네이티브로 읽는다. 스킬은 `.agents/skills/` 에 한 벌만 둔다. Codex 서브에이전트(`.codex/agents/*.toml`)와 Antigravity 룰·서브에이전트·훅은 `.claude/` 에서 생성한다. |
-| **가정이 아니라 실측** | 하네스에 관한 주장은 모두 [docs/harness-matrix.json](docs/harness-matrix.json) 의 실측값이다. Claude Code 2.1.318 은 **full** 등급, Codex(codex-cli 0.172.0)와 Antigravity(agy 1.5.0)는 **baseline** 등급이다. baseline 에서는 게이트와 `AGENTS.md` 는 성립하고 paths 스코프 룰은 닿지 않는다. full 등급의 실측이 만료되면 CI 가 실패한다. |
+| **원본 하나, 에이전트 여섯** | `AGENTS.md` 가 단일 진실원천이고, Claude Code·Codex·Antigravity·Pi·OpenCode·omp 모두 이를 네이티브로 읽는다. 스킬은 `.agents/skills/` 에 한 벌만 둔다. Codex·Antigravity·OpenCode·omp 어댑터는 `.agents/src/` 에서 생성한다. |
+| **가정이 아니라 실측** | 하네스에 관한 주장은 모두 [docs/harness-matrix.json](docs/harness-matrix.json) 의 실측값이다. Claude Code 2.1.318 은 **full** 등급, Codex(codex-cli 0.172.0), Antigravity(agy 1.5.0), Pi(pi 1.8.0), OpenCode(opencode 2.7.0), omp(omp 19.9.1)는 **baseline** 등급이다. baseline 에서는 게이트와 `AGENTS.md` 는 성립한다. full 등급의 실측이 만료되면 CI 가 실패한다. |
 | **스택 프리셋 13종** | Next.js, Spring Boot, Java web(JSP), Bun, Python, Go, Rust, Ruby on Rails, .NET, PHP Laravel, Android, Flutter, ops. 각각 룰을 더하고, ops 를 뺀 나머지는 build/lint/test 게이트도 더한다. forge 는 GitHub 또는 GitLab, 출력 언어는 한국어 또는 영어. |
 | **paths 스코프 룰** | 에이전트가 매칭 파일을 만질 때만 룰이 로드된다. 모든 컨벤션을 미리 싣지 않으니 컨텍스트가 가볍다. |
 | **기본 제공 스킬** | 영어 설치는 워크플로 스킬 9개(review, status, dok3-handoff, dok3-docs-sync, 보안 사전점검 등)다. 한국어 설치는 `dok3-*` 전문 스킬 18개가 더해져 모두 27개다. [스킬](#스킬) 참조. |
@@ -159,8 +159,8 @@ Blocked: a .env-type file is staged. Commit is not allowed.
 | `--lang en` | 9 | 워크플로 스킬: `review`, `status`, `dok3-security-precheck`, `dok3-docs-sync`, `dok3-handoff`, `dok3-memory-factcheck`, `dok3-skill-evolve`, `dok3-grill-me`, 그리고 `example-skill` 템플릿 |
 | `--lang ko` (기본) | 27 | 위 9개에 `dok3-*` 전문 스킬 18개: PostgreSQL, Oracle, SQLite, 관계형 설계, Go, React, TypeScript, Vite/pnpm 빌드, 화면설계, 한국어 글쓰기, 그림 중심 결재 문서, 의존성 CVE 점검 |
 
-`dok3-*` 스킬은 한국어로 쓰여 있어서 영어 설치에는 넣지 않는다. `--with-yd-skills` 는 영어 설치에 넣고,
-`--no-yd-skills` 는 한국어 설치에서 뺀다. 스킬은 스캐폴드 없이 따로 설치할 수도 있다. Claude Code / Codex
+`dok3-*` 스킬은 한국어로 쓰여 있어서 영어 설치에는 넣지 않는다. `--with-dok3-skills`(구 별칭: `--with-yd-skills`) 는 영어 설치에 넣고,
+`--no-dok3-skills`(`--no-yd-skills`) 는 한국어 설치에서 뺀다. 스킬은 스캐폴드 없이 따로 설치할 수도 있다. Claude Code / Codex
 플러그인으로 받거나 `npx skills add LeeYudok/agents-scaffold` 를 쓴다.
 자세한 내용은 [docs/SKILLS.md](docs/SKILLS.md) 에 있다.
 
@@ -190,6 +190,7 @@ Blocked: a .env-type file is staged. Commit is not allowed.
 | [docs/INTERNALS.md](docs/INTERNALS.md) | 내부 구조 — 생성되는 전체 트리, 레포 구성, 주요 패턴 |
 | [docs/OFFLINE_INSTALL.md](docs/OFFLINE_INSTALL.md) | 폐쇄망·Windows 설치 — 오프라인 번들, Git Bash, `.cmd` 런처, `bun` 설정 |
 | [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md) | 취약점 제보, 안전하게 설치하기, 버전별 변경 내역(영어) |
+| [docs/EVALUATION.md](docs/EVALUATION.md) | 공식 100점 평가 기준 및 오프라인 자동 채점기(`go run -C scripts/go .`, `bun ./scripts/bun`) |
 | [docs/PRESET_SPEC.md](docs/PRESET_SPEC.md) | 스택 프리셋 규격 |
 | [AGENTS.LEEYUDOK.md](AGENTS.LEEYUDOK.md) | `AGENTS.md` 위에 얹는 메인테이너 개인 레이어 — `AGENTS.<NAME>.md` 작성 예시, 하네스별 사용 가능성, 도구 버전. 자기 레이어는 `.claude/scripts/personal-layer.sh on <NAME>` 으로 켠다 |
 | [LeeYudok/dotfiles](https://github.com/LeeYudok/dotfiles) | 메인테이너의 머신 셸 환경(zsh·starship·Claude/Codex/agy statusline). scaffold 설치와는 별개다 |

@@ -25,11 +25,18 @@ the section below and the issues labeled
 
    # python unit tests (hook/link-checker helpers)
    python3 -m unittest discover -s tests
+
+   # bun unit tests (plugin contract, hook adapter, state, add-ons, context-guard)
+   bun test tests/build-plugins.test.ts tests/hook-adapter.test.ts tests/helper-hooks.test.ts tests/state.test.ts tests/addons.test.ts tests/context-guard.test.ts
+
+   # repository quality rubric score (Go / Bun)
+   go run -C scripts/go .
+   bun ./scripts/bun
    ```
 
    The writing checker uses Go 1.22+ and the standard library only. Its Python entry
    point delegates to the Go binary; set `CHECK_WRITING_BIN` to use an already built binary.
-   Run `gofmt -l .`, `go vet ./...` and `go test ./...` in `.claude/skills/dok3-writer-kr/go`
+   Run `gofmt -l .`, `go vet ./...` and `go test ./...` in `skills/dok3-writer-kr/go`
    when changing the writing checker. Build artifacts belong in the user cache,
    not in the skill or plugin payload.
 

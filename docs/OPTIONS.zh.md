@@ -99,6 +99,9 @@ git 钩子**与 harness 无关，始终接入**（#21）。Claude Code 的 `PreT
 | Claude Code | 2.1.318 | **full** | 成立 | `.claude/rules/*.md` 的 `paths:` 条件加载、子代理、skills、`settings.json` 钩子 — 均已对照[官方文档](https://code.claude.com/docs/en/memory.md)确认 |
 | Codex | codex-cli 0.172.0 | **baseline** | 成立 | 已实测 `AGENTS.md`、内联技术栈 P0、`.agents/skills`、`.env` 门禁、`.codex/agents` 子代理（仅受信任项目）、`.codex/hooks.json` 钩子（需项目信任与钩子定义信任）以及按 cwd 加载的子目录 `AGENTS.md`。没有按文件路径的条件指令 |
 | Antigravity | agy 1.5.0 | **baseline** | 成立 | 以 headless（`-p`）实测 `AGENTS.md`、内联技术栈 P0、`.agents/skills`、`.env` 门禁、`.agents/agents` 子代理与 `.agents/hooks.json` 钩子（无信任确认即执行）。**`.agents/rules` 中的 `trigger: glob` 规则在 1.5.0 上即使读取了匹配文件也不会加载**（1.4.2 及以前为 pass，`always_on` 正常，#90）。子目录 `AGENTS.md` 仅按 cwd 加载 |
+| Pi | pi 1.8.0 | **baseline** | 成立 | 官方文档确认：无需信任即加载 `AGENTS.md`，发现 `.agents/skills`（需项目信任），`.env` 门禁生效。无 glob 规则、内置子代理或 JSON 钩子 |
+| OpenCode | opencode 2.7.0 | **baseline** | 成立 | 官方文档与实测确认：发现 `AGENTS.md` 与 `.agents/skills`（2.4.5 无重复），生成 `.opencode/agents`，`.env` 门禁生效。无 glob 规则适配器或 JSON 钩子 |
+| omp (oh-my-pi) | omp 19.9.1 | **baseline** | 成立 | 实测（2027-01-02）：`omp render-system` 已加载 `AGENTS.md`、`.agents/skills`、`.omp/rules` 和 `.omp/agents`，`.env` 门禁生效。无 JSON 钩子 |
 
 Codex（codex-cli 0.172.0）与 agy（1.5.0）会在不调用任何工具的情况下自动加载各自模式产物中的 AGENTS.md 与内联技术栈 P0，并且只发现 `.agents/skills` 下的仓库 skills；两者都不会发现 `.claude/skills`。agy 1.2.7 的 headless 模式既不加载 `AGENTS.md` 也不加载 `GEMINI.md`，该问题已在 1.2.16 中解决。即使模型遗漏规则，git 钩子仍会以 exit 2 拦截已暂存的 `.env`。
 

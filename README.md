@@ -6,7 +6,7 @@ English | [한국어](README.ko.md) | [简体中文](README.zh.md) | [日本語]
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 **[leeyudok.github.io/agents-scaffold](https://leeyudok.github.io/agents-scaffold/)**
 
-**Guardrails for AI coding agents — Claude Code, Codex and Antigravity — enforced by a real git pre-commit gate.**
+**Guardrails for AI coding agents — Claude Code, Codex, Antigravity, Pi, OpenCode and omp — enforced by a real git pre-commit gate.**
 
 AI coding agents break your rules. This blocks the commit instead of asking nicely.
 
@@ -98,8 +98,8 @@ agents-scaffold/bin/agents-scaffold.sh --uninstall . --dry-run # preview removal
 | Strength | What it means |
 |---|---|
 | **Enforced by git, not by prompts** | `.git/hooks/pre-commit` blocks a staged `.env` and runs the selected stack's build, type or lint check. It holds whichever AI tool you use — and when a human commits by hand. The hook is wired in worktrees, submodules and under `core.hooksPath` too. |
-| **One source, three agents** | `AGENTS.md` is the single source of truth; Claude Code, Codex and Antigravity all read it natively. Skills live once in `.agents/skills/`; Codex subagents (`.codex/agents/*.toml`), Antigravity rules, subagents and hooks are generated from `.claude/`. |
-| **Measured, not assumed** | Every harness claim is a live measurement in [docs/harness-matrix.json](docs/harness-matrix.json): Claude Code 2.1.318 is at the **full** tier; Codex (codex-cli 0.172.0), Antigravity (agy 1.5.0) and Pi (pi 1.8.0) are at **baseline** — the gate and `AGENTS.md` hold, path-scoped rules do not reach them. CI fails when a full-tier measurement expires. |
+| **One source, six harnesses** | `AGENTS.md` is the single source of truth; Claude Code, Codex, Antigravity, Pi, OpenCode and omp all read it natively. Skills live once in `.agents/skills/`; Codex, Antigravity, OpenCode and omp adapters are generated from `.agents/src/`. |
+| **Measured, not assumed** | Every harness claim is a live measurement in [docs/harness-matrix.json](docs/harness-matrix.json): Claude Code 2.1.318 is at the **full** tier; Codex (codex-cli 0.172.0), Antigravity (agy 1.5.0), Pi (pi 1.8.0), OpenCode (opencode 2.7.0) and omp (omp 19.9.1) are at **baseline** — the gate and `AGENTS.md` hold. CI fails when a full-tier measurement expires. |
 | **13 stack presets** | Next.js, Spring Boot, Java web (JSP), Bun, Python, Go, Rust, Ruby on Rails, .NET, PHP Laravel, Android, Flutter, ops — each adds rules, and all but ops add a build/lint/test gate. GitHub or GitLab forge, Korean or English output. |
 | **Path-scoped rules** | A rule loads only while the agent touches matching files, so context stays lean instead of front-loading every convention. |
 | **Skills out of the box** | 9 workflow skills in an English install (review, status, dok3-handoff, dok3-docs-sync, security pre-check, ...). A Korean install adds 18 `dok3-*` expert skills, 27 in total. See [Skills](#skills). |
@@ -157,8 +157,7 @@ One minute after install, the agent behaves like a teammate who knows the rules 
 | `--lang en` | 9 | Workflow skills: `review`, `status`, `dok3-security-precheck`, `dok3-docs-sync`, `dok3-handoff`, `dok3-memory-factcheck`, `dok3-skill-evolve`, `dok3-grill-me`, and the `example-skill` template |
 | `--lang ko` (default) | 27 | The same 9 plus 18 `dok3-*` expert skills: PostgreSQL, Oracle, SQLite, relational design, Go, React, TypeScript, Vite/pnpm builds, screen design, Korean writing, diagram-first briefs, dependency CVE checks |
 
-The `dok3-*` skills are written in Korean, so an English install leaves them out. `--with-yd-skills` adds them to an
-English install and `--no-yd-skills` drops them from a Korean one. The skills also install on their own, without the
+The `dok3-*` skills are written in Korean, so an English install leaves them out. `--with-dok3-skills` (legacy alias: `--with-yd-skills`) adds them to an English install and `--no-dok3-skills` (`--no-yd-skills`) drops them from a Korean one. The skills also install on their own, without the
 scaffold — as a Claude Code / Codex plugin or with `npx skills add LeeYudok/agents-scaffold`.
 Details: [docs/SKILLS.en.md](docs/SKILLS.en.md).
 
@@ -188,6 +187,7 @@ have to hold for a team, for more than one agent, or for commits no agent sessio
 | [docs/INTERNALS.en.md](docs/INTERNALS.en.md) | Internals — the full generated tree, repository layout, key patterns |
 | [docs/OFFLINE_INSTALL.en.md](docs/OFFLINE_INSTALL.en.md) | Air-gapped and Windows install — offline bundle, Git Bash, `.cmd` launcher, `bun` setup |
 | [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md) | Reporting a vulnerability, installing safely, what changed in each version |
+| [docs/EVALUATION.en.md](docs/EVALUATION.en.md) | 100-point quality rubric and automated offline scorers (`go run -C scripts/go .`, `bun ./scripts/bun`) |
 | [docs/PRESET_SPEC.md](docs/PRESET_SPEC.md) | Stack preset format (Korean) |
 | [AGENTS.LEEYUDOK.md](AGENTS.LEEYUDOK.md) | The maintainer's personal layer on top of `AGENTS.md` — a worked `AGENTS.<NAME>.md` example, per-harness availability, tool versions. Turn your own on with `.claude/scripts/personal-layer.sh on <NAME>` (Korean) |
 | [LeeYudok/dotfiles](https://github.com/LeeYudok/dotfiles) | The maintainer's machine shell setup (zsh, starship, Claude/Codex/agy status lines). Separate from the scaffold install (Korean) |

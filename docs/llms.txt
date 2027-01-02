@@ -1,18 +1,18 @@
 # agents-scaffold
 
-> Guardrails for AI coding agents — Claude Code, OpenAI Codex CLI and Google Antigravity (agy) — enforced by a real git pre-commit gate instead of prompts. One command installs an AGENTS.md project brain, path-scoped rules, skills, subagents, hooks and a composed pre-commit gate into any repository. Everything it writes is plain files you own: no framework, no runtime, no registry. MIT licensed.
+> Guardrails for AI coding agents — Claude Code, OpenAI Codex CLI, Google Antigravity (agy), Pi, OpenCode and omp (oh-my-pi) — enforced by a real git pre-commit gate instead of prompts. One command installs an AGENTS.md project brain, path-scoped rules, skills, subagents, hooks and a composed pre-commit gate into any repository. Everything it writes is plain files you own: no framework, no runtime, no registry. MIT licensed.
 
 Key facts:
 
 - Enforcement is in git, not in the prompt: `.git/hooks/pre-commit` blocks a staged `.env` and runs the selected stack's build, type or lint check, whichever agent (or human) commits. The hook is wired in worktrees, submodules and under `core.hooksPath`. It can be skipped with `git commit --no-verify`, so CI stays the backstop; the scaffold does not install CI.
-- One source, three harnesses: `AGENTS.md` is read natively by Claude Code (v2.1.277+, only when no `CLAUDE.md` exists), Codex and Antigravity. Codex subagents/hooks and Antigravity rules/subagents/hooks are generated from `.claude/`.
-- Claims are measured, not assumed: `docs/harness-matrix.json` records live measurements per harness version (Claude Code 2.1.318 full tier; Codex codex-cli 0.172.0 and Antigravity agy 1.5.0 baseline tier, measured 2026-11-04). CI fails when a full-tier measurement expires.
+- One source, six harnesses: `AGENTS.md` is read natively by Claude Code (v2.1.277+, only when no `CLAUDE.md` exists), Codex, Antigravity, Pi, OpenCode and omp (oh-my-pi). Harness adapters are generated from `.agents/src/`.
+- Claims are measured, not assumed: `docs/harness-matrix.json` records live measurements per harness version (Claude Code 2.1.318 full tier; Codex codex-cli 0.172.0, Antigravity agy 1.5.0 baseline tier, Pi pi 1.8.0, OpenCode opencode 2.7.0 and omp 19.9.1 baseline tier). CI fails when a full-tier measurement expires.
 - 13 stack presets (Next.js, Spring Boot, Java web/JSP, Bun, Python, Go, Rust, Ruby on Rails, .NET, PHP Laravel, Android, Flutter, ops). Each adds rules, and all but ops add a build/lint/test gate. GitHub or GitLab forge. Korean (default) or English (`--lang en`) output.
 - Skills: an English install ships 9 skills (workflow skills). A Korean install ships 27 skills (the same 9 plus 18 Korean-language `dok3-*` expert skills). `--with-yd-skills` / `--no-yd-skills` override the default.
 - Install choices are recorded in `.claude/.scaffold.json`. `--update` replays them and writes `<file>.new` next to any file you changed; `--uninstall` removes only unmodified files; `--dry-run` previews an install, update or uninstall.
 - Re-running the installer saves a changed `AGENTS.md` as `AGENTS.md.bak-<timestamp>` and does not insert a stack gate twice. An unknown `--stack` is an error. A missing target directory is created.
 - Works offline (air-gapped bundle) and on Windows (Git Bash, `.cmd` launcher).
-- Personal instruction layers: keep shared rules in `AGENTS.md` and add per-person `AGENTS.<NAME>.md`; a hook asks "who is the user?" every session before any personal rules apply.
+- Personal instruction layers: keep shared rules in `AGENTS.md` and add per-person `AGENTS.<NAME>.md` using `.claude/scripts/personal-layer.sh on <NAME>`.
 - Skills also install as Claude Code / Codex plugins, or with `npx skills add LeeYudok/agents-scaffold`.
 - Version: 1.0.0 (`bin/agents-scaffold.sh --version`). No release tag exists yet.
 
@@ -20,7 +20,7 @@ Install:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/leeyudok/agents-scaffold/main/bin/agents-scaffold.sh | bash -s -- --lang en --stack nextjs --yes
-# Codex or Antigravity too: --harness codex | agy | all
+# Other harnesses: --harness claude | codex | agy | pi | opencode | omp | all
 # preview: add --dry-run    list stacks: --list-stacks
 # pin and verify: AGENTS_SCAFFOLD_REF=<tag or branch>  AGENTS_SCAFFOLD_SHA256=<sha256 of that tarball>
 ```
@@ -32,7 +32,8 @@ curl -fsSL https://raw.githubusercontent.com/leeyudok/agents-scaffold/main/bin/a
 - [Troubleshooting](https://github.com/LeeYudok/agents-scaffold/blob/main/docs/TROUBLESHOOTING.en.md): blocked commits, `CLAUDE.md` hiding `AGENTS.md`, `.new` files, existing hooks and husky, Windows symlinks, uninstall
 - [Skills](https://github.com/LeeYudok/agents-scaffold/blob/main/docs/SKILLS.en.md): skill sets per install, plugin marketplace, `npx skills`, `install-skills.sh`
 - [Internals](https://github.com/LeeYudok/agents-scaffold/blob/main/docs/INTERNALS.en.md): generated tree, repository layout, key patterns
-- [Offline and Windows install](https://github.com/LeeYudok/agents-scaffold/blob/main/docs/OFFLINE_INSTALL.en.md): air-gapped bundle, Git Bash, `python3` setup
+- [Offline and Windows install](https://github.com/LeeYudok/agents-scaffold/blob/main/docs/OFFLINE_INSTALL.en.md): air-gapped bundle, Git Bash, `bun` setup
+- [Quality evaluation rubric](https://github.com/LeeYudok/agents-scaffold/blob/main/docs/EVALUATION.en.md): 100-point rubric and offline scorers (`scripts/go`, `scripts/bun`)
 - [Harness support matrix](https://github.com/LeeYudok/agents-scaffold/blob/main/docs/harness-matrix.json): measured capabilities per harness version
 - [Security policy](https://github.com/LeeYudok/agents-scaffold/blob/main/SECURITY.md): reporting, pinned and verified installs
 - [Changelog](https://github.com/LeeYudok/agents-scaffold/blob/main/CHANGELOG.md): changes per version

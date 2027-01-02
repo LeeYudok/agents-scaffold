@@ -122,6 +122,9 @@ The selected stack's P0 rules are **inlined into the `AGENTS.md` body**, so they
 | Claude Code | 2.1.318 | **full** | holds | `paths:`-scoped loading of `.claude/rules/*.md`, subagents, skills, `settings.json` hooks — all confirmed against the [official docs](https://code.claude.com/docs/en/memory.md) |
 | Codex | codex-cli 0.172.0 | **baseline** | holds | Measured: `AGENTS.md`, inlined stack P0, `.agents/skills`, the `.env` gate, `.codex/agents` subagents (trusted projects only), `.codex/hooks.json` hooks (project and hook-definition trust required), and subdirectory `AGENTS.md` by cwd. No file-path-scoped instructions |
 | Antigravity | agy 1.5.0 | **baseline** | holds | Measured in headless (`-p`) mode: `AGENTS.md`, inlined stack P0, `.agents/skills`, the `.env` gate, `.agents/agents` subagents, and `.agents/hooks.json` hooks (run without a trust prompt). **`trigger: glob` rules in `.agents/rules` do not load on 1.5.0 even after a matching file is read** (passed through 1.4.2; `always_on` still works, #90). Subdirectory `AGENTS.md` loads by cwd only |
+| Pi | pi 1.8.0 | **baseline** | holds | From official docs: loads `AGENTS.md` without trust, discovers `.agents/skills` (project trust required), `.env` gate holds. No file-glob rules, built-in subagent files, or JSON hooks |
+| OpenCode | opencode 2.7.0 | **baseline** | holds | Docs & live check: discovers `AGENTS.md` and `.agents/skills` (no duplicates observed on 2.4.5), generates `.opencode/agents` subagents, `.env` gate holds. No glob-rule adapter or JSON hooks |
+| omp (oh-my-pi) | omp 19.9.1 | **baseline** | holds | Measured (2027-01-02): `omp render-system` loads `AGENTS.md`, `.agents/skills`, `.omp/rules` (`alwaysApply` / `description`+`globs`), and `.omp/agents`; `.env` gate holds. No JSON hooks |
 
 Codex (codex-cli 0.172.0) and agy (1.5.0) auto-load their mode's AGENTS.md and
 its inlined stack P0 without any tool call, and discover repository skills under `.agents/skills`
