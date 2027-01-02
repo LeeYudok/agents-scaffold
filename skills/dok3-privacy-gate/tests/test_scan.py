@@ -45,6 +45,14 @@ class PrivacyGate(unittest.TestCase):
         self.git("commit", "-qm", "Fixture <fixture@localhost.localdomain>")
         self.scan(0, "--history")
 
+    def test_go_xml_name_is_not_a_host(self):
+        target = self.repo / "render.go"
+        target.write_text("switch t.Name.Local {\nif a.Name.Local == \"id\" {\n", encoding="utf-8")
+        self.scan(0, "--files", target.name)
+        for host in ("build.name." + "local", "Build-Box." + "Local"):
+            target.write_text(host + "\n", encoding="utf-8")
+            self.assertIn("내부 호스트", self.scan(1, "--files", target.name))
+
     def test_staged_contents_and_redaction(self):
         target = self.repo / (SYNTHETIC_VALUE + ".txt")
         target.write_text("\n".join((SYNTHETIC_VALUE, HOME_PATH, HOST)), encoding="utf-8")

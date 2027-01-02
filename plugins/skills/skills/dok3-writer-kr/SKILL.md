@@ -1,6 +1,6 @@
 ---
 name: dok3-writer-kr
-description: doksam 스타일 한국어 글쓰기·교정·요약 — 의미가 전달되는 논리적 단문, 번역투·군더더기 제거, 주장마다 근거. 이슈·MR/PR 본문, 문서(docs·README·wiki), 공지(디스코드·메일), 보고서·칼럼·기획서를 한국어로 쓰거나 고칠 때 사용한다. 긴 글·스레드·회의록·로그·변경 내역을 한국어로 요약할 때도 쓴다("요약해줘", "세 줄 요약", "핵심만", "TL;DR"). "글 다듬어", "읽기 쉽게", "번역투 빼고", "논리적으로", "유시민처럼" 같은 요청이나, 규칙을 말하지 않아도 사람이 읽을 한국어 산문을 쓸 때 적용한다. 채팅 대화체(MZ체)에는 문장 원칙만 쓰고 종결 규칙은 쓰지 않는다.
+description: doksam 스타일 한국어 글쓰기·교정·요약 — 의미가 전달되는 논리적 단문, 번역투·군더더기 제거, 주장마다 근거. 이슈·MR/PR 본문, 문서(docs·README·wiki), 공지(디스코드·메일), 보고서·칼럼·기획서를 한국어로 쓰거나 고칠 때 사용한다. 긴 글·스레드·회의록·로그·변경 내역을 한국어로 요약할 때도 쓴다("요약해줘", "세 줄 요약", "핵심만", "TL;DR"). "글 다듬어", "읽기 쉽게", "번역투 빼고", "논리적으로", "유시민처럼" 같은 요청이나, 규칙을 말하지 않아도 사람이 읽을 한국어 산문을 쓸 때 적용한다. 채팅 대화체(MZ체)에는 문장 원칙만 쓰고 종결 규칙은 쓰지 않는다. 코드·구성과 어긋난 문서를 찾아 고치는 현행화는 dok3-docs-sync 가 맡는다.
 ---
 
 # dok3-writer-kr — 의미가 전달되는 한국어 쓰기·고치기·요약
@@ -100,6 +100,8 @@ Closes #N
 
 - 첫 줄에 독자가 할 일이나 알아야 할 결론을 쓴다.
 - 이슈 번호·구현 세부 같은 내부 사정은 뺀다. 날짜·장소·링크처럼 행동에 필요한 것은 남긴다.
+- 운영자가 따르는 기준(롤백 시각, 작업 순서)과 담당자 이름도 내부 사정이다. 독자가 할 일이 그 기준으로 달라질 때만 결과를 쓴다. 예: 롤백 시각 대신 "점검이 길어지면 다음 주 같은 시각에 다시 합니다" 를 쓴다.
+- 일정·장소가 바뀐 공지는 바뀐 값과 독자가 할 일만 쓴다. 바뀐 이유(시설 사정, 비용, 내부 조율)는 독자가 할 일과 관계없으면 쓰지 않는다.
 - 독자가 할 일이 있으면 기한과 방법을 한 줄에 함께 쓴다. 할 일이 없으면 없다고 쓴다.
 
 ### 보고서·칼럼·기획서
@@ -196,7 +198,7 @@ Closes #N
 ### 고칠 때
 
 1. 검사기로 기계 위반부터 찾는다.
-2. 길거나 번역투가 많은 글은 Upstage 1차 교정을 돌린다(아래).
+2. 길거나 번역투가 많은 글은 LLM 1차 교정을 돌린다(`references/tools.md`).
 3. 문장마다 점검표를 적용한다. 뜻과 사실관계는 바꾸지 않는다.
 4. 고친 글 전체를 낸다. 요청하면 원문과 나란히 보여준다.
 
@@ -257,123 +259,22 @@ bash 래퍼의 첫 실행에는 Go 1.22 이상이 필요하다. 표준 라이브
 빌드 결과는 사용자 캐시에 보관한다. 소스가 바뀌면 다시 빌드한다.
 기본 캐시 경로는 `${XDG_CACHE_HOME:-$HOME/.cache}/dok3-writer-kr/go/`이다.
 
-- 이미 빌드한 바이너리는 `CHECK_WRITING_BIN=/경로/check-writing`으로 지정한다. 이 경우 Go와 Python 없이 실행한다.
+- 이미 빌드한 바이너리는 `CHECK_WRITING_BIN=/경로/check-writing`으로 지정한다. 이 경우 Go 없이 실행한다.
 - `--json`은 파일별 검사 결과와 오류·경고·참고 개수를 JSON으로 출력한다.
 - 종료 코드는 0(오류 없음), 1(글 검사 위반), 2(실행 불가)다. `--strict`는 경고도 위반으로 센다.
-- 기존 `python3 scripts/check_writing.py` 명령과 Upstage 호출부는 호환 계층에서 Go 엔진을 부른다.
-- `python3 scripts/check_writing.py --morph 글.md` 는 kiwipiepy 가 설치돼 있으면 형태소로 의존명사를 다시 센다.
-  `건`·`게`·`걸` 같은 준말도 `것` 으로 센다. kiwipiepy 가 없으면 안내만 하고 건너뛴다. 종료 코드는 Go 엔진의 값 그대로다.
+- 교정·요약·흐름 지도·채점도 같은 실행 파일의 하위 명령이다(`proofread`·`summarize`·`flow`·`score`). Python 은 쓰지 않는다.
 
-### 폐쇄망·윈도우 — 빌드한 바이너리 쓰기
-
-Go 가 없는 PC 는 릴리스에 올린 바이너리를 쓴다(#137). 릴리스마다 세 가지를 올린다.
-
-| 파일 | 쓰는 곳 |
-|---|---|
-| `check-writing-windows-amd64.exe` | 윈도우 PC |
-| `check-writing-linux-amd64` | 리눅스 서버 |
-| `check-writing-darwin-arm64` | 맥(Apple Silicon) |
-
-- 연결된 PC 에서 내려받아 `SHA256SUMS` 와 대조한 뒤 반입한다. 정적 바이너리라 설치할 것이 없다.
-- bash 가 있으면 `CHECK_WRITING_BIN=/경로/check-writing` 만 지정하고 래퍼를 그대로 쓴다.
-- 윈도우처럼 bash 가 없으면 실행 파일을 바로 부른다. 규칙 파일은 `CHECK_WRITING_RULES` 나 `--rules` 로 알려 준다.
-- 글은 UTF-8 로 저장한다. BOM 은 있어도 된다. CP949 로 저장한 글은 종료 코드 2 로 알린다.
-
-윈도우 `cmd`:
-
-```bat
-chcp 65001
-set CHECK_WRITING_RULES=<스킬경로>\references\banned-expressions.md
-check-writing-windows-amd64.exe 글.md
-check-writing-windows-amd64.exe --source 원문.md --lines 3 요약.md
-type 글.md | check-writing-windows-amd64.exe -
-```
-
-PowerShell:
-
-```powershell
-[Console]::OutputEncoding = [Text.Encoding]::UTF8
-$env:CHECK_WRITING_RULES = "<스킬경로>\references\banned-expressions.md"
-.\check-writing-windows-amd64.exe 글.md
-.\check-writing-windows-amd64.exe --profile acme --json 글.md
-$env:CHECK_WRITING_BIN = "C:\tools\check-writing-windows-amd64.exe"   # Python 스크립트가 이 바이너리를 쓴다
-python <스킬경로>\scripts\check_writing.py 글.md
-```
-
-- `chcp 65001` 과 `OutputEncoding` 은 한글 출력이 깨지지 않게 한다. `--json` 출력을 파일로 받을 때는 필요 없다.
-- PowerShell 5 의 파이프는 한글을 바꿔 보낼 수 있다. 표준 입력 대신 파일 경로를 준다.
-- 프로필은 규칙 파일 옆 `profiles/` 폴더에서 찾는다. 스킬 폴더를 통째로 반입하면 따로 지정할 것이 없다.
-
-릴리스에 없는 플랫폼은 연결된 환경에서 교차 빌드한다. 플랫폼을 주지 않으면 위 세 가지를 만든다.
+### 교정·요약·지도 도구 — `references/tools.md`
 
 ```bash
-bash <스킬경로>/scripts/build-binaries.sh <반입경로> linux/arm64
+bash <스킬경로>/scripts/check-writing proofread 글.md -o 고친글.md  # LLM 1차 교정
+bash <스킬경로>/scripts/check-writing summarize 원문.md             # LLM 세 줄 요약
+bash <스킬경로>/scripts/check-writing flow --check                  # 흐름 지도 검증
 ```
 
-Go 변경은 `<스킬경로>/go` 에서 `gofmt -l .`(출력 없음), `go vet ./...`, `go test ./...` 로 검증한다.
-
-### Upstage 1차 교정 — `scripts/upstage_proofread.py`
-
-한국어 교정은 Upstage Solar(`solar-pro4`)가 빠르고 정확하다. 2026-10-04 실측에서 금지 표현 8건을 1.5초 만에 0건으로 줄였다.
-
-```bash
-python3 <스킬경로>/scripts/upstage_proofread.py 글.md -o 고친글.md
-```
-
-- 금지 표현 목록을 프롬프트에 넣어 고치고, 검사기에 오류가 남으면 그 목록을 붙여 한 번 더 고친다.
-- 결과는 **교정 후보**다. 원문과 비교해 뜻·수치·이름이 바뀌지 않았는지 확인한 뒤에 쓴다. 바뀐 곳은 원문으로 되돌린다.
-- 본문이 외부 API 로 나간다. 고객 데이터·비공개 문서는 보내지 않는다. 시크릿처럼 보이는 문자열이 있으면 스크립트가 멈춘다.
-- 키는 환경변수 `UPSTAGE_API_KEY`, 없으면 `~/workspace/.env.toml` 에서 읽는다. 키가 없으면 이 단계를 건너뛰고 직접 고친다.
-
-폐쇄망에서는 OpenAI 호환 사내 엔드포인트를 부른다(#137). 교정과 요약 스크립트가 같은 환경변수를 읽는다.
-
-| 환경변수 | 뜻 |
-|---|---|
-| `WRITER_LLM_BASE_URL` | 엔드포인트 주소. 예: `http://llm.internal:8000/v1`. 뒤에 `/chat/completions` 를 붙여 부른다 |
-| `WRITER_LLM_MODEL` | 그 엔드포인트의 모델 이름 |
-| `WRITER_LLM_API_KEY` | 키가 필요한 엔드포인트만 지정한다 |
-
-- `WRITER_LLM_BASE_URL` 을 지정하면 Upstage 를 부르지 않는다. 지정하지 않으면 Upstage 를 부른다.
-- `WRITER_LLM_MODEL` 은 필수다. 없으면 호출하지 않고 종료 코드 2 로 끝난다.
-- `UPSTAGE_API_KEY` 는 사내 엔드포인트로 보내지 않는다. 키 없는 엔드포인트에는 인증 헤더를 붙이지 않는다.
-- 시크릿 차단은 엔드포인트를 바꿔도 그대로다. 시크릿처럼 보이는 문자열이 있으면 어디로도 보내지 않는다.
-- 모델마다 교정 품질이 다르다. 결과가 교정 후보라는 점은 같다. 원문과 비교한 뒤에 쓴다.
-
-```bash
-WRITER_LLM_BASE_URL=http://llm.internal:8000/v1 WRITER_LLM_MODEL=<모델> python3 <스킬경로>/scripts/upstage_proofread.py 글.md
-```
-
-### Upstage 요약 — `scripts/upstage_summarize.py`
-
-```bash
-python3 <스킬경로>/scripts/upstage_summarize.py 원문.md                  # 세 줄 요약
-python3 <스킬경로>/scripts/upstage_summarize.py 원문.md --lines 1 --chat  # 채팅용 한 줄
-python3 <스킬경로>/scripts/upstage_summarize.py 원문.md -o 요약.md
-```
-
-- 줄마다 역할을 정해 요청한다. 세 줄이면 결론 → 핵심 근거·원인 → 할 일·미결이다.
-- 요약을 검사기로 원문과 대조한다. 오류나 60자를 넘는 줄이 있으면 그 목록과 원문을 붙여 한 번 더 고친다.
-- 그래도 줄 수가 넘치면 앞에서 `--lines` 줄만 남긴다. 줄 구성상 앞줄이 결론이다.
-- 원문이 12,000자를 넘으면 단락 경계에서 나눠 부분 요약을 만든 뒤 합쳐 다시 요약한다. 대조는 원문 전체와 한다.
-- 결과는 **요약 후보**다. 경고로 남은 수치와 "약"·"추정" 같은 단서가 원문과 같은지 확인한 뒤에 쓴다.
-- 키·시크릿 차단·외부 전송 주의는 1차 교정과 같다. 원문이 컨텍스트를 많이 차지할 때 쓰면 좋다.
-
-2026-11-13 합성 장애 보고서(370자)로 시험했다. 세 줄 요약은 호출 한 번, 3.7초에 끝났다.
-원문 대조 오류와 경고는 0건이었다. 줄 역할을 정하기 전에는 한 줄에 100~290자로 원문을 다 담았다.
-그래서 줄 역할과 예시를 프롬프트에 넣었다.
-
-### 흐름 지도 검증 — `scripts/flow_map.py`
-
-```bash
-python3 <스킬경로>/scripts/flow_map.py --check   # 지도에 빠진 것이 없는지 본다
-python3 <스킬경로>/scripts/flow_map.py --write   # flow.yaml 에서 flow.md 를 다시 만든다
-```
-
-- 지도는 단계, 갈림 조건, 단계마다 쓰는 도구와 문서 절, 도구의 옵션·환경변수·종료 코드를 담는다.
-- 지도에 없는 절·옵션·환경변수·파일이 있으면 검증이 실패한다. 종료 코드는 1 이다.
-- 스크립트에 옵션이나 환경변수를 더하면 지도에도 적는다. `SKILL.md` 에 절을 더하면 그 절을 쓰는 단계에 연결한다.
-- `flow.md` 는 손으로 고치지 않는다. `flow.yaml` 을 고치고 `--write` 로 다시 만든다.
-- 표준 라이브러리만 쓴다. `flow.yaml` 은 YAML 가운데 맵, 목록, 큰따옴표 문자열만 쓴다.
+- 옵션·환경변수·폐쇄망과 윈도우에서 쓰는 법은 `references/tools.md` 에 있다. 이 도구를 쓰기 전에 그 파일의 해당 절을 읽는다.
+- LLM 교정·요약은 본문을 외부 API 로 보낸다. 고객 데이터·비공개 문서는 보내지 않는다.
+- 결과는 후보다. 원문과 비교해 뜻·수치·이름이 바뀌지 않았는지 확인한 뒤에 쓴다.
 
 ## 품질 평가 과제
 
@@ -386,8 +287,8 @@ python3 <스킬경로>/scripts/flow_map.py --write   # flow.yaml 에서 flow.md 
 - 스킬 원칙이나 금지 표현을 크게 바꾼 뒤에 다시 돌린다. 돌리는 법은 `tests/writing-tasks/README.md` 에 있다.
 
 ```bash
-python3 <스킬경로>/scripts/score_writing_tasks.py --prompt issue-01       # 글 쓰는 쪽에 줄 지시문
-python3 <스킬경로>/scripts/score_writing_tasks.py baseline --compare skill  # 두 결과 폴더 비교
+bash <스킬경로>/scripts/check-writing score --prompt issue-01       # 글 쓰는 쪽에 줄 지시문
+bash <스킬경로>/scripts/check-writing score baseline --compare skill  # 두 결과 폴더 비교
 ```
 
 ## 검수 점검표
@@ -476,6 +377,6 @@ python3 <스킬경로>/scripts/score_writing_tasks.py baseline --compare skill  
 - (2026-11-15) 번역 소설 한 편을 기본 모드로 검사하니 긴 문장 경고가 1,014건 나왔다. 서술문 `웃지 않을 수 없었다` 도 군더더기로 잡혔다. 소설·에세이는 `--prose` 로 번역투·피동·중복 수식만 본다 (#126).
 - (2026-11-15) `에 있어서` 는 "있다 + -어서"(존재·이유)와 모양이 같다. 검사기는 장소 명사 뒤, 쉼표 앞, `있어서는 안` 꼴만 뺀다. 그 밖의 존재 용법은 `writer:allow` 로 면제한다 (#126).
 - (2026-11-15) 출판물 원고는 통째로 고쳐 쓰지 않는다. 저작권이 있는 글은 위반 유형 집계와 짧은 고친 예만 낸다. 검사기 테스트 예문도 직접 쓴 문장만 넣는다 (#126).
-- (2026-11-17) `~의`·`~적`·`것`·`~들` 은 하나만 나와도 잡으면 거의 모든 문장이 걸린다. 한 문장에 3번 이상일 때만 경고한다. `회의`·`목적`·`만들` 처럼 모양만 같은 낱말은 경계 조건으로 뺐고, 남은 오탐은 경고라 종료 코드를 바꾸지 않는다 (#137).
-- (2026-11-17) 윈도우의 Python 은 하위 프로세스 출력을 CP949 로 읽는다. 호환 계층이 Go 엔진의 UTF-8 JSON 을 읽지 못해 `encoding="utf-8"` 을 고정했다. 윈도우 실기 검증은 CI 의 `windows-latest` 잡이 한다 (#137).
+- (2026-11-17) `~의`·`~적`·`것`·`~들` 은 하나만 나와도 잡으면 거의 모든 문장이 걸린다. 한 문장에 3번 이상일 때만 경고한다. `회의`·`목적`·`만들` 처럼 모양만 같은 낱말은 경계 조건으로 뺐다. 남은 오탐은 경고라 종료 코드를 바꾸지 않는다 (#137).
+- (2026-11-17) 윈도우의 Python 은 하위 프로세스 출력을 CP949 로 읽는다. 호환 계층이 Go 엔진의 UTF-8 JSON 을 읽지 못해 `encoding="utf-8"` 을 고정했다. 윈도우 실기 검증은 CI 의 `windows-latest` 잡이 한다 (#137). 호환 계층은 #331 에서 지웠다.
 - (2026-11-17) 증시 리포트 두 편을 같은 날 네이버 블로그 글 12개와 비교했다. 문장 길이 중앙값은 33자로 가장 짧았지만 해석이 없어 가장 잘 쓴 글에 밀렸다. 문장 규칙만으로는 해설 글의 질이 나오지 않는다. "해설·분석 글" 형식과 점검표를 더했다 (#141).
