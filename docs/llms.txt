@@ -14,7 +14,7 @@ Key facts:
 - Works offline (air-gapped bundle) and on Windows (Git Bash, `.cmd` launcher).
 - Personal instruction layers: keep shared rules in `AGENTS.md` and add per-person `AGENTS.<NAME>.md` using `.claude/scripts/personal-layer.sh on <NAME>`.
 - Skills also install as Claude Code / Codex plugins, or with `npx skills add LeeYudok/agents-scaffold`.
-- Version: 1.0.0 (`bin/agents-scaffold.sh --version`). No release tag exists yet.
+- Version: 1.0.0 (`bin/agents-scaffold.sh --version`, release tag `v1.0.0`).
 
 Install:
 

@@ -56,8 +56,8 @@ A target directory that does not exist is created. An unknown `--stack` is an er
 Every option: [docs/OPTIONS.en.md](docs/OPTIONS.en.md#usage-1--script).
 
 **Pinned, verified install.** `curl … | bash` from `main` runs whatever is on `main` at that moment. To pin a
-release tag and check the download, use the form below (`v1.0.0` is the first version and is not tagged yet — until
-it is, pin a commit SHA you have reviewed in both places). Details: [SECURITY.md](SECURITY.md#installing-safely).
+release tag and check the download, copy the source tarball checksum from the `SHA256SUMS` asset on the
+[release page](https://github.com/LeeYudok/agents-scaffold/releases/tag/v1.0.0) and run:
 
 ```bash
 export AGENTS_SCAFFOLD_REF=v1.0.0

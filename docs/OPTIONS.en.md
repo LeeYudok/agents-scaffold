@@ -357,8 +357,8 @@ uses it as the template source.
 | `AGENTS_SCAFFOLD_SHA256` | Optional. Expected SHA-256 of the downloaded tarball; the install aborts on a mismatch |
 | `AGENTS_SCAFFOLD_NO_SYMLINK` | `1` makes `.claude/skills` a copy instead of a symlink |
 
-To pin a release and verify it (the form to use once a release tag exists — no tag has been published yet;
-see [SECURITY.md](../SECURITY.md#installing-safely)):
+To pin a release and verify it, take the checksum from `SHA256SUMS` on the release page
+(see [SECURITY.md](../SECURITY.md#installing-safely)):
 
 ```bash
 export AGENTS_SCAFFOLD_REF=v1.0.0

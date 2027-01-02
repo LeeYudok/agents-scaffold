@@ -58,8 +58,8 @@ agents-scaffold/bin/agents-scaffold.sh --version
 全オプション: [docs/OPTIONS.ja.md](docs/OPTIONS.ja.md#usage-1--script)。
 
 **バージョンを固定し、検証してからインストールする。** `main` から `curl … | bash` すると、その時点の `main` にあるものが
-実行されます。リリースタグに固定してダウンロードを検証するには、次の形式を使います。`v1.0.0` は最初のバージョンで、
-まだタグは打たれていません。タグができるまでは、自分で確認したコミット SHA を 2 か所に指定してください。
+実行されます。リリースタグに固定してダウンロードを検証するには、
+[v1.0.0 リリースページ](https://github.com/LeeYudok/agents-scaffold/releases/tag/v1.0.0) の `SHA256SUMS` でチェックサムを確認し、次の形式を使います。
 詳細は [SECURITY.md](SECURITY.md#installing-safely) にあります。
 
 ```bash

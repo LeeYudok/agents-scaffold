@@ -290,8 +290,8 @@ curl -fsSL https://raw.githubusercontent.com/leeyudok/agents-scaffold/main/bin/a
 | `AGENTS_SCAFFOLD_SHA256` | 任意。ダウンロードした tarball の期待 SHA-256。一致しなければインストールを中止する |
 | `AGENTS_SCAFFOLD_NO_SYMLINK` | `1` で `.claude/skills` をシンボリックリンクではなくコピーにする |
 
-リリースを固定して検証するには次の形式を使います(リリースタグができた後の書き方で、タグはまだ公開されていません。
-[SECURITY.md](../SECURITY.md#installing-safely) を参照)。
+リリースを固定して検証するには次の形式を使います。チェックサムはリリースページの `SHA256SUMS` で確認してください
+([SECURITY.md](../SECURITY.md#installing-safely) を参照)。
 
 ```bash
 export AGENTS_SCAFFOLD_REF=v1.0.0
