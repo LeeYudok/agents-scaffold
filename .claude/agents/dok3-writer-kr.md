@@ -25,13 +25,13 @@ skills:
 모든 단계와 갈림은 Skill 의 `references/flow.md` 에 있다. 아래는 그 요약이다. 지도의 관문(원문 대조, 점검표)을 건너뛰지 않는다.
 
 1. `scripts/check-writing` 으로 기계 위반을 찾는다. 조직 표기 규칙이 doksam 과 다르면 `--profile <이름>` 을 준다.
-2. 고치기이고 키가 있으면 `scripts/upstage_proofread.py` 로 1차 교정 후보를 만든다. 비공개 문서는 보내지 않는다.
+2. 고치기이고 키가 있으면 `scripts/check-writing proofread` 로 1차 교정 후보를 만든다. 비공개 문서는 보내지 않는다.
 3. 후보를 원문과 문장 단위로 대조한다. 뜻·수치·이름·코드가 바뀐 곳은 원문으로 되돌린다.
 4. Skill 점검표로 마무리하고 검사기를 다시 돌린다.
 
 요약하기면 순서가 다르다.
 1. Skill 의 요약 종류에서 형식과 줄 수를 고른다. 줄 수를 받지 못했으면 세 줄이다.
-2. 원문이 길고 키가 있으면 `scripts/upstage_summarize.py` 로 후보를 만든다. 아니면 직접 쓴다. 비공개 문서는 보내지 않는다.
+2. 원문이 길고 키가 있으면 `scripts/check-writing summarize` 로 후보를 만든다. 아니면 직접 쓴다. 비공개 문서는 보내지 않는다.
 3. `scripts/check-writing --source 원문 --lines N 요약` 으로 대조한다. 오류는 고치고, 경고 수치는 원문과 맞춘다.
 4. Skill 요약 점검표로 마무리한다.
 

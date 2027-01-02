@@ -1,6 +1,6 @@
 ---
 name: dok3-git-ship
-description: 'GitLab 레포에 에이전트(Claude Code·Codex·Antigravity)가 작업을 올리는 절차 — 이슈 등록, batch/<agent>-<날짜>-<8자리 hex> 브랜치, "[<model>] <type>: <desc> (#N)" 커밋, Closes MR, merge commit(squash 금지), CI 추적, commit-msg hook 설치, 공개 GitHub 저장소 유출 검사(public-leak-guard). "커밋", "푸시", "MR", "머지", "올려", "이슈 등록", "ship" 등 git/GitLab 에 뭔가 남길 때마다 사용.'
+description: 'git·jj(Jujutsu, colocated) 레포에 작업을 커밋·푸시·MR/PR·머지·정리하는 절차 — 이슈 등록, batch/<agent>-<날짜>-<8자리 hex> 브랜치·북마크, jj split/rebase/workspace/op undo, "[<model>] <type>: <desc> (#N)" 커밋, Closes MR, merge commit(squash 금지), CI 추적, 머지 후 git worktree·jj workspace 정리와 main 유지, commit-msg hook, 공개 GitHub 유출 검사(public-leak-guard). "커밋", "커밋 쪼개", "푸시", "MR", "PR", "머지", "올려", "이슈 등록", "ship", "워크트리 정리", "메인으로 유지", "jj로 올려/머지/정리" 등 git·jj·GitLab·GitHub 에 변경을 남기거나 정리할 때마다 사용. 여러 서버·호스트 간 저장소 동기화는 dok3-git-sync 가 맡는다.'
 metadata:
   internal: true
 ---
@@ -97,6 +97,34 @@ fi
 - 이슈별로 커밋을 나눈다(merge commit 으로 합쳐도 이슈 단위 `git revert` 가 되게).
 - hook 이 막으면 메시지를 고친다. `--no-verify` 로 우회하지 않는다(오타 수준만 `YD_TRIVIAL=1`).
 
+## 3-1. jj(Jujutsu) colocated 활용
+
+`.jj/` 가 있거나 `jj` 가 설치된 환경에서는 git 단독보다 **colocated 모드(`jj git init --colocate`)** 를 함께 쓰면 안전하고 빠르다. 특히 ① 여러 에이전트가 같은 저장소를 병렬로 건드릴 때 ② 작업 도중 변경을 이슈별 커밋으로 사후 분리할 때(`jj split`) ③ 스택형 커밋·충돌 정리가 잦을 때 유리하다.
+
+```bash
+# 1) 작업 중 변경을 이슈·주제별 커밋으로 사후 분리 (git add -p / stash 불필요)
+jj --no-pager split -m "[Claude Opus 5.5] feat: ... (#N)" <명시 파일들>
+
+# 2) 멀티 에이전트 병렬 작업 시 디렉터리 분리 (같은 @ 워킹카피 섞임 방지, 통합 op log 공유)
+jj workspace add ../<repo>-<agent>
+
+# 3) 배치 북마크 생성·푸시 (이후 MR·merge commit·CI 추적은 §4~§5 와 동일)
+BR="batch/claude-$(date +%Y%m%d)-$(openssl rand -hex 4)"
+jj --no-pager rebase -r <rev> -d main
+jj --no-pager bookmark create "$BR" -r <rev>
+jj --no-pager git push --bookmark "$BR"
+
+# 4) 잘못 쪼개거나 리베이스·북마크 이동을 망쳤을 때 작업 단위 전체 롤백
+jj --no-pager op log -n 10
+jj --no-pager op undo
+```
+
+- 충돌은 커밋 객체 안에 그대로 저장되므로(`first-class conflict`), 여러 브랜치를 합쳐 보고 충돌 커밋만 따로 정리할 수 있다.
+- **필수 주의 3가지**:
+  1. **git hook 미실행**: `jj commit`·`jj split`·`jj git push` 는 `.git/hooks/commit-msg` 와 `pre-push`(`public-leak-guard`·프라이버시 훅 포함)를 자동 실행하지 않는다. 커밋 제목 규칙(`[모델] type: desc (#N)`)을 직접 맞추고, 공개 저장소 유출 검사·시크릿 검사와 `git log` 확인을 푸시 전에 반드시 수행한다.
+  2. **작성자 설정 확인**: `jj` 에 `user.name`/`user.email` 이 비어 있으면 `(no email set)` 으로 커밋된다. `jj config set --user` 또는 `--config user.name=<agent>-ai --config user.email=<agent>-ai@<도메인>` 으로 맞춘다.
+  3. **Detached `HEAD`**: colocated 모드에서 `git status` 는 `HEAD (no branch)` 로 보이므로 `$(git branch --show-current)` 대신 북마크 이름(`BR=...`)을 변수로 넘긴다.
+
 ## 4. MR · 머지
 
 ```bash
@@ -111,17 +139,47 @@ $GL mr merge <iid> -R $REPO --remove-source-branch --yes        # --squash 붙�
 - 다른 에이전트가 먼저 머지해 충돌나면 `git merge origin/main` 으로 풀고 push (rebase·force push 금지).
 - glab 은 **그 레포 폴더 안에서** 실행하고 출력을 `| tail` 로 자르지 않는다. `mr create` 는 현재 폴더의 remote 를 source 로 잡아서, 다른 폴더에서 돌리면 `422 Source project is not a fork` 가 나는데 `tail` 이 그걸 가린다. 실패하면 `--recover` 로 재시도.
 
-## 5. 머지 후
+## 5. 머지 후 (워크트리·브랜치 정리, main 유지)
 
 ```bash
 $GL api "projects/<ns>%2F<repo>/merge_requests/<iid>" | python3 -c 'import json,sys;m=json.load(sys.stdin);print(m["state"],m["merge_commit_sha"],m["squash"])'
 python3 $SK/ci_wait.py --agent claude <ns>/<repo> <merge_commit_sha>   # run_in_background 로. 배포 잡까지 끝나야 완료
 $GL api "projects/<ns>%2F<repo>/issues/<N>" | grep '"state"'   # opened 면 note + close
-BR=$(git branch --show-current); git switch main && git pull -q && git branch -d "$BR"
-git log -1 --format='%an %s'                                   # 작성자·태그 확인
 ```
 
-`ci_wait.py` 종료 코드는 0 성공(또는 파이프라인 없음), 1 실패·취소, 2 시간 초과, 3 도구 오류(glab 실패·토큰 없음)다. 3 을 CI 실패로 읽지 말고 토큰·네트워크부터 확인한다.
+### git worktree 정리 · main 유지
+
+```bash
+BR=$(git branch --show-current)
+git worktree list                                   # 연결된 워크트리 확인
+# 머지된 보조 워크트리($WT)가 있으면 메인 워크트리로 이동한 뒤 제거
+MAIN_WT=$(git worktree list --porcelain | awk '/^worktree /{print $2; exit}')
+cd "$MAIN_WT"
+# 깨끗한지 먼저 확인 (--force 는 미커밋 변경 유실 위험이 있어 확인 없이 쓰지 않는다)
+[ -z "$(git -C "$WT" status --short)" ] && git worktree remove "$WT"
+git worktree prune                                  # 이미 지워진 워크트리 메타데이터 정리
+git switch main && git pull -q --ff-only && git fetch --prune
+[ -n "$BR" ] && [ "$BR" != "main" ] && git branch -d "$BR"
+git status -sb && git worktree list && git log -1 --format='%h %an %s'   # 작성자·태그 확인
+```
+
+- GitHub PR 은 `gh pr merge <num> --merge --delete-branch` 로 머지하면 원격·로컬 브랜치 삭제와 `main` 전환까지 한 번에 처리된다. 단, 보조 worktree 가 해당 브랜치를 물고 있으면 브랜치 삭제가 실패하므로 위처럼 `git worktree remove` 를 먼저 한다.
+
+### jj (colocated) workspace 정리 · main 유지
+
+```bash
+jj --no-pager workspace list                        # 보조 워크스페이스 확인
+# 머지된 보조 워크스페이스(<name>, 경로 <WT>) 정리: 미커밋 변경이 없는지 먼저 확인
+jj --no-pager workspace forget <name>
+rm -rf "<WT>"                                       # forget 은 등록만 해제하므로 폴더는 직접 제거
+jj --no-pager git fetch
+jj --no-pager bookmark delete "$BR"                 # 원격·로컬에 남아 있을 때만 (main 은 절대 삭제 금지)
+jj --no-pager new main                              # 작업 사본을 main 위에 새 빈 변경으로 유지
+jj --no-pager status && jj --no-pager workspace list
+```
+
+- colocated 모드에서 `git worktree` 를 섞어 썼다면 `git worktree list`·`git worktree prune` 도 함께 확인한다.
+- `ci_wait.py` 종료 코드는 0 성공(또는 파이프라인 없음), 1 실패·취소, 2 시간 초과, 3 도구 오류(glab 실패·토큰 없음)다. 3 을 CI 실패로 읽지 말고 토큰·네트워크부터 확인한다.
 
 `m["squash"]` 가 true 면 규칙 위반이다. 사용자에게 보고한다(되돌리려면 force push 가 필요하므로 임의로 고치지 않는다).
 
