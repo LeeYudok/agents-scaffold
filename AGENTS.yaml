@@ -157,5 +157,5 @@ x-related_repos:
 
 docs:
 - {path: docs/INTERNALS.md, what: '메인테이너 규칙과 내부 구조 (사람용)'}
-  - {path: docs/EVALUATION.md, what: '공식 100점 평가 기준 (사람용)'}
+- {path: docs/EVALUATION.md, what: '공식 100점 평가 기준 (사람용)'}
 - {path: skills/EXTERNAL-SKILLS.md, what: '외부 스킬 후보 목록'}

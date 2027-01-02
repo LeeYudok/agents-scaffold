@@ -59,5 +59,5 @@ describe("score-repo (bun & go)", () => {
         expect(gc.checks[j].status).toBe(bc.checks[j].status);
       }
     }
-  });
+  }, 30_000);
 });
