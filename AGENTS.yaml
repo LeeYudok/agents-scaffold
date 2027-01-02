@@ -6,9 +6,9 @@ schema_version: '1.0'
 
 meta:
   name: agents-scaffold
-  description: 'Claude Code·Codex·Antigravity 용 AGENTS.md·규칙·스킬·훅·스택 프리셋을 설치하는 스캐폴드'
+  description: 'Claude Code·Codex·Antigravity·Pi·OpenCode·omp 용 AGENTS.md·규칙·스킬·훅·스택 프리셋을 설치하는 스캐폴드'
   owner: LeeYudok
-  updated: '2026-12-12'
+  updated: '2027-01-02'
   repo_url: 'https://github.com/LeeYudok/agents-scaffold'
   tracker: github
   issue_tracker_url: 'https://github.com/LeeYudok/agents-scaffold/issues'
@@ -26,6 +26,22 @@ environments:
     workflows: [.github/workflows/test.yml, .github/workflows/sync-skills.yml, .github/workflows/skills-agents-yaml.yml]
 
 nodes:
+- id: harnesses
+  type: adapter
+  label: '하네스 어댑터 및 상태/애드온 관리자 (claude·codex·agy·pi·omp)'
+  path: harnesses
+- id: evaluation-doc
+  type: doc
+  label: '공식 100점 평가 기준'
+  path: docs/EVALUATION.md
+- id: scorers-go
+  type: tool
+  label: 'Go 오프라인 저장소 채점기 (stdlib 전용)'
+  path: scripts/go
+- id: scorers-bun
+  type: tool
+  label: 'Bun/TypeScript 오프라인 저장소 채점기'
+  path: scripts/bun
 - id: installer
   type: bash-cli
   label: '설치기 (agents-scaffold)'
@@ -86,6 +102,7 @@ nodes:
   label: 'LeeYudok/dotfiles — 메인테이너 머신 셸 환경 원본'
 
 edges:
+- {from: installer, to: harnesses, rel: invokes}
 - {from: installer, to: template-agents-md, rel: copies}
 - {from: installer, to: template-agents-yaml, rel: copies}
 - {from: installer, to: agents-yaml-validator, rel: copies}
@@ -109,6 +126,8 @@ commands:
     related_repos: scripts/dev/check-related-repos.py
     doc_numbers: scripts/dev/check-doc-numbers.py
     harness_matrix: scripts/dev/check-harness-matrix.py
+    score_repo_go: 'go run -C scripts/go .'
+    score_repo_bun: 'bun ./scripts/bun'
   skills:
     sync: scripts/sync-skills.sh
     sync_check: 'scripts/sync-skills.sh --check'
@@ -138,5 +157,5 @@ x-related_repos:
 
 docs:
 - {path: docs/INTERNALS.md, what: '메인테이너 규칙과 내부 구조 (사람용)'}
-- {path: docs/SKILLS.md, what: '스킬 설치 안내'}
+- {path: docs/EVALUATION.md, what: '공식 100점 평가 기준 (사람용)'}
 - {path: skills/EXTERNAL-SKILLS.md, what: '외부 스킬 후보 목록'}

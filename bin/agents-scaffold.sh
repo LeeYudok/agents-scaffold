@@ -47,7 +47,8 @@ Usage:
                  Hook adapters need bun and run .claude/hooks/hook-adapter.ts.
                  all = claude layers + every adapter.
                  Every harness gets the pre-commit gate as a real .git/hooks/pre-commit.
-  --with-yd-skills / --no-yd-skills
+  --with-dok3-skills / --no-dok3-skills
+                 (legacy alias: --with-yd-skills / --no-yd-skills)
                  The general dok3-* expert skills (and their agents) are written in Korean.
                  They are installed with --lang ko and left out with --lang en; these flags
                  override that default.
@@ -151,8 +152,8 @@ while [ $# -gt 0 ]; do
     --list-extensions) LIST_EXTENSIONS=1; shift ;;
     --purpose) need_value "$1" $#; EXTENSION_PURPOSE="$2"; shift 2 ;;
     --with-personal-skills) WITH_PERSONAL=1; shift ;;
-    --with-yd-skills) WITH_YD=1; shift ;;
-    --no-yd-skills) WITH_YD=0; shift ;;
+    --with-dok3-skills|--with-yd-skills) WITH_YD=1; shift ;;
+    --no-dok3-skills|--no-yd-skills) WITH_YD=0; shift ;;
     --with-pae|--with-dok3orchestrator|--with-impeccable|--with-ecc|--with-superpowers|--with-ouroboros)
       ADDONS+=("${1#--with-}"); shift ;;
     --version) echo "agents-scaffold $SCAFFOLD_VERSION"; exit 0 ;;
@@ -1062,7 +1063,7 @@ run_uninstall() {
     rm -f "$hooks/pre-commit"
     echo "== removed the git pre-commit hook ==" >&2
   fi
-  for d in .claude .agents .codex .opencode/agents .omp; do
+  for d in .claude .agents .codex .opencode .omp; do
     if [ -d "$TARGET/$d" ]; then find "$TARGET/$d" -depth -type d -empty -exec rmdir {} \; 2>/dev/null || true; fi
   done
   rmdir "$TARGET/scripts" 2>/dev/null || true

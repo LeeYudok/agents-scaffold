@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 **[leeyudok.github.io/agents-scaffold](https://leeyudok.github.io/agents-scaffold/)**
 
-**为 AI 编码代理（Claude Code、Codex、Antigravity）设置护栏，由真正的 git pre-commit 门禁强制执行。**
+**为 AI 编码代理（Claude Code、Codex、Antigravity、Pi、OpenCode、omp）设置护栏，由真正的 git pre-commit 门禁强制执行。**
 
 AI 编码代理不守规则。这个工具不是好言相劝，而是直接拦下提交。
 
@@ -100,8 +100,8 @@ agents-scaffold/bin/agents-scaffold.sh --uninstall . --dry-run # preview removal
 | 优势 | 含义 |
 |---|---|
 | **由 git 强制，而非靠提示词** | `.git/hooks/pre-commit` 会拦截暂存的 `.env`，并运行所选技术栈的构建、类型或 lint 检查。无论你用哪个 AI 工具，乃至人手动提交，它都一样生效。在 worktree、submodule 和设置了 `core.hooksPath` 的仓库里，钩子同样会接好。 |
-| **一个源头，三个代理** | `AGENTS.md` 是单一事实来源（SSOT），Claude Code、Codex 和 Antigravity 都原生读取它。技能只在 `.agents/skills/` 存放一份；Codex 子代理（`.codex/agents/*.toml`）以及 Antigravity 的规则、子代理和钩子都由 `.claude/` 生成。 |
-| **实测，而非假设** | 每一条关于 harness 的说法都是 [docs/harness-matrix.json](docs/harness-matrix.json) 中的实测记录：Claude Code 2.1.318 为 **full** 级别；Codex（codex-cli 0.172.0）和 Antigravity（agy 1.5.0）为 **baseline** — 门禁和 `AGENTS.md` 生效，按路径作用域加载的规则到不了它们。full 级别的实测记录过期时 CI 会失败。 |
+| **一个源头，六个代理** | `AGENTS.md` 是单一事实来源（SSOT），Claude Code、Codex、Antigravity、Pi、OpenCode 和 omp 都原生读取它。技能只在 `.agents/skills/` 存放一份；Codex、Antigravity、OpenCode 和 omp 的适配器由 `.agents/src/` 生成。 |
+| **实测，而非假设** | 每一条关于 harness 的说法都是 [docs/harness-matrix.json](docs/harness-matrix.json) 中的实测记录：Claude Code 2.1.318 为 **full** 级别；Codex（codex-cli 0.172.0）、Antigravity（agy 1.5.0）、Pi（pi 1.8.0）、OpenCode（opencode 2.7.0）和 omp（omp 19.9.1）为 **baseline** 级别。full 级别的实测记录过期时 CI 会失败。 |
 | **13 种技术栈预设** | Next.js、Spring Boot、Java web（JSP）、Bun、Python、Go、Rust、Ruby on Rails、.NET、PHP Laravel、Android、Flutter、ops — 每种都会添加规则，除 ops 外还各自添加 build/lint/test 门禁。支持 GitHub 或 GitLab forge，输出可选韩文或英文。 |
 | **按路径作用域加载的规则** | 规则只在代理触碰匹配文件时才加载，上下文保持精简，而不是一开始就灌入全部约定。 |
 | **开箱即用的技能** | 英文安装包含 9 个工作流技能（review、status、handoff、docs-sync、安全预检等）。韩文安装再加上 18 个 `dok3-*` 专家技能，共 27 个。见[技能](#技能)。 |
@@ -188,6 +188,7 @@ Blocked: a .env-type file is staged. Commit is not allowed.
 | [docs/INTERNALS.zh.md](docs/INTERNALS.zh.md) | 内部结构 — 生成的完整目录树、仓库布局、关键模式 |
 | [docs/OFFLINE_INSTALL.en.md](docs/OFFLINE_INSTALL.en.md) | 内网与 Windows 安装 — 离线包、Git Bash、`.cmd` 启动器、`bun` 设置（英文） |
 | [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md) | 漏洞报告、安全安装方式、各版本的变更（英文） |
+| [docs/EVALUATION.en.md](docs/EVALUATION.en.md) | 100 分质量评估标准与离线自动评分器（`go run -C scripts/go .`、`bun ./scripts/bun`） |
 | [docs/PRESET_SPEC.md](docs/PRESET_SPEC.md) | 技术栈预设格式（韩文） |
 | [AGENTS.LEEYUDOK.md](AGENTS.LEEYUDOK.md) | 叠加在 `AGENTS.md` 之上的维护者个人层 —— `AGENTS.<NAME>.md` 编写示例、各 harness 的可用性、工具版本。用 `.claude/scripts/personal-layer.sh on <NAME>` 启用自己的层（韩文） |
 | [LeeYudok/dotfiles](https://github.com/LeeYudok/dotfiles) | 维护者的机器 shell 环境配置（zsh、starship、Claude/Codex/agy 状态栏）。与 scaffold 安装无关（韩文） |

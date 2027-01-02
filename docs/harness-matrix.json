@@ -237,6 +237,108 @@
         "latest_version": "pi 1.8.0",
         "source": "@earendil-works/pi-coding-agent 1.8.0 docs/{configuration,skills,security}.md"
       }
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "cli_version": "opencode 2.7.0",
+      "last_measured": "2027-01-02",
+      "tier": "baseline",
+      "trust_model": "none observed for AGENTS.md and .agents/skills/ (OpenCode discovers both in project tree)",
+      "instruction_budget_bytes": null,
+      "capabilities": {
+        "instructions": {
+          "verdict": "pass",
+          "target": "AGENTS.md",
+          "evidence": "https://opencode.ai/docs/instructions/ + harnesses/README.md"
+        },
+        "stack_p0_inline": {
+          "verdict": "pass",
+          "target": "AGENTS.md body",
+          "evidence": "AGENTS.md 본문에 스택 P0 인라인"
+        },
+        "repo_skills": {
+          "verdict": "pass",
+          "target": ".agents/skills/<name>/SKILL.md",
+          "evidence": "https://opencode.ai/docs/skills/ + harnesses/README.md (OpenCode 2.4.5 확인: .agents/skills/ 와 Claude 호환 링크 공존 시 중복 없이 1회 노출)"
+        },
+        "subagents": {
+          "verdict": "pass",
+          "target": ".opencode/agents/*.md (generated from .agents/src/agents, mode: subagent)",
+          "evidence": "bats: --harness opencode 가 .opencode/agents/*.md (mode: subagent) 를 생성·갱신·제거"
+        },
+        "path_scoped_rules": {
+          "verdict": "partial",
+          "target": "nested AGENTS.md",
+          "evidence": "프로젝트 지침은 AGENTS.md 기준이며 파일 glob 조건부 룰 어댑터는 없다"
+        },
+        "lifecycle_hooks": {
+          "verdict": "n/a",
+          "target": "OpenCode plugins (TS/JS, not JSON hooks)",
+          "evidence": "OpenCode 는 JSON 훅 대신 플러그인 API 를 사용하므로 hook-adapter.ts 대상이 아니다"
+        },
+        "oob_gate": {
+          "verdict": "pass",
+          "target": ".git/hooks/pre-commit",
+          "evidence": "실측(2027-01-02): --harness opencode 산출물에서 스테이징된 .env 커밋 차단"
+        }
+      },
+      "docs_checked": {
+        "date": "2027-01-02",
+        "latest_version": "opencode 2.7.0",
+        "source": "https://opencode.ai/docs/{instructions,skills}/ + opencode --version"
+      }
+    },
+    {
+      "id": "omp",
+      "name": "omp (oh-my-pi)",
+      "cli_version": "omp 19.9.1",
+      "last_measured": "2027-01-02",
+      "tier": "baseline",
+      "trust_model": "workspace .omp/ and .agents/skills/ load by default; use --untrusted-project to ignore project config",
+      "instruction_budget_bytes": null,
+      "capabilities": {
+        "instructions": {
+          "verdict": "pass",
+          "target": "AGENTS.md",
+          "evidence": "실측(omp 19.9.1, 2027-01-02): omp render-system 이 루트 AGENTS.md 본문을 시스템 프롬프트에 로드"
+        },
+        "stack_p0_inline": {
+          "verdict": "pass",
+          "target": "AGENTS.md body",
+          "evidence": "AGENTS.md 본문에 스택 P0 인라인"
+        },
+        "repo_skills": {
+          "verdict": "pass",
+          "target": ".agents/skills/<name>/SKILL.md",
+          "evidence": "실측(omp 19.9.1, 2027-01-02): --harness omp 산출물에서 omp render-system <skills> 에 dok3-grill-me 등록 확인"
+        },
+        "subagents": {
+          "verdict": "pass",
+          "target": ".omp/agents/*.md (generated from .agents/src/agents)",
+          "evidence": "실측(omp 19.9.1, 2027-01-02): --harness omp 산출물에서 omp render-system --tool task # Available Agents 에 code-reviewer 등록 확인"
+        },
+        "path_scoped_rules": {
+          "verdict": "pass",
+          "target": ".omp/rules/*.md (alwaysApply / description+globs, generated from .agents/src/rules)",
+          "evidence": "실측(omp 19.9.1, 2027-01-02): alwaysApply: true → <generic-rules>, description+globs → <domain-rules> 등록 확인"
+        },
+        "lifecycle_hooks": {
+          "verdict": "n/a",
+          "target": "omp extensions (--hook/--extension, TS/JS)",
+          "evidence": "omp 는 TS/JS 확장 훅을 사용하므로 hook-adapter.ts JSON 훅 대상이 아니다"
+        },
+        "oob_gate": {
+          "verdict": "pass",
+          "target": ".git/hooks/pre-commit",
+          "evidence": "실측(2027-01-02): --harness omp 산출물에서 스테이징된 .env 커밋 차단"
+        }
+      },
+      "docs_checked": {
+        "date": "2027-01-02",
+        "latest_version": "omp 19.9.1",
+        "source": "omp --help + omp render-system 실측 (2027-01-02)"
+      }
     }
   ]
 }

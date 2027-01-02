@@ -42,7 +42,7 @@
     dok3-security-precheck/        監査前セキュリティスイープ → イシュー化 → 並列修正
     dok3-docs-sync/                ドキュメント現行化 — 主張ごとの事実照合 + 多言語ペアの同時更新
     dok3-handoff/                  セッション引き継ぎ — トラッカーがあれば Issue 本文、なければ HANDOFF.md
-    yd-*/                     汎用スキル 15 個 — doksam-skills から移した 13 個 + dok3-cve-check(#79)+ dok3-visual-brief(#153)(DB・Go・React・TS・ビルド・画面設計・ライティング・CVE 点検、韓国語のみ)
+    dok3-*/                   汎用専門スキル 18 個(DB・Go・React・TS・ビルド・画面設計・ライティング・CVE 点検・図中心の決裁文書など、韓国語のみ)
   workflows/             （Claude Code は /<name> コマンドとして一覧に出す — 実行は明示的な呼び出しのみ）
     rules-audit.js           保存型 Workflow の例 — scan/verify/repair、マージは人間ゲート
   scripts/               （自動ロードされない — 明示的に呼び出す）

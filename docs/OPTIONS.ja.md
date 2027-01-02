@@ -99,6 +99,9 @@ git フックは**ハーネスに関係なく常に配線されます**（#21）
 | Claude Code | 2.1.318 | **full** | 成立 | `.claude/rules/*.md` の `paths:` 条件付きロード、サブエージェント、skills、`settings.json` フック — いずれも[公式ドキュメント](https://code.claude.com/docs/en/memory.md)で確認 |
 | Codex | codex-cli 0.172.0 | **baseline** | 成立 | `AGENTS.md`、インラインのスタック P0、`.agents/skills`、`.env` ゲート、`.codex/agents` サブエージェント（信頼済みプロジェクトのみ）、`.codex/hooks.json` フック（プロジェクトとフック定義の信頼が必要）、cwd 基準のサブディレクトリ `AGENTS.md` を実測。ファイルパス条件付きの指示はない |
 | Antigravity | agy 1.5.0 | **baseline** | 成立 | headless（`-p`）で `AGENTS.md`、インラインのスタック P0、`.agents/skills`、`.env` ゲート、`.agents/agents` サブエージェント、`.agents/hooks.json` フック（信頼確認なしで実行）を実測。**`.agents/rules` の `trigger: glob` ルールは 1.5.0 では一致するファイルを読んでも読み込まれない**（1.4.2 までは pass、`always_on` は正常、#90）。サブディレクトリの `AGENTS.md` は cwd 基準でのみ読み込まれる |
+| Pi | pi 1.8.0 | **baseline** | 成立 | 公式ドキュメント確認: `AGENTS.md` を信頼不要でロード、`.agents/skills` を検出（プロジェクト信頼が必要）、`.env` ゲート成立。glob ルール・内蔵サブエージェント・JSON フックなし |
+| OpenCode | opencode 2.7.0 | **baseline** | 成立 | 公式ドキュメント・実測確認: `AGENTS.md` と `.agents/skills` を検出（2.4.5 で重複なし）、`.opencode/agents` を生成、`.env` ゲート成立。glob ルールアダプタ・JSON フックなし |
+| omp (oh-my-pi) | omp 19.9.1 | **baseline** | 成立 | 実測（2027-01-02）: `omp render-system` で `AGENTS.md`、`.agents/skills`、`.omp/rules`、`.omp/agents` の読み込みを確認、`.env` ゲート成立。JSON フックなし |
 
 Codex（codex-cli 0.172.0）と agy（1.5.0）は、各モード成果物の AGENTS.md とインラインのスタック P0 をツール呼び出しなしで自動的に読み込み、`.agents/skills` のリポジトリ skills のみを発見しました。どちらも `.claude/skills` は発見しません。agy 1.2.7 の headless は `AGENTS.md` も `GEMINI.md` も読み込めませんでしたが、1.2.16 で解消されています。モデルがルールを見落としても git フックが staged `.env` を exit 2 でブロックします。
 

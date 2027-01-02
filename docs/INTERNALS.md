@@ -42,7 +42,7 @@
     dok3-security-precheck/  감사 대비 보안 사전점검 → 이슈 → 병렬 수정
     dok3-docs-sync/          문서 현행화 — 주장별 사실 대조 + 다국어 짝 파일 동시 갱신
     dok3-handoff/            세션 핸드오프 — 트래커가 있으면 이슈 본문, 없으면 HANDOFF.md
-    yd-*/               범용 스킬 15개 — doksam-skills 에서 옮긴 13개 + dok3-cve-check(#79) + dok3-visual-brief(#153) (DB·Go·React·TS·빌드·화면설계·글쓰기·CVE 점검, 한국어 전용)
+    dok3-*/             범용 전문 스킬 18개 (DB·Go·React·TS·빌드·화면설계·글쓰기·CVE 점검·그림 중심 결재 문서 등, 한국어 전용)
   workflows/            (Claude Code 는 /<name> 커맨드로 목록에 올린다 — 실행은 명시 호출로만)
     rules-audit.js      저장형 Workflow 예제 — 스캔/검증/수정, 머지는 사람 게이트
   scripts/              (자동 로드 아님 — 명시 호출로만 실행)
@@ -61,6 +61,7 @@ presets/                프리셋 조각 (복사 덮어쓰기 방식, #81 에서
   lang/en/              영어 오버레이 (base/·forge/<forge>/·stacks/<stack>/) — 아래 `--lang` 참조
   skills/personal/      옵트인 스킬 13개·에이전트 4개 — `--with-personal-skills` 때만 머지 (#78)
 bin/                    agents-scaffold.sh 부트스트랩 스크립트
+harnesses/              하네스 어댑터(claude·codex·agy·pi·omp) 및 상태/애드온 관리자(state.ts·addons.ts)
 plugins/                플러그인 skills · review · toolbox · context-guard (#82, #242) — skills·toolbox 는 원본 사본(build-plugins.ts)
 .claude-plugin/         marketplace.json — Claude Code·Codex 공용 마켓플레이스 (#82)
 scripts/                사용자용 — install-skills.sh(스킬 전역 설치)·make-offline-bundle.sh(폐쇄망 번들)

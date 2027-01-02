@@ -118,6 +118,9 @@ Bash 툴로 커밋할 때만 발동하므로 조기 피드백 계층이지 강�
 | Claude Code | 2.1.318 | **full** | 성립 | `.claude/rules/*.md` 의 `paths:` 조건부 로딩, 서브에이전트, skills, `settings.json` 훅 — 전부 [공식 문서](https://code.claude.com/docs/en/memory.md)로 확인 |
 | Codex | codex-cli 0.172.0 | **baseline** | 성립 | `AGENTS.md`·스택 P0 자동 로드, `.agents/skills` 발견, `.env` 게이트, `.codex/agents` 서브에이전트(신뢰 프로젝트만), `.codex/hooks.json` 훅(프로젝트 + 훅 정의 신뢰 필요), cwd 기준 하위 `AGENTS.md` 를 실측. 파일 경로 조건부 지침은 없다 |
 | Antigravity | agy 1.5.0 | **baseline** | 성립 | headless(`-p`)로 `AGENTS.md`·스택 P0 자동 로드, `.agents/skills` 발견, `.env` 게이트, `.agents/agents` 서브에이전트, `.agents/hooks.json` 훅(신뢰 확인 없이 실행)을 실측. **`.agents/rules` 의 `trigger: glob` 룰은 1.5.0 에서 일치 파일을 읽어도 로드되지 않는다**(1.4.2 까지 pass, `always_on` 은 정상, #90). 하위 `AGENTS.md` 는 cwd 기준으로만 로드 |
+| Pi | pi 1.8.0 | **baseline** | 성립 | 공식 문서 기준: `AGENTS.md` 자동 로드(신뢰 불필요), `.agents/skills` 발견(프로젝트 신뢰 필요), `.env` 게이트 성립. 파일 glob 조건부 룰·내장 서브에이전트·JSON 훅 없음 |
+| OpenCode | opencode 2.7.0 | **baseline** | 성립 | 공식 문서 및 실측 기준: `AGENTS.md`·`.agents/skills` 발견(2.4.5 중복 없음 확인), `.opencode/agents` 서브에이전트 생성, `.env` 게이트 성립. 파일 glob 조건부 룰 어댑터·JSON 훅 없음 |
+| omp (oh-my-pi) | omp 19.9.1 | **baseline** | 성립 | 실측(2027-01-02): `omp render-system` 으로 `AGENTS.md`, `.agents/skills`, `.omp/rules`(`alwaysApply` / `description`+`globs`), `.omp/agents` 등록 확인, `.env` 게이트 성립. JSON 훅 없음 |
 
 Codex(codex-cli 0.172.0)와 agy(1.5.0)는 각 모드 산출물의 AGENTS.md 와 인라인된
 스택 P0를 툴 호출 없이 자동 로드하고 `.agents/skills`의 저장소 스킬만 발견했다. `.claude/skills`는

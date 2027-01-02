@@ -8,7 +8,11 @@ Notable changes to agents-scaffold. Versions follow [Semantic Versioning](https:
 First tagged release. Everything before it shipped from `main` without a version.
 
 ### Added
-- `yd-a2a-orchestrator`: coordinates multi-repo work across the A2A/ACP agent pool — a single coordinator
+- Replaced the `hermes` harness with `omp` (oh-my-pi), generating `.omp/rules/*.md` and `.omp/agents/*.md` from `.agents/src/` (#256).
+- Added `--with-dok3-skills` / `--no-dok3-skills` as primary flags while keeping `--with-yd-skills` / `--no-yd-skills` as aliases.
+- Added the official 100-point evaluation rubric (`docs/EVALUATION.md`, `docs/EVALUATION.en.md`) and offline scorers (`scripts/go`, `scripts/bun`).
+- Fixed `--uninstall` leaving an empty `.opencode/` directory behind.
+- `dok3-a2a-orchestrator` / `dok3-orchestrator`: coordinates multi-repo work across the A2A/ACP agent pool — a single coordinator
   lease with CAS failover, a task DAG validated by `scripts/check_task_dag.py` (unique IDs, dependency
   existence, cycle detection, finished dependencies, owner ≠ reviewer, active worktree/branch
   isolation, merge evidence, retry attempts, evidence hashes), worktree isolation, cross-agent

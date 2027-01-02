@@ -42,7 +42,7 @@ The generated `.claude/` tree and the design patterns behind it. Start at the [R
     dok3-security-precheck/        pre-audit security sweep → issues → parallel fixes
     dok3-docs-sync/                doc currency — claim-by-claim verification + parallel-language sync
     dok3-handoff/                  session dok3-handoff — issue body when a tracker exists, HANDOFF.md otherwise
-    yd-*/                     15 general skills — 13 moved from doksam-skills + dok3-cve-check (#79) + dok3-visual-brief (#153) (DB, Go, React, TS, builds, screen design, writing, CVE checks; Korean only)
+    dok3-*/                   18 general expert skills (DB, Go, React, TS, builds, screen design, writing, CVE checks, visual briefs; Korean only)
   workflows/             (Claude Code lists them as /<name> commands — they run only when invoked)
     rules-audit.js           stored Workflow example — scan/verify/repair with human merge gate
   scripts/               (not auto-loaded — invoked explicitly)
